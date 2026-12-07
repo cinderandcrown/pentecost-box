@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	  Entitlements for the menu-bar app itself (Contents/MacOS/PentecostBox).
+	  Hardened runtime is switched on at signing time (the runtime option of codesign), not here.
+	  No App Sandbox in v1: the app starts a Python server child process, opens listening ports,
+	  and reads models from ~/Library/Application Support/PentecostBox.
+	-->
+
+	<!-- Microphone. With the hardened runtime this is required, or macOS silently gives zero audio. -->
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
+
+	<!--
+	  Why com.apple.security.cs.disable-library-validation and
+	  com.apple.security.cs.allow-unsigned-executable-memory are NOT here:
+	  the Swift app loads no third-party code and creates no JIT/unsigned memory. Python and the
+	  machine-learning libraries load in the separate python process, so those two entitlements are
+	  on PythonRuntime.entitlements (least privilege). If the app itself ever loads a plug-in, add
+	  disable-library-validation here too.
+	-->
+</dict>
+</plist>

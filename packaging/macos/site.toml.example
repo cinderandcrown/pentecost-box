@@ -1,0 +1,38 @@
+# EXAMPLE settings for a Mac mini that already runs whisper.cpp and Ollama itself. NOT installed automatically, NOT tested on a Mac.
+# The normal path is scripts/first-run-models.sh, which writes site.toml with profile = "mac-apple-silicon" instead.
+#
+# Copy to ~/Library/Application Support/PentecostBox/site.toml, then restart the server from the menu.
+# It overrides the built-in test profile (cpu-smoke), which uses stand-in models and does not translate.
+#
+# This example assumes two small local programs you install separately (see README, "Models"):
+#   - a whisper.cpp server for speech to text, listening on 127.0.0.1:8178
+#   - Ollama for translation, listening on 127.0.0.1:11434
+# Model names below are copied from the repo's Windows dev profile; confirm what you actually pulled.
+# Nothing here points at the internet: every URL is this Mac.
+
+[box]
+profile = "cpu-smoke"        # the base profile; the sections below replace its stand-ins
+rig = "generic"
+source_language = "en"
+
+[asr]
+backend = "whispercpp"
+url = "http://127.0.0.1:8178"
+model = "large-v3-turbo"
+
+[mt]
+backend = "ollama"
+url = "http://127.0.0.1:11434"
+model = "hf.co/mradermacher/translategemma-12b-it-GGUF:Q4_K_M"
+
+[llm]
+backend = "ollama"
+url = "http://127.0.0.1:11434"
+model = "qwen3:8b"
+
+[tts]
+backend = "none"             # captions only until a Mac voice option is chosen (Piper is an open decision)
+
+[audio]
+input = "default"            # the Mac's default microphone / audio interface
+vad = "energy"

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0c1220">
+<title>Pulpit microphone · Pentecost Box</title>
+<link rel="icon" href="/static/common/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/common/base.css">
+<link rel="stylesheet" href="/static/pulpit/pulpit.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-flame" viewBox="0 0 64 64"><path fill="#e4572e" d="M32 4c6 10 20 18 20 36 0 12-9 20-20 20S12 52 12 40c0-9 5-15 10-21 1 7 4 11 8 12-2-9-1-18 2-27z"/><path fill="#f2b544" d="M32 27c5 7 10 11 10 19 0 6-4.5 10-10 10s-10-4-10-10c0-6 6-10 10-19z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+  <symbol id="i-mic-off" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M4 4l16 16"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+</svg>
+<main class="wrap">
+  <header class="head">
+    <div class="brand"><svg aria-hidden="true"><use href="#i-flame"/></svg><span class="wordmark">Pentecost Box</span></div>
+    <span id="state" class="pill" role="status"><span class="dot"></span><span id="state-text">Not connected</span></span>
+  </header>
+  <h1>Pulpit microphone</h1>
+  <p class="muted lead">This phone becomes the microphone for live translation. Keep it on the pulpit, screen on, plugged in if you can.</p>
+
+  <!-- insecure page: browsers only allow the microphone on a secure (https) page -->
+  <section id="insecure" class="card warn-card hidden">
+    <h2>Open the secure link</h2>
+    <p>Phones only allow the microphone on a secure page. Open this page with <b>https</b>:</p>
+    <p><a id="secure-link" class="btn primary wide" href="/setup">Open secure page</a></p>
+    <p class="small muted">First time on this phone? <a href="/setup">Install the box's certificate</a> (about one minute).</p>
+  </section>
+
+  <!-- PIN -->
+  <section id="gate" class="card hidden">
+    <h2>Sign in</h2>
+    <p class="muted" id="gate-msg">Enter the admin PIN.</p>
+    <label class="sr" for="pin">PIN</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" class="pin-input" placeholder="••••••">
+    <button id="gate-go" class="primary wide big">Sign in</button>
+    <p id="gate-err" class="bad small" role="alert"></p>
+  </section>
+
+  <!-- controls -->
+  <section id="panel" class="panel hidden">
+    <button id="go" class="go" aria-pressed="false"><svg aria-hidden="true"><use href="#i-mic"/></svg><span id="go-text">Start</span></button>
+    <div class="level card">
+      <div class="level-top"><span class="small muted">Microphone level</span><span id="db" class="small">—</span></div>
+      <div class="meter"><i id="bar"></i></div>
+      <p id="hint" class="small muted">Speak normally. The bar should reach the gold part.</p>
+    </div>
+    <div class="row2">
+      <button id="mute" class="wide big" aria-pressed="false" disabled><svg aria-hidden="true" class="ico"><use href="#i-mic-off"/></svg> <span id="mute-text">Mute</span></button>
+    </div>
+    <div id="banner" class="banner hidden" role="alert"></div>
+    <dl class="facts card">
+      <div><dt>Translation</dt><dd id="f-live">—</dd></div>
+      <div><dt>Box input</dt><dd id="f-src">—</dd></div>
+      <div><dt>Listeners</dt><dd id="f-listeners">—</dd></div>
+      <div><dt>Screen</dt><dd id="f-wake">—</dd></div>
+    </dl>
+    <button id="switch" class="wide hidden">Use this phone as the input</button>
+    <button id="end" class="danger wide hidden">End translation for everyone</button>
+    <details class="small muted tips"><summary>Tips and limits</summary>
+      <ul>
+        <li>Keep this page open and the screen on. If the phone locks or you switch apps, the microphone stops. Come back and tap Start.</li>
+        <li>Turn on Do Not Disturb: a phone call takes over the microphone.</li>
+        <li>Low Power Mode can pause the page. Plug the phone in for long services.</li>
+        <li>If Wi-Fi drops, the page reconnects by itself. Translation picks up again within a few seconds.</li>
+      </ul>
+    </details>
+  </section>
+  <footer class="foot">Pentecost Box · a ministry tool · by Cinder and Crown LLC</footer>
+</main>
+<script src="/static/pulpit/pulpit.js"></script>
+</body>
+</html>

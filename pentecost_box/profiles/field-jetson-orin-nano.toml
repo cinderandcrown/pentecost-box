@@ -1,0 +1,81 @@
+# FIELD rig: NVIDIA Jetson Orin Nano Super Developer Kit (8 GB shared memory, JetPack 6.x, 7-25 W)
+# One language pair, captions plus voice, battery friendly. Everything on one 8 GB memory pool,
+# so the models are the small, quantized ones. Numbers are starting points until the Bench runs.
+[box]
+rig = "field"
+mode = "field"
+http_port = 80
+source_language = "en"
+
+[privacy]
+memory_only = true
+no_trace_listener = true
+keep_days = 7
+neutral_ssid = "Guest-Network"
+
+[audio]
+vad = "silero"
+min_silence_ms = 500
+max_segment_s = 6.0
+partial_interval_s = 0       # partials off: saves the small GPU for finals
+
+[asr]
+backend = "whispercpp"
+url = "http://127.0.0.1:8178"
+model = "large-v3-turbo-q5_0"
+partials = false
+
+[mt]
+backend = "llamacpp"
+url = "http://127.0.0.1:8180"
+model = "translategemma-4b-it-Q4_K_M"
+max_tokens = 200
+
+[tts]
+backend = "piper"            # CPU voices; the GPU is busy with speech and translation
+
+[llm]
+backend = "llamacpp"         # Qwen3 1.7B: sermon packs after the session and Forge's chat
+url = "http://127.0.0.1:8182"
+model = "qwen3-1.7b"
+max_tokens = 700
+
+[languages]
+enabled = ["es"]
+max_live = 2
+
+[latency]
+target_s = 3.0
+hard_s = 5.0
+
+[hardware]
+jetson_power_mode = "MAXN_SUPER"   # applied by the installer only with --apply-power
+
+[net]
+hotspot = "nmcli"
+ssid = "Guest-Network"
+
+[servers]
+manage = true
+
+[[servers.process]]
+name = "speech"
+cmd = ["{bin}/whisper-server", "-m", "{models}/whisper/ggml-large-v3-turbo-q5_0.bin",
+       "--host", "127.0.0.1", "--port", "8178", "-t", "4"]
+health_url = "http://127.0.0.1:8178/"
+gpu_mb = 900
+
+[[servers.process]]
+name = "translator"
+cmd = ["{bin}/llama-server", "-m", "{models}/mt/translategemma-4b-it.Q4_K_M.gguf",
+       "--host", "127.0.0.1", "--port", "8180", "-ngl", "99", "-c", "4096", "-np", "2"]
+health_url = "http://127.0.0.1:8180/health"
+gpu_mb = 3200
+
+[[servers.process]]
+name = "assistant"
+cmd = ["{bin}/llama-server", "-m", "{models}/llm/Qwen3-1.7B-Q8_0.gguf",
+       "--host", "127.0.0.1", "--port", "8182", "-ngl", "99", "-c", "4096", "-np", "1"]
+health_url = "http://127.0.0.1:8182/health"
+required = false
+gpu_mb = 2200

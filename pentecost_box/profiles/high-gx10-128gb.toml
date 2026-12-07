@@ -1,0 +1,79 @@
+# HIGH-END rig: ASUS Ascent GX10 (DGX Spark class, GB10, 128 GB unified memory, DGX OS / Ubuntu arm64)
+# Bought for capacity, not speed: the most accurate translator (TranslateGemma 27B at Q8), full
+# Whisper large-v3, natural voices (Chatterbox), the assistant and the theology library all at once.
+[box]
+rig = "high"
+mode = "church"
+http_port = 80
+source_language = "en"
+
+[audio]
+vad = "silero"
+
+[asr]
+backend = "whispercpp"
+url = "http://127.0.0.1:8178"
+model = "large-v3"
+beam_size = 3
+
+[mt]
+backend = "llamacpp"
+url = "http://127.0.0.1:8180"
+model = "translategemma-27b-it-Q8_0"
+fallback_url = "http://127.0.0.1:8181"
+fallback_model = "translategemma-12b-it-Q8_0"
+
+[tts]
+backend = "natural"          # Chatterbox/Kokoro on 127.0.0.1:8885; Piper takes over per language if needed
+url = "http://127.0.0.1:8885"
+min_free_vram_mb = 4500
+
+[llm]
+backend = "llamacpp"
+url = "http://127.0.0.1:8182"
+model = "qwen3-8b"
+max_tokens = 1400
+
+[languages]
+enabled = ["es", "fa", "ar", "zh-Hans", "pt-BR", "fr"]
+max_live = 14
+
+[latency]
+target_s = 3.0
+
+[net]
+hotspot = "external"
+
+[servers]
+manage = true
+
+[[servers.process]]
+name = "speech"
+cmd = ["{bin}/whisper-server", "-m", "{models}/whisper/ggml-large-v3.bin",
+       "--host", "127.0.0.1", "--port", "8178", "-t", "8"]
+health_url = "http://127.0.0.1:8178/"
+gpu_mb = 4500
+
+[[servers.process]]
+name = "translator"
+cmd = ["{bin}/llama-server", "-m", "{models}/mt/translategemma-27b-it.Q8_0.gguf",
+       "--host", "127.0.0.1", "--port", "8180", "-ngl", "99", "-c", "32768", "-np", "14"]
+health_url = "http://127.0.0.1:8180/health"
+startup_timeout_s = 420
+gpu_mb = 40000
+
+[[servers.process]]
+name = "translator-fast"
+cmd = ["{bin}/llama-server", "-m", "{models}/mt/translategemma-12b-it.Q8_0.gguf",
+       "--host", "127.0.0.1", "--port", "8181", "-ngl", "99", "-c", "16384", "-np", "8"]
+health_url = "http://127.0.0.1:8181/health"
+required = false
+gpu_mb = 16000
+
+[[servers.process]]
+name = "assistant"
+cmd = ["{bin}/llama-server", "-m", "{models}/llm/Qwen3-8B-Q8_0.gguf",
+       "--host", "127.0.0.1", "--port", "8182", "-ngl", "99", "-c", "16384", "-np", "2"]
+health_url = "http://127.0.0.1:8182/health"
+required = false
+gpu_mb = 11000

@@ -1,0 +1,171 @@
+# ============================================================================================
+# macOS app: build, sign, notarize, staple. DISABLED ON PURPOSE.
+#
+#   DO NOT ENABLE WITHOUT MAINTAINER APPROVAL.
+#   This runs on GitHub's macOS machines. On a PRIVATE repository those minutes are PAID, and macOS
+#   minutes are billed at a higher multiplier than Linux. Nobody should run this, or remove the
+#   "if: false" line below, until a maintainer has approved to the cost.
+#
+# How it is switched off (two independent guards):
+#   1. It only runs when someone clicks "Run workflow" (workflow_dispatch). No push or PR trigger.
+#   2. The job has "if: false", so even a manual click starts no macOS machine and bills nothing.
+#
+# To enable later (after a maintainer approves AND the prerequisites in packaging/macos/README.md are done):
+#   delete the "if: false" line, then run the workflow by hand from the Actions tab.
+#
+# Secrets used (create them in Settings > Secrets and variables > Actions; NAMES ONLY here):
+#   DEVELOPER_ID_P12            the Developer ID Application certificate + private key, exported as .p12, base64 text
+#   DEVELOPER_ID_P12_PASSWORD   the password chosen when exporting the .p12
+#   ASC_KEY_P8                  the full text of the App Store Connect API key file (AuthKey_XXXX.p8)
+#   ASC_KEY_ID                  that key's ID
+#   ASC_ISSUER_ID               the App Store Connect issuer ID
+#   APPLE_TEAM_ID               the 10-character Apple team ID (GDNRT9DJ58)
+# KEYCHAIN_PASSWORD is not a secret you create: the job makes a random one for its temporary keychain.
+#
+# Status: never run. Written without access to a Mac. Expect to fix small things on the first real run.
+# ============================================================================================
+name: macos-build (DISABLED)
+
+on:
+  workflow_dispatch:
+    inputs:
+      skip_notarize:
+        description: "Sign and build the .dmg but do not send it to Apple (cheaper test run)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: false   # DISABLED: remove only with maintainer approval (paid macOS minutes on a private repo)
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      PBOX_BUILD_DIR: ${{ github.workspace }}/packaging/macos/build
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 26.6
+        run: |
+          sudo xcode-select -s "/Applications/Xcode_26.6.app/Contents/Developer"
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Check that the secrets exist (names only, values never printed)
+        env:
+          DEVELOPER_ID_P12: ${{ secrets.DEVELOPER_ID_P12 }}
+          DEVELOPER_ID_P12_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          missing=0
+          for name in DEVELOPER_ID_P12 DEVELOPER_ID_P12_PASSWORD ASC_KEY_P8 ASC_KEY_ID ASC_ISSUER_ID APPLE_TEAM_ID; do
+            if [ -z "${!name}" ]; then echo "::error::secret $name is not set"; missing=1; fi
+          done
+          exit "$missing"
+
+      - name: Create a temporary keychain and import the Developer ID certificate
+        env:
+          DEVELOPER_ID_P12: ${{ secrets.DEVELOPER_ID_P12 }}
+          DEVELOPER_ID_P12_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          KEYCHAIN_PATH="$RUNNER_TEMP/pbox-build.keychain-db"
+          KEYCHAIN_PASSWORD="$(uuidgen)-$(uuidgen)"
+          echo "::add-mask::$KEYCHAIN_PASSWORD"
+
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+
+          umask 077
+          CERT_FILE="$RUNNER_TEMP/developer-id.p12"
+          printf '%s' "$DEVELOPER_ID_P12" | base64 --decode > "$CERT_FILE"
+          security import "$CERT_FILE" -P "$DEVELOPER_ID_P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          rm -f "$CERT_FILE"
+
+          # Let codesign use the key without a GUI prompt.
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH" >/dev/null
+          # Search our keychain first, then the defaults.
+          OTHER_KEYCHAINS=()
+          while IFS= read -r kc; do OTHER_KEYCHAINS+=("$kc"); done < <(security list-keychains -d user | tr -d '"' | sed 's/^ *//')
+          security list-keychains -d user -s "$KEYCHAIN_PATH" "${OTHER_KEYCHAINS[@]}"
+
+          # Pick the Developer ID Application identity for our team. The SHA-1 hash is not a secret.
+          IDENTITY="$(security find-identity -v -p codesigning "$KEYCHAIN_PATH" \
+            | grep "Developer ID Application" | grep "($APPLE_TEAM_ID)" | head -n 1 | awk '{print $2}')"
+          if [ -z "$IDENTITY" ]; then
+            echo "::error::no 'Developer ID Application' identity for team $APPLE_TEAM_ID in the imported .p12"
+            exit 1
+          fi
+
+          {
+            echo "KEYCHAIN_PATH=$KEYCHAIN_PATH"
+            echo "SIGN_IDENTITY=$IDENTITY"
+          } >> "$GITHUB_ENV"
+
+      - name: Write the App Store Connect API key to a private temp file
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          KEY_FILE="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY_FILE"
+          chmod 600 "$KEY_FILE"
+          echo "ASC_KEY_PATH=$KEY_FILE" >> "$GITHUB_ENV"
+
+      - name: Build, sign, notarize, staple
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          SKIP_NOTARIZE: ${{ inputs.skip_notarize }}
+        run: |
+          set -euo pipefail
+          if [ "$SKIP_NOTARIZE" = "true" ]; then
+            packaging/macos/scripts/build-all.sh --skip-notarize
+          else
+            packaging/macos/scripts/build-all.sh
+          fi
+
+      - name: Upload the .dmg as a workflow artifact (not a release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: PentecostBox-macos-arm64-dmg
+          path: packaging/macos/build/dist/*.dmg
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload build notes (notary logs; no secrets)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PentecostBox-build-notes
+          path: |
+            packaging/macos/build/notary/*.json
+            packaging/macos/build/requirements-macos.frozen.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Clean up the keychain and key files
+        if: always()
+        run: |
+          if [ -n "${KEYCHAIN_PATH:-}" ]; then
+            security delete-keychain "$KEYCHAIN_PATH" || true
+          fi
+          rm -f "${ASC_KEY_PATH:-/nonexistent}" "$RUNNER_TEMP/developer-id.p12" || true
+          # put the default keychain search list back
+          security list-keychains -d user -s "$HOME/Library/Keychains/login.keychain-db" || true

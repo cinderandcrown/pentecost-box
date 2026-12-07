@@ -1,0 +1,74 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+venv/
+.venv/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Never commit: models, binaries, Bibles, bundles
+models/
+bin/
+payload/
+bundle/
+bibles/
+*.gguf
+*.onnx
+*.bin
+*.safetensors
+*.pt
+*.ckpt
+data.bin
+bundle.lock.json
+*.sealed
+*.pbox
+
+# Never commit: secrets, certificates, vaults, PINs, local data
+.env
+.env.*
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.p8
+*.cer
+*.mobileprovision
+tls/
+# vault data files (the source file pentecost_box/security/vault.py must stay tracked)
+*.vault
+vault.json
+vault.key
+vault.bin
+site.toml
+overrides.json
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+sessions/
+logs/
+*.log
+INSTALL_LOG*
+
+# Installer build output (rebuildable)
+packaging/windows/stage/
+packaging/windows/out/
+packaging/macos/build/
+*.dmg
+*.exe
+*.msi
+*.img
+*.iso
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

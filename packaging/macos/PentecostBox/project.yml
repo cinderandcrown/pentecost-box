@@ -1,0 +1,41 @@
+# XcodeGen spec for the Pentecost Box menu-bar app.
+#
+#   brew install xcodegen
+#   cd packaging/macos/PentecostBox && xcodegen generate     # makes PentecostBox.xcodeproj (git-ignored)
+#
+# No hand-edited .pbxproj lives in git; this file is the source of truth.
+# Signing is NOT done by Xcode. scripts/sign-app.sh signs inside-out afterwards, so the project is
+# built with CODE_SIGNING_ALLOWED=NO (see scripts/build-swift.sh).
+name: PentecostBox
+options:
+  bundleIdPrefix: com.cinderandcrown
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    SUPPORTED_PLATFORMS: macosx
+    ARCHS: arm64
+    ONLY_ACTIVE_ARCH: "NO"
+    ENABLE_HARDENED_RUNTIME: "YES"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Manual
+targets:
+  PentecostBox:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources
+    settings:
+      base:
+        PRODUCT_NAME: PentecostBox
+        PRODUCT_BUNDLE_IDENTIFIER: com.cinderandcrown.pentecostbox
+        INFOPLIST_FILE: Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
+        CODE_SIGN_ENTITLEMENTS: PentecostBox.entitlements
+        ENABLE_APP_SANDBOX: "NO"
+        COMBINE_HIDPI_IMAGES: "YES"

@@ -1,0 +1,7 @@
+# Build output and the generated Xcode project (project.yml is the source of truth).
+build/
+PentecostBox/PentecostBox.xcodeproj/
+*.p8
+*.p12
+*.cer
+*.certSigningRequest

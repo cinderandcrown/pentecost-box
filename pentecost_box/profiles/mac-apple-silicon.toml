@@ -1,0 +1,69 @@
+# MAC rig: Apple Silicon (M1 or newer) Mac, for example a Mac mini, macOS 14 or newer.
+# UNTESTED on a real Mac. No speed or "languages at once" number is claimed. Written from the Jetson profile.
+# Apple Silicon has one pool of memory shared by the CPU and GPU, so memory is the limit.
+# Starting point (untested): 16 GB or more. Speech and translation run as local programs started by the box:
+#   whisper.cpp (MIT, Metal) and llama.cpp (MIT, Metal). Both listen on 127.0.0.1 only.
+# Voices: none by default (captions only). Piper is GPL-licensed from 1.3, so it is not bundled; see
+# docs/PIPER_LICENSING.md. To use it, install the separate "piper" program and set [tts] backend = "piper".
+# Chatterbox on the Mac GPU (MPS) is not verified, so it is not used.
+[box]
+rig = "mac"
+mode = "church"
+http_port = 8080
+source_language = "en"
+
+[audio]
+vad = "silero"
+
+[asr]
+backend = "whispercpp"
+url = "http://127.0.0.1:8178"
+model = "large-v3-turbo-q5_0"
+
+[mt]
+backend = "llamacpp"
+url = "http://127.0.0.1:8180"
+model = "translategemma-4b-it-Q4_K_M"
+max_tokens = 200
+
+[tts]
+backend = "none"             # captions only. "piper" works if the separate piper program is installed (see top of file)
+
+[llm]
+backend = "llamacpp"         # Qwen3 1.7B: sermon packs after the session and Forge's chat
+url = "http://127.0.0.1:8182"
+model = "qwen3-1.7b"
+max_tokens = 700
+
+[languages]
+enabled = ["es"]
+max_live = 2                 # placeholder, untested
+
+[latency]
+target_s = 3.0
+hard_s = 5.0
+
+[net]
+hotspot = "external"         # use a travel router; macOS Internet Sharing needs an internet source
+
+[servers]
+manage = true
+
+[[servers.process]]
+name = "speech"
+cmd = ["{bin}/whisper-server", "-m", "{models}/whisper/ggml-large-v3-turbo-q5_0.bin",
+       "--host", "127.0.0.1", "--port", "8178", "-t", "4"]
+health_url = "http://127.0.0.1:8178/"
+
+[[servers.process]]
+name = "translator"
+cmd = ["{bin}/llama-server", "-m", "{models}/mt/translategemma-4b-it.Q4_K_M.gguf",
+       "--host", "127.0.0.1", "--port", "8180", "-ngl", "99", "-c", "4096", "-np", "2"]
+health_url = "http://127.0.0.1:8180/health"
+
+[[servers.process]]
+name = "assistant"
+cmd = ["{bin}/llama-server", "-m", "{models}/llm/Qwen3-1.7B-Q8_0.gguf",
+       "--host", "127.0.0.1", "--port", "8182", "-ngl", "99", "-c", "4096", "-np", "1"]
+health_url = "http://127.0.0.1:8182/health"
+required = false

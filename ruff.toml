@@ -1,0 +1,6 @@
+# Lint only real errors for now. Style and unused-import cleanup (23 F401, 2 F841) is a later pass by the code owner.
+target-version = "py310"
+extend-exclude = ["install/lib/unseal.py"]
+
+[lint]
+select = ["E9", "F63", "F7", "F82"]

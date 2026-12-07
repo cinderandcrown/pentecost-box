@@ -1,0 +1,16 @@
+{
+  "lang": "fr",
+  "status": "starter seed, needs native-speaker review",
+  "terms": {
+    "Holy Spirit": ["Saint-Esprit", "Esprit Saint"],
+    "grace": ["grâce"],
+    "justification": ["justification"],
+    "sanctification": ["sanctification"],
+    "covenant": ["alliance"],
+    "repentance": ["repentance"],
+    "salvation": ["salut"],
+    "Gospel": ["Évangile"],
+    "baptism": ["baptême"],
+    "resurrection": ["résurrection"]
+  }
+}

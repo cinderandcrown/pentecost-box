@@ -1,0 +1,64 @@
+# DISABLED DRAFT. Does not run from this folder. See .github/workflows-disabled/README.md.
+# Builds release artifacts and creates a DRAFT release only. Publishing stays a manual step approved by a maintainer.
+name: Release (draft)
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to build, for example v0.1.0"
+        required: true
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ inputs.tag }}"}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Build installer (UNSIGNED unless signing is set up)
+        shell: pwsh
+        run: ./packaging/windows/build.ps1
+      # Windows code signing is a purchase and needs maintainer approval. When a certificate exists, add a signing
+      # step here that reads WINDOWS_CERT_PFX_BASE64 and WINDOWS_CERT_PASSWORD from GitHub Actions secrets.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: packaging/windows/out/PentecostBoxSetup.exe
+
+  # macOS job: macOS packaging. The real job is .github/workflows-disabled/macos-build.yml (hard-disabled: manual trigger plus 'if: false').
+  # Planned inputs, all GitHub Actions secrets (names only, never values):
+  #   DEVELOPER_ID_P12, DEVELOPER_ID_P12_PASSWORD            (Developer ID Application certificate)
+  #   ASC_KEY_P8, ASC_KEY_ID, ASC_ISSUER_ID, APPLE_TEAM_ID    (App Store Connect API key for notarytool)
+  # The certificate does not exist yet; the Account Holder must create it.
+  # macos:
+  #   runs-on: macos-14
+  #   steps: [checkout, build app, codesign, notarytool submit --wait, staple, build dmg, upload artifact]
+
+  field:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ inputs.tag }}"}
+      - name: Collect the field installer script and its checksum
+        run: |
+          mkdir out && cp packaging/field/install-field.sh out/
+          (cd out && sha256sum install-field.sh > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with: {name: field-installer, path: out}
+
+  draft-release:
+    needs: [windows, field]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: artifacts}
+      - name: Create a DRAFT release (not published)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ inputs.tag }}" --repo "${{ github.repository }}" --draft --title "Pentecost Box ${{ inputs.tag }}" \
+            --notes "Draft. Not published. See LAUNCH_CHECKLIST.md." artifacts/*/*

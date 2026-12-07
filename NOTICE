@@ -1,0 +1,23 @@
+Pentecost Box
+Copyright 2026 Cinder and Crown LLC
+Created by Nicholas Will / Cinder and Crown LLC (cinderandcrown.si).
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+If you redistribute this work or a derivative of it, the Apache License requires you to keep
+this NOTICE file (and the copyright and attribution notices in it) with your distribution.
+
+The "Pentecost Box" name and the flame logo are NOT licensed under the Apache License.
+See TRADEMARKS.md.
+
+Third-party software, models, fonts, voices and Bible texts that Pentecost Box uses or can
+download are NOT part of this work and keep their own licenses and notices. The list, with each
+license and what must be passed on, is in THIRD_PARTY_LICENSES.md. In short:
+
+  - Inter and Source Serif 4 fonts (SIL Open Font License 1.1) are shipped in
+    pentecost_box/web/common/fonts/ together with their license texts.
+  - Models (Whisper, TranslateGemma under the Gemma Terms of Use, Qwen3, BGE-M3, Chatterbox,
+    Silero VAD) and Piper voices are downloaded by the bundle builder and are not stored in this
+    repository.
+  - Bible texts are not stored in this repository. Each is imported from its publisher under the
+    license listed in pentecost_box/manifest.toml; those with a required credit line (for example
+    CC BY-SA 4.0 or CC BY 4.0 texts and voices) must keep it.

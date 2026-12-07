@@ -1,0 +1,69 @@
+# VALUE rig: a PC with an NVIDIA RTX 5060 Ti 16 GB (Windows 11 or Ubuntu), the church standard.
+# 16 GB holds Whisper large-v3-turbo + TranslateGemma 12B + the 4B fallback on the GPU.
+# The assistant model (sermon packs, Forge chat) runs on the CPU so it never steals GPU memory
+# from live translation.
+[box]
+rig = "value"
+mode = "church"
+http_port = 80
+source_language = "en"
+
+[audio]
+vad = "silero"
+
+[asr]
+backend = "faster_whisper"               # in-process CTranslate2 (x86 CUDA wheels exist)
+model = "large-v3-turbo"
+model_path = "{models}/whisper/faster-whisper-large-v3-turbo"
+device = "cuda"
+compute_type = "float16"
+beam_size = 1
+
+[mt]
+backend = "llamacpp"
+url = "http://127.0.0.1:8180"
+model = "translategemma-12b-it-Q4_K_M"
+fallback_url = "http://127.0.0.1:8181"
+fallback_model = "translategemma-4b-it-Q4_K_M"
+
+[tts]
+backend = "natural"          # Chatterbox/Kokoro on 127.0.0.1:8885; Piper takes over per language when the GPU is full or slow
+url = "http://127.0.0.1:8885"
+min_free_vram_mb = 4500
+
+[llm]
+backend = "llamacpp"
+url = "http://127.0.0.1:8182"
+model = "qwen3-4b"
+
+[languages]
+enabled = ["es", "fa", "ar"]
+max_live = 6
+
+[net]
+hotspot = "external"
+
+[servers]
+manage = true
+
+[[servers.process]]
+name = "translator"
+cmd = ["{bin}/llama/llama-server{exe}", "-m", "{models}/mt/translategemma-12b-it.Q4_K_M.gguf",
+       "--host", "127.0.0.1", "--port", "8180", "-ngl", "99", "-c", "12288", "-np", "6"]
+health_url = "http://127.0.0.1:8180/health"
+gpu_mb = 9800
+
+[[servers.process]]
+name = "translator-fast"
+cmd = ["{bin}/llama/llama-server{exe}", "-m", "{models}/mt/translategemma-4b-it.Q4_K_M.gguf",
+       "--host", "127.0.0.1", "--port", "8181", "-ngl", "99", "-c", "6144", "-np", "3"]
+health_url = "http://127.0.0.1:8181/health"
+required = false
+gpu_mb = 3300
+
+[[servers.process]]
+name = "assistant"
+cmd = ["{bin}/llama/llama-server{exe}", "-m", "{models}/llm/Qwen3-4B-Q4_K_M.gguf",
+       "--host", "127.0.0.1", "--port", "8182", "-ngl", "0", "-c", "8192", "-np", "1"]
+health_url = "http://127.0.0.1:8182/health"
+required = false

@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c1220">
+<link rel="icon" href="/static/common/mark.svg" type="image/svg+xml">
+<meta name="robots" content="noindex">
+<title>Pentecost Box · Console</title>
+<link rel="stylesheet" href="/static/common/base.css">
+<link rel="stylesheet" href="/static/console/console.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-flame" viewBox="0 0 64 64"><path fill="#e4572e" d="M32 4c6 10 20 18 20 36 0 12-9 20-20 20S12 52 12 40c0-9 5-15 10-21 1 7 4 11 8 12-2-9-1-18 2-27z"/><path fill="#f2b544" d="M32 27c5 7 10 11 10 19 0 6-4.5 10-10 10s-10-4-10-10c0-6 6-10 10-19z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M6 3h8l4 4v14H6zM14 3v4h4"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="18" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2" d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+</svg>
+<div id="gate" class="gate hidden">
+  <div class="gate-card">
+    <div class="brand gate-brand"><svg aria-hidden="true"><use href="#i-flame"/></svg><span class="wordmark">Pentecost Box</span></div>
+    <h1 id="gate-title">Console</h1>
+    <p id="gate-msg" class="muted">Enter your admin PIN</p>
+    <label class="sr" for="pin">PIN</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••••" class="pin-input">
+    <label class="sr" for="pin2">Repeat PIN</label>
+    <input id="pin2" type="password" inputmode="numeric" autocomplete="new-password" class="pin-input hidden" placeholder="Repeat PIN">
+    <label class="check small"><input type="checkbox" id="pin-show"> Show PIN</label>
+    <button id="gate-go" class="primary wide big">Sign in</button>
+    <p id="gate-err" class="bad small" role="alert"></p>
+    <p class="muted small gate-foot"><svg aria-hidden="true" class="ico"><use href="#i-lock"/></svg> Works only on this box's own network. Your PIN never leaves the box.</p>
+  </div>
+  <footer class="foot">Pentecost Box · a ministry tool · by Cinder and Crown LLC</footer>
+</div>
+
+<div id="shell" class="shell hidden">
+  <nav class="nav">
+    <div class="brand nav-brand"><svg aria-hidden="true"><use href="#i-flame"/></svg><span class="wordmark">Pentecost&nbsp;Box</span></div>
+    <button data-view="live" class="on">Live</button>
+    <button data-view="setup">Setup</button>
+    <button data-view="prepare">Prepare</button>
+    <button data-view="languages">Languages</button>
+    <button data-view="share">Share</button>
+    <a class="navlink" href="/pulpit" target="_blank" rel="noopener">Pulpit phone ↗</a>
+    <a class="navlink" href="/setup" target="_blank" rel="noopener">Phone setup ↗</a>
+    <button data-view="sessions">Sessions</button>
+    <button data-view="whisper">Whisper mode</button>
+    <button data-view="library">Library</button>
+    <button data-view="privacy">Privacy</button>
+    <button data-view="system">System</button>
+    <div class="spacer"></div>
+    <button id="logout" class="ghost small">Sign out</button>
+  </nav>
+
+  <main class="main">
+    <!-- LIVE -->
+    <section id="v-live" class="view">
+      <div class="topline">
+        <span id="net-badge" class="pill net" title="Network mode"><span class="dot"></span><span id="net-text">Field · offline</span></span>
+        <span id="https-badge" class="pill" title="Secure link for the pulpit phone"><span class="dot"></span><span id="https-text">HTTPS</span></span>
+        <span id="total-badge" class="pill"><span class="dot"></span><span id="total-text">0 listening</span></span>
+      </div>
+      <div class="hero card">
+        <div class="hero-state">
+          <div id="live-state" class="state">Stopped</div>
+          <div class="muted" id="live-sub">Press Start when the service begins.</div>
+        </div>
+        <div class="hero-btns">
+          <button id="btn-start" class="primary huge">Start</button>
+          <button id="btn-stop" class="danger huge hidden">Stop</button>
+        </div>
+        <fieldset class="src" id="src-pick">
+          <legend>Input</legend>
+          <label class="src-opt"><input type="radio" name="src" value=""><span><svg aria-hidden="true"><use href="#i-file"/></svg><b>Configured</b><small id="src-cfg">from settings</small></span></label>
+          <label class="src-opt"><input type="radio" name="src" value="default"><span><svg aria-hidden="true"><use href="#i-mic"/></svg><b>PC mic</b><small>or mixer input</small></span></label>
+          <label class="src-opt"><input type="radio" name="src" value="pulpit"><span><svg aria-hidden="true"><use href="#i-phone"/></svg><b>Pulpit phone</b><small id="src-pulpit">not connected</small></span></label>
+        </fieldset>
+        <div class="level">
+          <div class="level-top"><span class="small muted">Input level</span><span id="level-db" class="small mono">—</span></div>
+          <div class="meter"><i id="meter-bar"></i></div>
+          <div class="small muted" id="src-now"></div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><span class="muted small">Listeners</span><b id="st-listeners">0</b></div>
+        <div class="stat"><span class="muted small">Delay (typical)</span><b id="st-p50">—</b></div>
+        <div class="stat"><span class="muted small">Delay (worst 5%)</span><b id="st-p95">—</b></div>
+        <div class="stat"><span class="muted small">Running</span><b id="st-uptime">—</b></div>
+      </div>
+      <div class="card"><h3>Health</h3><div id="health" class="health"></div></div>
+      <h3 class="sect">Languages</h3>
+      <div id="lang-cards" class="grid"></div>
+      <div class="two">
+        <div class="card"><h3>What the box hears</h3><div id="transcript" class="feed mono"></div></div>
+        <div class="card"><h3>Scripture shown</h3><div id="scripture-feed" class="feed"></div>
+          <h3>Message to all listeners</h3>
+          <div class="row"><input id="notice-text" placeholder="e.g. Communion follows; stay seated"><button id="notice-send">Send</button></div>
+        </div>
+      </div>
+      <div class="card"><h3>What the agents did</h3><div id="actions" class="feed small"></div></div>
+      <footer class="foot">Pentecost Box · a ministry tool · by Cinder and Crown LLC</footer>
+    </section>
+
+    <!-- SETUP -->
+    <section id="v-setup" class="view hidden">
+      <div class="card"><h2>Setup checklist</h2><ol id="checklist" class="checklist"></ol></div>
+      <div class="card"><h3>This computer</h3><div id="hw" class="muted">Checking…</div></div>
+      <div class="card"><h3>Audio input</h3>
+        <div class="row"><select id="audio-dev"></select><input id="audio-ch" type="number" min="-1" value="-1" title="Channel: -1 mixes all, 0 left, 1 right" style="max-width:90px"><button id="audio-save">Use this input</button></div>
+        <div class="row"><button id="audio-test">Test input (3 s)</button><span id="audio-result" class="muted"></span></div>
+      </div>
+      <div class="card"><h3>Wi-Fi</h3>
+        <div class="row"><input id="ssid" placeholder="Network name"><input id="wifipass" placeholder="Password (8+ characters)"><button id="wifi-save">Save</button></div>
+        <p class="muted small">Use a separate access point for more than 8 phones. The QR card updates automatically.</p>
+      </div>
+    </section>
+
+    <!-- PREPARE -->
+    <section id="v-prepare" class="view hidden">
+      <div class="card"><h2>Sermon notes</h2>
+        <p class="muted">Paste the outline or slides. Verses in it are matched first and names are spelled right.</p>
+        <textarea id="notes" rows="10" placeholder="Romans 8:28-39&#10;Main points…"></textarea>
+        <div class="row"><button id="notes-save" class="primary">Load notes</button><span id="notes-result" class="muted"></span></div>
+      </div>
+      <div class="card"><h2>Church glossary</h2>
+        <div class="row"><select id="gl-lang"></select><button id="gl-load">Open</button></div>
+        <table class="tbl"><thead><tr><th>English term</th><th>Approved translation</th><th></th></tr></thead><tbody id="gl-rows"></tbody></table>
+        <div class="row"><button id="gl-add">Add term</button><button id="gl-save" class="primary">Save glossary</button></div>
+      </div>
+    </section>
+
+    <!-- LANGUAGES -->
+    <section id="v-languages" class="view hidden">
+      <div class="card"><h2>Listener languages</h2><p class="muted" id="lang-cap"></p><div id="lang-list" class="chips"></div></div>
+      <div class="card"><h3>Bibles on this box</h3><div id="bible-list" class="small"></div></div>
+    </section>
+
+    <!-- SHARE -->
+    <section id="v-share" class="view hidden">
+      <div class="card print">
+        <h2 id="share-title">Listen in your language</h2>
+        <div class="qrs">
+          <figure><img id="qr-wifi" alt="Wi-Fi QR"><figcaption>1 · Join the Wi-Fi<br><b id="qr-ssid"></b></figcaption></figure>
+          <figure><img id="qr-listen" alt="Listen QR"><figcaption>2 · Open the page<br><b id="qr-url"></b></figcaption></figure>
+        </div>
+        <p class="muted">No app. No internet. Pick your language and tap Listen.</p>
+        <button onclick="window.print()" class="noprint">Print card</button>
+      </div>
+    </section>
+
+    <!-- SESSIONS -->
+    <section id="v-sessions" class="view hidden">
+      <div class="card"><h2>Saved sessions</h2><div id="sess-list"></div></div>
+      <div class="card hidden" id="sess-view"></div>
+    </section>
+
+    <!-- WHISPER -->
+    <section id="v-whisper" class="view hidden">
+      <div class="card"><h2>Whisper mode</h2>
+        <p class="muted">Two people, two mics, two earbuds. Each hears the other in their own language.</p>
+        <div class="two">
+          <div><h3>Person A</h3><select id="wa-lang"></select><select id="wa-in"></select><input id="wa-ch" type="number" value="0" placeholder="channel"><select id="wa-out"></select></div>
+          <div><h3>Person B</h3><select id="wb-lang"></select><select id="wb-in"></select><input id="wb-ch" type="number" value="1" placeholder="channel"><select id="wb-out"></select></div>
+        </div>
+        <label class="check"><input type="checkbox" id="w-consent"> Both people agreed to use translation (nothing is saved unless you choose)</label>
+        <div class="row"><button id="w-start" class="primary">Start conversation</button><button id="w-stop" class="danger">Stop</button></div>
+        <div id="w-lines" class="feed"></div>
+      </div>
+    </section>
+
+    <!-- LIBRARY -->
+    <section id="v-library" class="view hidden">
+      <div class="card"><h2>Theology library</h2>
+        <p class="muted">Quotes are shown word for word from the books on this box, with the source.</p>
+        <div class="row"><input id="lib-q" placeholder="What did Luther say about faith and works?"><button id="lib-ask" class="primary">Ask</button></div>
+        <div id="lib-out"></div>
+      </div>
+    </section>
+
+    <!-- PRIVACY -->
+    <section id="v-privacy" class="view hidden">
+      <div class="card"><h2>Privacy</h2>
+        <label class="check"><input type="checkbox" id="p-memory"> Memory only: keep nothing on disk (gone at power-off)</label>
+        <label class="check"><input type="checkbox" id="p-trace"> No trace on phones: the listener page stores nothing</label>
+        <label>Delete saved sessions after <input id="p-days" type="number" min="0" style="max-width:90px"> days (0 = keep)</label>
+        <label>Mode <select id="p-mode"><option value="church">Church</option><option value="field">Field (neutral names, no branding)</option></select></label>
+        <label>Neutral network name (field) <input id="p-ssid"></label>
+        <button id="p-save" class="primary">Save privacy settings</button>
+      </div>
+      <div class="card"><h3>Radio silence</h3><p class="muted">Turns off Wi-Fi and Bluetooth. Use wired headphones only.</p><button id="radio-off" class="danger">Turn radios off</button><span id="radio-res" class="small muted"></span></div>
+      <div class="card danger-zone"><h3>Quick wipe</h3>
+        <p>Destroys the key that unlocks saved sessions (they become unreadable at once), then deletes sessions, logs and settings.</p>
+        <input id="w-pin" type="password" inputmode="numeric" placeholder="Your PIN">
+        <input id="w-confirm" placeholder="Type WIPE">
+        <label class="check"><input type="checkbox" id="w-full"> Full wipe: also remove models and Bibles</label>
+        <button id="w-go" class="danger">Wipe now</button><pre id="w-res" class="small"></pre>
+        <p class="muted small">Honest limit: wiping lowers risk but cannot guarantee anyone's safety.</p>
+      </div>
+    </section>
+
+    <!-- SYSTEM -->
+    <section id="v-system" class="view hidden">
+      <div class="card"><h2>Agents</h2><div id="agents" class="grid"></div></div>
+      <div class="card"><h3>Version</h3><div id="ver" class="muted"></div></div>
+    </section>
+  </main>
+
+  <aside class="forge" id="forge">
+    <div class="forge-head"><svg class="flame" aria-hidden="true"><use href="#i-flame"/></svg><b>Forge</b><span class="muted small">your Pentecost Box helper</span>
+      <button id="forge-toggle" class="ghost small">–</button></div>
+    <div id="forge-tips" class="tips"></div>
+    <div id="forge-chat" class="chat"></div>
+    <form id="forge-form" class="row"><input id="forge-q" placeholder="Ask Forge anything about the box…" autocomplete="off"><button class="primary">Ask</button></form>
+    <div class="quick">
+      <button data-q="Nobody can hear anything">No sound?</button>
+      <button data-q="It is falling behind">Running slow?</button>
+      <button data-q="How do people connect?">How to join</button>
+      <button data-q="What should I do next to get ready?">What's next?</button>
+    </div>
+  </aside>
+</div>
+<script src="/static/console/console.js"></script>
+</body>
+</html>

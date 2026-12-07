@@ -1,0 +1,315 @@
+# Everything the box downloads once (on a reference rig with internet) and then carries offline.
+# Model repos and file names were checked on Hugging Face on 2026-12-02. Bible download URLs could
+# not be opened from the build environment. On 2026-12-06 each URL was downloaded and parsed; the ones that passed
+# (31,000+ verses, Genesis 1:1, John 3:16 and Revelation 22:21 present) are marked verified = true. ship = false skips an entry. sha256 values are recorded into bundle.lock.json at build time and
+# checked by the installer on every install.
+#
+# redistribute: yes   = license allows shipping the file inside our installer
+#               terms = allowed, but the license terms must ship with it (Gemma terms)
+#               check = do not ship until a person has read the license
+
+[[artifact]]
+id = "whisper-large-v3-turbo-q5"
+kind = "model"
+url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin"
+dest = "models/whisper/ggml-large-v3-turbo-q5_0.bin"
+size = 574041195
+license = "MIT (OpenAI Whisper weights)"
+redistribute = "yes"
+profiles = ["field-jetson-orin-nano", "mac-apple-silicon"]
+
+[[artifact]]
+id = "whisper-large-v3"
+kind = "model"
+url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3.bin"
+dest = "models/whisper/ggml-large-v3.bin"
+size = 3095033483
+license = "MIT (OpenAI Whisper weights)"
+redistribute = "yes"
+profiles = ["high-gx10-128gb"]
+
+[[artifact]]
+id = "faster-whisper-large-v3-turbo"
+kind = "model-dir"
+repo = "dropbox-dash/faster-whisper-large-v3-turbo"
+files = ["config.json", "model.bin", "preprocessor_config.json", "tokenizer.json", "vocabulary.json"]
+dest = "models/whisper/faster-whisper-large-v3-turbo"
+size = 1617884929
+license = "MIT (Whisper weights, CTranslate2 conversion)"
+redistribute = "yes"
+profiles = ["value-rtx5060ti-16gb"]
+
+[[artifact]]
+id = "translategemma-4b-q4km"
+kind = "model"
+url = "https://huggingface.co/mradermacher/translategemma-4b-it-GGUF/resolve/main/translategemma-4b-it.Q4_K_M.gguf"
+dest = "models/mt/translategemma-4b-it.Q4_K_M.gguf"
+size = 2489909760
+license = "Gemma Terms of Use (https://ai.google.dev/gemma/terms); quantized by mradermacher"
+redistribute = "terms"
+profiles = ["field-jetson-orin-nano", "value-rtx5060ti-16gb", "mac-apple-silicon"]
+
+[[artifact]]
+id = "translategemma-12b-q4km"
+kind = "model"
+url = "https://huggingface.co/mradermacher/translategemma-12b-it-GGUF/resolve/main/translategemma-12b-it.Q4_K_M.gguf"
+dest = "models/mt/translategemma-12b-it.Q4_K_M.gguf"
+size = 7300794112
+license = "Gemma Terms of Use"
+redistribute = "terms"
+profiles = ["value-rtx5060ti-16gb"]
+
+[[artifact]]
+id = "translategemma-12b-q8"
+kind = "model"
+url = "https://huggingface.co/mradermacher/translategemma-12b-it-GGUF/resolve/main/translategemma-12b-it.Q8_0.gguf"
+dest = "models/mt/translategemma-12b-it.Q8_0.gguf"
+size = 12510228352
+license = "Gemma Terms of Use"
+redistribute = "terms"
+profiles = ["high-gx10-128gb"]
+
+[[artifact]]
+id = "translategemma-27b-q8"
+kind = "model"
+url = "https://huggingface.co/mradermacher/translategemma-27b-it-GGUF/resolve/main/translategemma-27b-it.Q8_0.gguf"
+dest = "models/mt/translategemma-27b-it.Q8_0.gguf"
+size = 28707987936
+license = "Gemma Terms of Use"
+redistribute = "terms"
+profiles = ["high-gx10-128gb"]
+
+[[artifact]]
+id = "qwen3-1.7b-q8"
+kind = "model"
+url = "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf"
+dest = "models/llm/Qwen3-1.7B-Q8_0.gguf"
+size = 1834426016
+license = "Apache 2.0"
+redistribute = "yes"
+profiles = ["field-jetson-orin-nano", "mac-apple-silicon"]
+
+[[artifact]]
+id = "qwen3-4b-q4km"
+kind = "model"
+url = "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf"
+dest = "models/llm/Qwen3-4B-Q4_K_M.gguf"
+size = 2497280256
+license = "Apache 2.0"
+redistribute = "yes"
+profiles = ["value-rtx5060ti-16gb"]
+
+[[artifact]]
+id = "qwen3-8b-q8"
+kind = "model"
+url = "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q8_0.gguf"
+dest = "models/llm/Qwen3-8B-Q8_0.gguf"
+size = 8709518112
+license = "Apache 2.0"
+redistribute = "yes"
+profiles = ["high-gx10-128gb"]
+
+[[artifact]]
+id = "bge-m3-q8"
+kind = "model"
+url = "https://huggingface.co/ggml-org/bge-m3-Q8_0-GGUF/resolve/main/bge-m3-q8_0.gguf"
+dest = "models/embed/bge-m3-q8_0.gguf"
+size = 634553760
+license = "MIT"
+redistribute = "yes"
+profiles = ["high-gx10-128gb"]
+
+[[artifact]]
+id = "chatterbox-multilingual"
+kind = "python-model"
+repo = "ResembleAI/chatterbox"
+dest = "models/hf-cache"
+size = 6500000000
+license = "MIT"
+redistribute = "yes"
+note = "Downloaded with huggingface_hub into the bundle's HF cache; the box sets HF_HUB_OFFLINE=1."
+profiles = ["high-gx10-128gb"]
+
+[[artifact]]
+id = "silero-vad"
+kind = "pypi-extract"
+package = "silero-vad"
+member = "silero_vad/data/silero_vad.onnx"
+dest = "models/vad/silero_vad.onnx"
+license = "MIT"
+redistribute = "yes"
+profiles = ["*"]
+
+# ---- Piper voices: only voices whose dataset license (per MODEL_CARD, 2026-12-02) allows commercial use
+[[artifact]]
+id = "piper-es_MX-claude-high"
+kind = "voice"
+base = "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_MX/claude/high/es_MX-claude-high"
+dest = "models/piper/es_MX-claude-high"
+license = "voice dataset: Apache 2.0 (per MODEL_CARD)"
+redistribute = "yes"
+profiles = ["*"]
+
+[[artifact]]
+id = "piper-pt_BR-faber-medium"
+kind = "voice"
+base = "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/pt_BR-faber-medium"
+dest = "models/piper/pt_BR-faber-medium"
+license = "voice dataset: CC0 (per MODEL_CARD)"
+redistribute = "yes"
+profiles = ["*"]
+
+[[artifact]]
+id = "piper-fr_FR-siwis-medium"
+kind = "voice"
+base = "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium"
+dest = "models/piper/fr_FR-siwis-medium"
+license = "voice dataset: CC-BY 4.0 (credit required, per MODEL_CARD)"
+redistribute = "yes"
+profiles = ["*"]
+
+[[artifact]]
+id = "piper-fa_IR-amir-medium"
+kind = "voice"
+base = "https://huggingface.co/rhasspy/piper-voices/resolve/main/fa/fa_IR/amir/medium/fa_IR-amir-medium"
+dest = "models/piper/fa_IR-amir-medium"
+license = "voice dataset: CC0 (per MODEL_CARD)"
+redistribute = "yes"
+profiles = ["*"]
+
+[[artifact]]
+id = "piper-vi_VN-vais1000-medium"
+kind = "voice"
+base = "https://huggingface.co/rhasspy/piper-voices/resolve/main/vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium"
+dest = "models/piper/vi_VN-vais1000-medium"
+license = "voice dataset: CC-BY 4.0 (per MODEL_CARD)"
+redistribute = "yes"
+profiles = ["*"]
+
+[[artifact]]
+id = "piper-es_ES-davefx-medium"
+kind = "voice"
+base = "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/es_ES-davefx-medium"
+dest = "models/piper/es_ES-davefx-medium"
+license = "voice dataset: CC0 (per MODEL_CARD)"
+redistribute = "yes"
+profiles = ["*"]
+
+# ---- Bibles (exact text, imported into bibles.db at install) -------------------------------------
+[[bible]]
+id = "BSB"
+lang = "en"
+name = "Berean Standard Bible"
+abbrev = "BSB"
+format = "reftab"
+url = "https://bereanbible.com/bsb.txt"
+license = "Public domain (dedicated 2023-04-30)"
+copyright = "The Berean Standard Bible (BSB) is in the public domain."
+verified = true
+verified_on = "2026-12-06"
+verses = 31086
+
+[[bible]]
+id = "WEB"
+lang = "en"
+name = "World English Bible"
+abbrev = "WEB"
+format = "usfm"
+url = "https://ebible.org/Scriptures/engwebp_usfm.zip"
+license = "Public domain"
+copyright = "World English Bible: public domain."
+verified = true
+verified_on = "2026-12-06"
+verses = 31098
+
+[[bible]]
+id = "RV1909"
+lang = "es"
+name = "Reina-Valera 1909"
+abbrev = "RV1909"
+format = "usfm"
+url = "https://ebible.org/Scriptures/spaRV1909_usfm.zip"
+license = "Public domain"
+copyright = "Reina-Valera 1909: dominio público."
+verified = true
+verified_on = "2026-12-06"
+verses = 31084
+
+[[bible]]
+id = "SVD"
+lang = "ar"
+name = "Smith & Van Dyck"
+abbrev = "SVD"
+format = "usfm"
+url = "https://ebible.org/Scriptures/arb-vd_usfm.zip"
+license = "Public domain"
+copyright = "ترجمة فاندايك: ملكية عامة"
+verified = true
+verified_on = "2026-12-06"
+verses = 31104
+
+[[bible]]
+id = "OPV"
+lang = "fa"
+name = "Old Persian Version"
+abbrev = "OPV"
+format = "usfm"
+url = "https://ebible.org/Scriptures/pesOPV_usfm.zip"
+license = "Public domain"
+copyright = "ترجمه قدیم: مالکیت عمومی"
+verified = true
+verified_on = "2026-12-06"
+verses = 31088
+
+[[bible]]
+id = "LSG"
+lang = "fr"
+name = "Louis Segond 1910"
+abbrev = "LSG"
+format = "usfm"
+url = "https://ebible.org/Scriptures/fraLSG_usfm.zip"
+license = "Public domain"
+copyright = "Louis Segond 1910 : domaine public."
+verified = true
+verified_on = "2026-12-06"
+verses = 31170
+
+[[bible]]
+id = "CUVS"
+lang = "zh-Hans"
+name = "Chinese Union Version (Simplified)"
+abbrev = "CUVS"
+format = "usfm"
+url = "https://ebible.org/Scriptures/cmn-cu89s_usfm.zip"
+license = "Public domain"
+copyright = "和合本：公有领域"
+verified = true
+verified_on = "2026-12-06"
+verses = 31021
+
+[[bible]]
+id = "BLT"
+lang = "pt-BR"
+name = "Bíblia Livre Para Todos"
+abbrev = "BLT"
+format = "usfm"
+url = "https://ebible.org/Scriptures/porblt_usfm.zip"
+license = "CC BY-SA 4.0"
+copyright = "Bíblia Livre Para Todos, CC BY-SA 4.0, ebible.org"
+verified = false
+ship = false
+note = "Checked 2026-12-06: the file holds only the New Testament (7,942 verses). Not shipped; Biblia Portuguesa Mundial (BPM) is used for pt-BR."
+
+[[bible]]
+id = "BPM"
+lang = "pt-BR"
+name = "Bíblia Portuguesa Mundial"
+abbrev = "BPM"
+format = "usfm"
+url = "https://ebible.org/Scriptures/porbrbsl_usfm.zip"
+license = "Public domain"
+copyright = "Bíblia Portuguesa Mundial: domínio público."
+verified = true
+verified_on = "2026-12-06"
+verses = 31098
+note = "eBible.org marks this a draft translation still under review. Have a native speaker read it before a church relies on it."

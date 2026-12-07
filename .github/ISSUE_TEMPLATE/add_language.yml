@@ -1,0 +1,30 @@
+name: Add my language
+description: Ask for a language, or offer to help add and review one
+labels:
+- language
+body:
+- type: input
+  id: lang
+  attributes:
+    label: Language (and dialect)
+    placeholder: Tagalog
+  validations:
+    required: true
+- type: dropdown
+  id: help
+  attributes:
+    label: Can you help?
+    options:
+    - I can review translations (native speaker)
+    - I can write the glossary
+    - I can do the code
+    - I only need it
+    - Other
+- type: textarea
+  id: need
+  attributes:
+    label: Where will it be used? (no names or places that could be unsafe)
+- type: textarea
+  id: bible
+  attributes:
+    label: A public-domain or licensed Bible in this language, if you know of one (link and license)

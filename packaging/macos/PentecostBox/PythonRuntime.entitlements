@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	  Entitlements for ONLY the embedded interpreter, Contents/Resources/python/bin/python3.12.
+	  Libraries (.so/.dylib) are signed with no entitlements: entitlements only mean something on executables.
+	  Entitlements are NOT inherited by child processes outside the App Sandbox, so the python
+	  binary needs its own copy of the microphone entitlement (it is the process that opens the audio device).
+	-->
+
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
+
+	<!--
+	  Loads libraries (numpy, onnxruntime, PortAudio, ...) that came from PyPI wheels. We re-sign every one with our
+	  own Developer ID, so library validation would normally pass. This is a safety net for any wheel that
+	  slips through with a different signature. Remove it if the signed build passes scripts/smoke-test.sh without it.
+	-->
+	<key>com.apple.security.cs.disable-library-validation</key>
+	<true/>
+
+	<!--
+	  MAY BE NEEDED by machine-learning libraries and by cffi/ctypes (libffi closures), which map memory that
+	  is writable and executable. This is a weaker setting. It is UNTESTED whether this app needs it.
+	  Try removing it first: delete these three lines, re-run scripts/sign-app.sh and scripts/smoke-test.sh,
+	  and keep it out if the server starts and the self test passes. Put it back only if you see
+	  "code signature ... not valid for use in process" or a crash with EXC_BAD_ACCESS / "mprotect" in the log.
+	-->
+	<key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+	<true/>
+</dict>
+</plist>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>Pentecost Box</string>
+	<key>CFBundleDisplayName</key>
+	<string>Pentecost Box</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.utilities</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
+	<key>LSArchitecturePriority</key>
+	<array>
+		<string>arm64</string>
+	</array>
+
+	<!-- Menu-bar only: no Dock icon, no app window. -->
+	<key>LSUIElement</key>
+	<true/>
+
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright 2026 Cinder and Crown LLC. Licensed under the Apache License 2.0.</string>
+
+	<!-- The microphone prompt. The server is a child process of this app, so macOS asks once, in this app's name. -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Pentecost Box listens to the sermon audio from your microphone or audio interface so it can show live captions and translations. Audio stays on this Mac and is not sent over the internet.</string>
+
+	<!-- The Local Network prompt. Phones on the same Wi-Fi connect to this Mac to read captions. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Pentecost Box shares live captions with phones and tablets on your church Wi-Fi network. Nothing leaves your local network.</string>
+
+	<!--
+	  NSBonjourServices is deliberately NOT set: the Pentecost Box server does not advertise itself with
+	  Bonjour/mDNS (checked: no zeroconf/bonjour code in pentecost_box/). People join with the QR code or the
+	  printed address. If mDNS advertising is ever added, add the service type here, for example:
+	  <key>NSBonjourServices</key><array><string>_http._tcp</string></array>
+	-->
+
+	<!-- Lets this app talk to its own server on http://127.0.0.1 (App Transport Security would block it otherwise). -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+</dict>
+</plist>
