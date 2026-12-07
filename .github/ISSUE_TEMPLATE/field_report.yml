@@ -1,0 +1,33 @@
+name: Field report
+description: Tell us how a real service went
+labels:
+- field-report
+body:
+- type: markdown
+  attributes:
+    value: Thank you. Do not include names, faces, addresses, GPS, Wi-Fi names or recordings. Say 'a church
+      in a closed country' rather than where.
+- type: input
+  id: hw
+  attributes:
+    label: Hardware and profile
+- type: input
+  id: size
+  attributes:
+    label: Room size and number of listener phones (approximate)
+- type: input
+  id: langs
+  attributes:
+    label: Languages used
+- type: textarea
+  id: good
+  attributes:
+    label: What worked
+- type: textarea
+  id: bad
+  attributes:
+    label: What did not work, or confused your volunteers
+- type: textarea
+  id: trans
+  attributes:
+    label: Translation mistakes you noticed (sentence, language, what was wrong)

@@ -1,0 +1,4 @@
+-r base.txt
+# Chatterbox needs PyTorch with CUDA for arm64 (GB10). Install the build NVIDIA lists for DGX OS
+# before this line; if it is missing, the box falls back to Piper voices by itself.
+chatterbox-tts

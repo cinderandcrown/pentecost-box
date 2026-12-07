@@ -1,0 +1,33 @@
+name: Add a Bible translation
+description: Propose a Bible text (only licensed or public-domain)
+labels:
+- bible
+body:
+- type: input
+  id: name
+  attributes:
+    label: Translation name and language
+  validations:
+    required: true
+- type: input
+  id: url
+  attributes:
+    label: Publisher download link
+  validations:
+    required: true
+- type: textarea
+  id: license
+  attributes:
+    label: License and how you know (quote the publisher's statement)
+    description: Only public-domain, Creative Commons, or written permission. Do not paste the Bible text
+      here.
+  validations:
+    required: true
+- type: dropdown
+  id: scope
+  attributes:
+    label: Contents
+    options:
+    - Whole Bible
+    - New Testament only
+    - Portions

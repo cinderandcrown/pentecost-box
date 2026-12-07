@@ -1,0 +1,29 @@
+# Test profile: no models. Every stage is a stand-in so the whole box (agents, web, Scripture,
+# wipe) can be exercised on any computer. It does not translate.
+[box]
+rig = "generic"
+http_port = 8080
+source_language = "en"
+
+[audio]
+input = "silence"
+vad = "energy"
+
+[asr]
+backend = "mock"
+
+[mt]
+backend = "mock"
+
+[tts]
+backend = "mock"
+
+[llm]
+backend = "mock"
+
+[languages]
+enabled = ["es", "fa", "ar"]
+max_live = 3
+
+[servers]
+manage = false

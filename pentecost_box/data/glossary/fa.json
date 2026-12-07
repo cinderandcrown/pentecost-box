@@ -1,0 +1,14 @@
+{
+  "lang": "fa",
+  "status": "starter seed (Persian church usage), needs native-speaker review",
+  "terms": {
+    "Holy Spirit": ["روح‌القدس", "روح القدس"],
+    "grace": ["فیض"],
+    "salvation": ["نجات"],
+    "Gospel": ["انجیل"],
+    "baptism": ["تعمید"],
+    "resurrection": ["رستاخیز", "قیام"],
+    "repentance": ["توبه"],
+    "covenant": ["عهد"]
+  }
+}

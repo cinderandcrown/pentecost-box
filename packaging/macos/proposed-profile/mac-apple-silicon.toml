@@ -1,0 +1,68 @@
+# PROPOSED profile, not wired in. UNTESTED on any Mac. No speed or language-count claim is made.
+# To adopt it, the code owner copies it to pentecost_box/profiles/ and adds the manifest entries and a darwin
+# hardware probe. It is kept here so it does not conflict with app work in progress, and because the profile tests
+# require every profile's models to exist in the manifest.
+#
+# Apple Silicon shares one pool of memory between CPU and GPU, so memory size is the main limit.
+# Suggested starting points (untested): 16 GB -> 4B translator; 24 GB or more -> 12B translator.
+# Licenses (checked 2026-12-07): whisper.cpp MIT, llama.cpp MIT, Ollama MIT, faster-whisper MIT, mlx-whisper MIT.
+[box]
+rig = "mac"
+mode = "church"
+http_port = 8090
+source_language = "en"
+
+[audio]
+vad = "silero"
+
+[asr]
+# Option 1 (matches existing code): whisper.cpp server built with Metal, on loopback.
+backend = "whispercpp"
+url = "http://127.0.0.1:8881"
+beam_size = 1
+# Option 2 (existing code, no GPU): in-process faster-whisper on the CPU.
+#   backend = "faster_whisper"; model = "large-v3-turbo"; model_path = "{models}/whisper/faster-whisper-large-v3-turbo"
+#   device = "cpu"; compute_type = "int8"
+# Option 3 (needs a new backend in the app): mlx-whisper (MIT) on the Apple GPU.
+
+[mt]
+backend = "llamacpp"                      # llama.cpp llama-server with Metal (-ngl 99). Ollama also works: backend = "ollama".
+url = "http://127.0.0.1:8180"
+model = "translategemma-4b-it-Q4_K_M"
+
+[tts]
+backend = "piper"                         # CPU voices. Chatterbox on the Mac GPU (MPS) is NOT verified, so it is off.
+
+[llm]
+backend = "llamacpp"
+url = "http://127.0.0.1:8182"
+model = "qwen3-4b"
+
+[languages]
+enabled = ["es", "fa", "ar"]
+max_live = 2                              # placeholder, untested
+
+[net]
+hotspot = "external"                      # use a travel router; macOS Internet Sharing needs an internet source
+
+[servers]
+manage = true
+
+[[servers.process]]
+name = "whisper"
+cmd = ["{bin}/whisper/whisper-server", "-m", "{models}/whisper/ggml-large-v3-turbo-q5_0.bin",
+       "--host", "127.0.0.1", "--port", "8881"]
+health_url = "http://127.0.0.1:8881/"
+
+[[servers.process]]
+name = "translator"
+cmd = ["{bin}/llama/llama-server{exe}", "-m", "{models}/mt/translategemma-4b-it.Q4_K_M.gguf",
+       "--host", "127.0.0.1", "--port", "8180", "-ngl", "99", "-c", "6144", "-np", "2"]
+health_url = "http://127.0.0.1:8180/health"
+
+[[servers.process]]
+name = "assistant"
+cmd = ["{bin}/llama/llama-server{exe}", "-m", "{models}/llm/Qwen3-4B-Q4_K_M.gguf",
+       "--host", "127.0.0.1", "--port", "8182", "-ngl", "0", "-c", "8192", "-np", "1"]
+health_url = "http://127.0.0.1:8182/health"
+required = false

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Install
+Comment=Install from this drive
+Exec=sh -c 'D="$(dirname "%k")"; x-terminal-emulator -e sudo bash "$D/install/install.sh" || gnome-terminal -- sudo bash "$D/install/install.sh"'
+Terminal=false
+Icon=system-software-install

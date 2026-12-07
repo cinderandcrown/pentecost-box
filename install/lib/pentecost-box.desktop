@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Pentecost Box
+Comment=Open the Pentecost Box console
+Exec=xdg-open http://127.0.0.1/console
+Icon=applications-multimedia
+Terminal=false
+Categories=AudioVideo;

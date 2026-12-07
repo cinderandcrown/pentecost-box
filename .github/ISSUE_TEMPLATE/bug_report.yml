@@ -1,0 +1,35 @@
+name: Bug report
+description: Something does not work
+labels:
+- bug
+body:
+- type: markdown
+  attributes:
+    value: Do not include names, locations, Wi-Fi names, PINs, keys or recordings of a real service. Check
+      any logs first.
+- type: textarea
+  id: what
+  attributes:
+    label: What happened
+    description: What did you expect instead?
+  validations:
+    required: true
+- type: textarea
+  id: steps
+  attributes:
+    label: Steps to reproduce
+- type: input
+  id: version
+  attributes:
+    label: Version
+    placeholder: pbox --version
+- type: input
+  id: profile
+  attributes:
+    label: Profile and hardware
+    placeholder: value-rtx5060ti-16gb, RTX 5060 Ti
+- type: textarea
+  id: doctor
+  attributes:
+    label: Output of pbox doctor (remove private details)
+    render: shell

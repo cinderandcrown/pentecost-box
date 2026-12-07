@@ -1,0 +1,23 @@
+.wrap{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 18px 0}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+h1{font-size:1.9rem;font-weight:800;font-family:var(--serif)}
+.lead{margin-top:-.2em}
+.card{margin:14px 0}
+.warn-card{border-color:var(--gold)}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:var(--radius-sm);text-decoration:none;font-weight:800}
+.btn.primary{background:var(--gold);color:var(--gold-ink)}
+.wide{width:100%}.big{min-height:56px;font-size:1.1rem}.ico{width:1.1em;height:1.1em;vertical-align:-.18em}
+.pin-input{font-size:1.6rem;letter-spacing:.35em;text-align:center;margin:8px 0 12px;min-height:60px}
+.panel{display:flex;flex-direction:column;gap:12px}
+.go{align-self:center;width:min(62vw,240px);height:min(62vw,240px);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  background:var(--gold);color:var(--gold-ink);border:0;font-size:1.6rem;font-weight:800;box-shadow:0 14px 40px rgba(242,181,68,.25);margin:10px 0}
+.go svg{width:64px;height:64px}
+.go[aria-pressed="true"]{background:var(--danger);color:#fff;box-shadow:0 0 0 10px rgba(228,87,46,.18),0 14px 40px rgba(184,54,31,.35)}
+.go.sending{animation:ring 2s infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(228,87,46,.45)}70%{box-shadow:0 0 0 22px rgba(228,87,46,0)}100%{box-shadow:0 0 0 0 rgba(228,87,46,0)}}
+.level{margin:0}.level-top{display:flex;justify-content:space-between;margin-bottom:8px}.meter{height:18px}
+#mute[aria-pressed="true"]{background:rgba(242,181,68,.15);border-color:var(--gold)}
+.banner{padding:12px 14px;border-radius:var(--radius-sm);border:1px solid var(--gold);background:rgba(242,181,68,.10);font-weight:600}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0}
+.facts div{display:flex;flex-direction:column}.facts dt{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.facts dd{margin:0;font-weight:700}
+.tips summary{min-height:var(--tap);display:flex;align-items:center;cursor:pointer}

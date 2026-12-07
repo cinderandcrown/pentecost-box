@@ -1,0 +1,36 @@
+# DEVELOPMENT rig: Nicholas's RTX 4080 PC on Windows 11, using what is already installed there:
+# Ollama for translation and the assistant, and the Whisper server on port 8881.
+# The Whisper server's API is assumed OpenAI-compatible (/v1/audio/transcriptions); if it is not,
+# set [asr] url to its full transcription endpoint.
+[box]
+rig = "dev"
+http_port = 8080
+source_language = "en"
+
+[asr]
+backend = "openai_compat"
+url = "http://127.0.0.1:8881"
+model = "large-v3-turbo"
+
+[mt]
+backend = "ollama"
+url = "http://127.0.0.1:11434"
+model = "hf.co/mradermacher/translategemma-12b-it-GGUF:Q4_K_M"
+fallback_model = "hf.co/mradermacher/translategemma-4b-it-GGUF:Q4_K_M"
+fallback_url = "http://127.0.0.1:11434"
+
+[tts]
+backend = "natural"          # Chatterbox/Kokoro on 127.0.0.1:8885; Piper takes over per language if needed
+url = "http://127.0.0.1:8885"
+
+[llm]
+backend = "ollama"
+url = "http://127.0.0.1:11434"
+model = "qwen3:8b"
+
+[languages]
+enabled = ["es", "fa", "ar"]
+max_live = 8
+
+[servers]
+manage = false
