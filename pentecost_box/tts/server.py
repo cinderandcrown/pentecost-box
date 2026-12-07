@@ -13,7 +13,12 @@ Safety rules, enforced here:
 
 API (all on 127.0.0.1):
   GET  /health  -> {"ok", "langs": [...], "engines": {...}, "routes": {lang: engine}, "vram_mb": n}
-  POST /synth   {"text", "lang", "engine"?}  -> raw int16 mono PCM, headers X-Rate, X-Engine, X-Synth-Ms
+  POST /synth   {"text", "lang", "engine"?, "voice"?, "speed"?, "exaggeration"?, "cfg_weight"?, "voice_match"?}
+                -> raw int16 mono PCM, headers X-Rate, X-Engine, X-Synth-Ms, X-Voice-Match
+  GET  /voices  -> Kokoro voice names and the voice used per language
+  GET  /voice-match -> {"enabled", "ref", "seconds"}
+  POST /voice-match {"enabled": bool, "ref"?: path inside models/voice_match, "consent": bool}
+  POST /voice-match/ref?name=preacher.wav  body = WAV (10-30 s)  -> stores the reference clip
 """
 from __future__ import annotations
 
@@ -40,12 +45,27 @@ KOKORO_LANGS = {"en": "en-us", "es": "es", "fr": "fr-fr", "it": "it", "pt": "pt-
 
 DEFAULTS: Dict[str, Any] = {
     "models_dir": "",
-    "chatterbox": {"dir": "chatterbox", "t3": "v3", "s3gen": "s3gen_v3.pt", "exaggeration": 0.5, "cfg_weight": 0.5, "temperature": 0.8,
-                   "flow_steps": 0, "refs": {}},      # refs: lang -> reference wav (a consented or synthetic voice)
-    "kokoro": {"model": "kokoro/kokoro-v1.0.onnx", "voices": "kokoro/voices-v1.0.bin", "speed": 1.0,
+    # exaggeration 0.5 = natural expression; cfg_weight 0.4 = a slightly slower, more deliberate pace than 0.5
+    # (Resemble's guidance: lower cfg_weight slows the delivery). Measured on the rig, 0.4 made the four demo
+    # sentences about 8% longer than 0.5 with no extra synthesis time.
+    "chatterbox": {"dir": "chatterbox", "t3": "v3", "s3gen": "s3gen_v3.pt", "exaggeration": 0.5, "cfg_weight": 0.4, "temperature": 0.8,
+                   "flow_steps": 0,
+                   # refs: lang -> reference clip, made by tts/make_refs.py from the Kokoro voices (synthetic; never a real person)
+                   # English is deliberately absent: refs/en.wav is Kokoro am_michael, and cloning it made Chatterbox
+                   # English sound like Kokoro (speaker similarity 0.95). Chatterbox's own built-in speaker has about
+                   # twice the pitch movement (16 vs 8.6 semitones p10-p90), so English uses the built-in voice.
+                   "refs": {l: f"refs/{l}.wav" for l in ("es", "pt", "fr", "zh")}},
+    # speed 0.95: slightly slower than natural, easier to follow on a phone in a loud room
+    "kokoro": {"model": "kokoro/kokoro-v1.0.onnx", "voices": "kokoro/voices-v1.0.bin", "speed": 0.95,
                "voice": {"en": "am_michael", "es": "em_alex", "pt": "pm_alex", "fr": "ff_siwis", "zh": "zm_yunxi"}},
-    "routes": {},                                   # lang -> "chatterbox" | "kokoro"; default chatterbox
-    "preload": ["chatterbox"],
+    # lang -> "chatterbox" | "kokoro" | "auto". "auto" = Chatterbox when this server runs on a GPU, else Kokoro.
+    # English: Chatterbox (MIT) is the default listener voice on GPU rigs because it sounds markedly less robotic;
+    # Kokoro (CPU, ~0.2x real time) is the fast fallback when Chatterbox is busy, slow or fails.
+    # Other Kokoro languages keep Kokoro for now (Spanish/Portuguese Chatterbox pacing not re-measured).
+    "routes": {"en": "auto", "es": "kokoro", "pt": "kokoro", "fr": "kokoro"},
+    "fallback": {"chatterbox": "kokoro"},
+    "voice_match_dir": "voice_match",
+    "preload": ["kokoro", "chatterbox"],
 }
 
 
@@ -57,11 +77,18 @@ class Engine:
     name = ""
     langs: List[str] = []
 
-    def synth(self, text: str, lang: str) -> Tuple[Any, int]:      # (float32 numpy mono, rate)
-        raise NotImplementedError
+    def synth(self, text: str, lang: str, opts: Optional[Dict[str, Any]] = None) -> Tuple[Any, int]:
+        raise NotImplementedError                                 # (float32 numpy mono, rate)
 
     def info(self) -> Dict[str, Any]:
         return {"langs": self.langs}
+
+    match_ref: str = ""
+    match_on: bool = False
+
+    def set_match(self, ref: str, on: bool) -> None:
+        self.match_ref = ref or ""
+        self.match_on = bool(on and ref)
 
 
 class ChatterboxBackend(Engine):  # pragma: no cover - needs GPU and weights
@@ -95,16 +122,36 @@ class ChatterboxBackend(Engine):  # pragma: no cover - needs GPU and weights
         if cfg.get("t3_dtype") == "float16":
             self.model.t3.to(torch.float16)
 
-    def synth(self, text: str, lang: str):
-        kw = {"language_id": base_lang(lang), "exaggeration": float(self.cfg["exaggeration"]),
-              "cfg_weight": float(self.cfg["cfg_weight"]), "temperature": float(self.cfg["temperature"])}
+    # ---- voice matching (optional preacher reference clip) ----
+    match_ref: str = ""
+    match_on: bool = False
+
+    def set_match(self, ref: str, on: bool) -> None:
+        if ref and ref in self._conds:
+            del self._conds[ref]                  # the clip may have been replaced: prepare it again
+        self.match_ref = ref or ""
+        self.match_on = bool(on and ref)
+
+    def _conds_for(self, path: str):
+        if path not in self._conds:
+            self.model.prepare_conditionals(path, exaggeration=float(self.cfg["exaggeration"]))
+            self._conds[path] = self.model.conds
+        return self._conds[path]
+
+    def synth(self, text: str, lang: str, opts: Optional[Dict[str, Any]] = None):
+        opts = opts or {}
+        ex = float(opts.get("exaggeration", self.cfg["exaggeration"]))
+        kw = {"language_id": base_lang(lang), "exaggeration": ex,
+              "cfg_weight": float(opts.get("cfg_weight", self.cfg["cfg_weight"])),
+              "temperature": float(self.cfg["temperature"])}
         b = base_lang(lang)
+        ref = opts.get("ref")                                   # explicit reference clip (tests / comparison clips)
+        if ref is None and self.match_on and opts.get("voice_match", True):
+            ref = self.match_ref
+        if ref is None:
+            ref = self.refs.get(b, "")
         with self.torch.inference_mode():
-            if self.refs:
-                if b in self.refs and b not in self._conds:        # voice prepared once per language, then reused
-                    self.model.prepare_conditionals(self.refs[b], exaggeration=float(self.cfg["exaggeration"]))
-                    self._conds[b] = self.model.conds
-                self.model.conds = self._conds.get(b, self._default)
+            self.model.conds = self._conds_for(ref) if ref else self._default
             wav = self.model.generate(text, **kw)
         return wav.squeeze().detach().cpu().numpy().astype("float32"), self.rate
 
@@ -118,9 +165,11 @@ class KokoroBackend(Engine):  # pragma: no cover - needs the ONNX files
         self.k = Kokoro(str(Path(models_dir) / cfg["model"]), str(Path(models_dir) / cfg["voices"]))
         self.langs = [l for l in KOKORO_LANGS if l in cfg["voice"]]
 
-    def synth(self, text: str, lang: str):
+    def synth(self, text: str, lang: str, opts: Optional[Dict[str, Any]] = None):
+        opts = opts or {}
         b = base_lang(lang)
-        samples, sr = self.k.create(text, voice=self.cfg["voice"][b], speed=float(self.cfg.get("speed", 1.0)),
+        voice = opts.get("voice") or self.cfg["voice"][b]
+        samples, sr = self.k.create(text, voice=voice, speed=float(opts.get("speed", self.cfg.get("speed", 1.0))),
                                     lang=KOKORO_LANGS[b])
         return samples.astype("float32"), int(sr)
 
@@ -133,7 +182,7 @@ class MockBackend(Engine):
     def __init__(self, delay: float = 0.0):
         self.delay = delay
 
-    def synth(self, text: str, lang: str):
+    def synth(self, text: str, lang: str, opts: Optional[Dict[str, Any]] = None):
         import numpy as np
         if self.delay:
             time.sleep(self.delay)
@@ -143,13 +192,28 @@ class MockBackend(Engine):
         return np.tile((0.2 * np.sin(2 * np.pi * 330 * t)).astype("float32"), n), rate
 
 
+def finish_sentence(text: str) -> str:
+    """Whole sentences only: tidy spacing and make sure the sentence ends with closing punctuation, so the voice
+    finishes with a natural falling tone instead of sounding cut off."""
+    t = " ".join((text or "").split())
+    if t and t[-1] not in ".!?。！？؟…":
+        t += "."
+    return t
+
+
 class TtsService:
-    def __init__(self, engines: Dict[str, Engine], routes: Optional[Dict[str, str]] = None):
+    def __init__(self, engines: Dict[str, Engine], routes: Optional[Dict[str, str]] = None,
+                 fallback: Optional[Dict[str, str]] = None, gpu: Optional[bool] = None,
+                 match_dir: Optional[Path] = None):
         self.engines = engines
-        self.routes = routes or {}
-        self.lock = threading.Lock()          # one synthesis at a time: the GPU is shared with translation
+        self.routes = dict(routes or {})
+        self.fallback = dict(fallback or {})
+        self.gpu = gpu
+        self.match_dir = match_dir
+        self.locks: Dict[str, threading.Lock] = {}   # one synthesis at a time per engine
         self.count = 0
         self.last_ms = 0.0
+        self.busy_engine = ""
 
     def langs(self) -> List[str]:
         out = set()
@@ -157,9 +221,17 @@ class TtsService:
             out.update(e.langs)
         return sorted(out)
 
+    def resolved_routes(self) -> Dict[str, str]:
+        out = {}
+        for lang, name in self.routes.items():
+            if name == "auto":
+                name = "chatterbox" if (self.gpu and "chatterbox" in self.engines) else "kokoro"
+            out[lang] = name
+        return out
+
     def pick(self, lang: str, engine: Optional[str] = None) -> Optional[Engine]:
         b = base_lang(lang)
-        name = engine or self.routes.get(b) or ("chatterbox" if "chatterbox" in self.engines else next(iter(self.engines), ""))
+        name = engine or self.resolved_routes().get(b) or ("chatterbox" if "chatterbox" in self.engines else next(iter(self.engines), ""))
         e = self.engines.get(name)
         if e and b in e.langs:
             return e
@@ -168,23 +240,104 @@ class TtsService:
                 return e
         return None
 
-    def synth(self, text: str, lang: str, engine: Optional[str] = None) -> Tuple[bytes, int, str, float]:
+    def synth(self, text: str, lang: str, engine: Optional[str] = None,
+              opts: Optional[Dict[str, Any]] = None) -> Tuple[bytes, int, str, float]:
         import numpy as np
+        opts = dict(opts or {})
         e = self.pick(lang, engine)
         if e is None:
             raise LookupError(f"no natural voice for language {lang!r}")
+        text = finish_sentence(text)
         t0 = time.perf_counter()
-        with self.lock:
-            audio, rate = e.synth(text, lang)
+        # Fast fallback: if the chosen GPU voice (Chatterbox) is busy with another sentence and Kokoro (CPU) can
+        # say this language, Kokoro speaks this sentence now instead of queueing behind the GPU voice.
+        fb_name = self.fallback.get(e.name, "")
+        fb = self.engines.get(fb_name) if fb_name and not engine else None
+        # prefer_fast (listener backlog): speak with the fast voice even if the GPU voice is free
+        if opts.pop("prefer_fast", False) and fb is not None and base_lang(lang) in fb.langs:
+            e, fb = fb, None
+        if fb is not None and base_lang(lang) not in fb.langs:
+            fb = None
+        lk = self.locks.setdefault(e.name, threading.Lock())
+        if not lk.acquire(blocking=False):
+            if fb is not None and self.locks.setdefault(fb.name, threading.Lock()).acquire(blocking=False):
+                e = fb
+                lk = self.locks[fb.name]
+            else:
+                lk.acquire()
+        try:
+            try:
+                audio, rate = e.synth(text, lang, opts)
+            except Exception:
+                if fb is None or e is fb:
+                    raise
+                log.exception("%s failed; using %s for this sentence", e.name, fb.name)
+                e = fb
+                with self.locks.setdefault(fb.name, threading.Lock()):
+                    audio, rate = e.synth(text, lang, opts)
+        finally:
+            lk.release()
         ms = (time.perf_counter() - t0) * 1000
         self.count += 1
         self.last_ms = ms
         pcm = (np.clip(audio, -1.0, 1.0) * 32767).astype("<i2").tobytes()
         return pcm, int(rate), e.name, ms
 
+    # ---- voice matching ----
+    def match_state(self) -> Dict[str, Any]:
+        cb = self.engines.get("chatterbox")
+        ref = getattr(cb, "match_ref", "") if cb else ""
+        secs = 0.0
+        if ref and Path(ref).exists():
+            try:
+                import wave
+                with wave.open(ref) as w:
+                    secs = round(w.getnframes() / float(w.getframerate()), 1)
+            except Exception:
+                secs = 0.0
+        return {"available": cb is not None, "enabled": bool(cb and getattr(cb, "match_on", False)),
+                "ref": Path(ref).name if ref else "", "seconds": secs}
+
+    def set_match(self, enabled: bool, ref_name: str = "") -> Dict[str, Any]:
+        cb = self.engines.get("chatterbox")
+        if cb is None:
+            raise LookupError("voice matching needs the Chatterbox voice, which is not loaded")
+        ref = getattr(cb, "match_ref", "")
+        if ref_name:
+            ref = str(self._match_path(ref_name))
+        if enabled and not (ref and Path(ref).exists()):
+            raise ValueError("no reference clip saved yet")
+        cb.set_match(ref, enabled)
+        return self.match_state()
+
+    def _match_path(self, name: str) -> Path:
+        name = Path(name).name
+        if not name.lower().endswith(".wav") or not self.match_dir:
+            raise ValueError("reference must be a .wav file")
+        return self.match_dir / name
+
+    def save_match_ref(self, name: str, data: bytes) -> Dict[str, Any]:
+        import io
+        import wave
+        path = self._match_path(name)
+        try:
+            with wave.open(io.BytesIO(data)) as w:
+                secs = w.getnframes() / float(w.getframerate())
+        except Exception:
+            raise ValueError("that file is not a WAV recording")
+        if secs < 10 or secs > 30:
+            raise ValueError(f"the reference clip should be 10 to 30 seconds long (this one is {secs:.1f} s)")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        cb = self.engines.get("chatterbox")
+        if cb is not None and str(path) in getattr(cb, "_conds", {}):
+            del cb._conds[str(path)]
+        return {"ok": True, "ref": path.name, "seconds": round(secs, 1)}
+
     def health(self) -> Dict[str, Any]:
         out: Dict[str, Any] = {"ok": True, "langs": self.langs(), "engines": {n: e.info() for n, e in self.engines.items()},
-                               "routes": self.routes, "synths": self.count}
+                               "routes": self.resolved_routes(), "gpu": self.gpu, "synths": self.count,
+                               "voice_match": self.match_state()}
         try:
             import torch
             if torch.cuda.is_available():
@@ -210,12 +363,43 @@ def make_handler(svc: TtsService, max_chars: int = 1200):
             self.wfile.write(body)
 
         def do_GET(self):
-            if self.path.split("?")[0] == "/health":
+            path = self.path.split("?")[0]
+            if path == "/health":
                 return self._json(200, svc.health())
+            if path == "/voice-match":
+                return self._json(200, svc.match_state())
+            if path == "/voices":
+                kk = svc.engines.get("kokoro")
+                names = []
+                try:
+                    names = sorted(kk.k.get_voices()) if kk else []
+                except Exception:
+                    pass
+                return self._json(200, {"kokoro": names, "kokoro_default": (kk.cfg.get("voice") if kk else {})})
             self._json(404, {"error": "not found"})
 
         def do_POST(self):
-            if self.path.split("?")[0] != "/synth":
+            from urllib.parse import parse_qs, urlparse
+            u = urlparse(self.path)
+            if u.path == "/voice-match/ref":
+                try:
+                    n = int(self.headers.get("Content-Length", "0"))
+                    if n <= 0 or n > 20_000_000:
+                        return self._json(400, {"error": "bad body size"})
+                    name = (parse_qs(u.query).get("name") or ["preacher.wav"])[0]
+                    return self._json(200, svc.save_match_ref(name, self.rfile.read(n)))
+                except ValueError as exc:
+                    return self._json(400, {"error": str(exc)})
+            if u.path == "/voice-match":
+                try:
+                    n = int(self.headers.get("Content-Length", "0"))
+                    req = json.loads(self.rfile.read(n) or b"{}")
+                    if req.get("enabled") and not req.get("consent"):
+                        return self._json(400, {"error": "consent is required: confirm the preacher agreed to have their voice copied"})
+                    return self._json(200, svc.set_match(bool(req.get("enabled")), str(req.get("ref") or "")))
+                except (LookupError, ValueError) as exc:
+                    return self._json(400, {"error": str(exc)})
+            if u.path != "/synth":
                 return self._json(404, {"error": "not found"})
             try:
                 n = int(self.headers.get("Content-Length", "0"))
@@ -225,7 +409,15 @@ def make_handler(svc: TtsService, max_chars: int = 1200):
                 text = str(req.get("text", "")).strip()
                 if not text or len(text) > max_chars:
                     return self._json(400, {"error": "text empty or too long"})
-                pcm, rate, name, ms = svc.synth(text, str(req.get("lang", "en")), req.get("engine"))
+                opts = {k: req[k] for k in ("voice", "speed", "exaggeration", "cfg_weight", "voice_match", "prefer_fast") if k in req}
+                if req.get("ref"):
+                    # only reference clips stored in the voice-match folder or the built-in refs folder
+                    rp = svc._match_path(str(req["ref"]))
+                    if not rp.exists() and svc.match_dir is not None:
+                        alt = svc.match_dir.parent / "refs" / rp.name
+                        rp = alt if alt.exists() else rp
+                    opts["ref"] = str(rp)
+                pcm, rate, name, ms = svc.synth(text, str(req.get("lang", "en")), req.get("engine"), opts)
             except LookupError as exc:
                 return self._json(422, {"error": str(exc)})
             except Exception as exc:               # never crash the server on one bad sentence
@@ -260,6 +452,8 @@ def build_service(cfg: Dict[str, Any], device: str = "cuda") -> TtsService:  # p
     engines: Dict[str, Engine] = {}
     want = set(cfg.get("preload") or [])
     routed = set(cfg.get("routes", {}).values())
+    if "auto" in routed:
+        routed |= {"chatterbox", "kokoro"}
     for name in ("chatterbox", "kokoro"):
         if name in want or name in routed:
             try:
@@ -268,7 +462,14 @@ def build_service(cfg: Dict[str, Any], device: str = "cuda") -> TtsService:  # p
                 log.info("loaded %s", name)
             except Exception as exc:
                 log.error("could not load %s: %s", name, exc)
-    return TtsService(engines, cfg.get("routes"))
+    gpu = False
+    try:
+        import torch
+        gpu = bool(torch.cuda.is_available()) and device != "cpu"
+    except Exception:
+        gpu = False
+    md_match = md / str(cfg.get("voice_match_dir") or "voice_match")
+    return TtsService(engines, cfg.get("routes"), cfg.get("fallback"), gpu, md_match)
 
 
 def serve(svc: TtsService, host: str, port: int) -> ThreadingHTTPServer:

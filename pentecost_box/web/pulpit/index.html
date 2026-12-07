@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0c1220">
-<title>Pulpit microphone · Pentecost Box</title>
+<title data-i18n="pulpit.pulpit_microphone_pentecost_box">Pulpit microphone · Pentecost Box</title>
 <link rel="icon" href="/static/common/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/common/base.css">
 <link rel="stylesheet" href="/static/pulpit/pulpit.css">
@@ -20,61 +20,62 @@
 </svg>
 <main class="wrap">
   <header class="head">
-    <div class="brand"><svg aria-hidden="true"><use href="#i-flame"/></svg><span class="wordmark">Pentecost Box</span></div>
-    <span id="state" class="pill" role="status"><span class="dot"></span><span id="state-text">Not connected</span></span>
+    <div class="brand"><svg aria-hidden="true"><use href="#i-flame"/></svg><span class="wordmark"><span data-i18n="console.pentecost_box">Pentecost Box</span></span></div>
+    <span id="state" class="pill" role="status"><span class="dot"></span><span id="state-text"><span data-i18n="pulpit.not_connected">Not connected</span></span></span>
   </header>
-  <h1>Pulpit microphone</h1>
-  <p class="muted lead">This phone becomes the microphone for live translation. Keep it on the pulpit, screen on, plugged in if you can.</p>
+  <h1><span data-i18n="pulpit.pulpit_microphone">Pulpit microphone</span></h1>
+  <p class="muted lead"><span data-i18n="pulpit.this_phone_becomes_the_microphone">This phone becomes the microphone for live translation. Keep it on the pulpit, screen on, plugged in if you can.</span></p>
 
   <!-- insecure page: browsers only allow the microphone on a secure (https) page -->
   <section id="insecure" class="card warn-card hidden">
-    <h2>Open the secure link</h2>
-    <p>Phones only allow the microphone on a secure page. Open this page with <b>https</b>:</p>
-    <p><a id="secure-link" class="btn primary wide" href="/setup">Open secure page</a></p>
-    <p class="small muted">First time on this phone? <a href="/setup">Install the box's certificate</a> (about one minute).</p>
+    <h2><span data-i18n="pulpit.open_the_secure_link">Open the secure link</span></h2>
+    <p><span data-i18n="pulpit.phones_only_allow_the_microphone">Phones only allow the microphone on a secure page. Open this page with</span> <b><span data-i18n="pulpit.https">https</span></b>:</p>
+    <p><a id="secure-link" class="btn primary wide" href="/setup"><span data-i18n="pulpit.open_secure_page">Open secure page</span></a></p>
+    <p class="small muted"><span data-i18n="pulpit.first_time_on_this_phone">First time on this phone?</span> <a href="/setup"><span data-i18n="pulpit.install_the_box_s_certificate">Install the box's certificate</span></a> <span data-i18n="pulpit.about_one_minute">(about one minute).</span></p>
   </section>
 
   <!-- PIN -->
   <section id="gate" class="card hidden">
-    <h2>Sign in</h2>
-    <p class="muted" id="gate-msg">Enter the admin PIN.</p>
-    <label class="sr" for="pin">PIN</label>
+    <h2><span data-i18n="pulpit.sign_in">Sign in</span></h2>
+    <p class="muted" id="gate-msg"><span data-i18n="pulpit.enter_the_admin_pin">Enter the admin PIN.</span></p>
+    <label class="sr" for="pin"><span data-i18n="console.pin">PIN</span></label>
     <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" class="pin-input" placeholder="••••••">
-    <button id="gate-go" class="primary wide big">Sign in</button>
+    <button id="gate-go" class="primary wide big"><span data-i18n="pulpit.sign_in">Sign in</span></button>
     <p id="gate-err" class="bad small" role="alert"></p>
   </section>
 
   <!-- controls -->
   <section id="panel" class="panel hidden">
-    <button id="go" class="go" aria-pressed="false"><svg aria-hidden="true"><use href="#i-mic"/></svg><span id="go-text">Start</span></button>
+    <button id="go" class="go" aria-pressed="false"><svg aria-hidden="true"><use href="#i-mic"/></svg><span id="go-text"><span data-i18n="console.start">Start</span></span></button>
     <div class="level card">
-      <div class="level-top"><span class="small muted">Microphone level</span><span id="db" class="small">—</span></div>
+      <div class="level-top"><span class="small muted"><span data-i18n="pulpit.microphone_level">Microphone level</span></span><span id="db" class="small">—</span></div>
       <div class="meter"><i id="bar"></i></div>
-      <p id="hint" class="small muted">Speak normally. The bar should reach the gold part.</p>
+      <p id="hint" class="small muted"><span data-i18n="pulpit.speak_normally_the_bar_should">Speak normally. The bar should reach the gold part.</span></p>
     </div>
     <div class="row2">
-      <button id="mute" class="wide big" aria-pressed="false" disabled><svg aria-hidden="true" class="ico"><use href="#i-mic-off"/></svg> <span id="mute-text">Mute</span></button>
+      <button id="mute" class="wide big" aria-pressed="false" disabled><svg aria-hidden="true" class="ico"><use href="#i-mic-off"/></svg> <span id="mute-text"><span data-i18n="pulpit.mute">Mute</span></span></button>
     </div>
     <div id="banner" class="banner hidden" role="alert"></div>
     <dl class="facts card">
-      <div><dt>Translation</dt><dd id="f-live">—</dd></div>
-      <div><dt>Box input</dt><dd id="f-src">—</dd></div>
-      <div><dt>Listeners</dt><dd id="f-listeners">—</dd></div>
-      <div><dt>Screen</dt><dd id="f-wake">—</dd></div>
+      <div><dt><span data-i18n="pulpit.translation">Translation</span></dt><dd id="f-live">—</dd></div>
+      <div><dt><span data-i18n="pulpit.box_input">Box input</span></dt><dd id="f-src">—</dd></div>
+      <div><dt><span data-i18n="pulpit.listeners">Listeners</span></dt><dd id="f-listeners">—</dd></div>
+      <div><dt><span data-i18n="pulpit.screen">Screen</span></dt><dd id="f-wake">—</dd></div>
     </dl>
-    <button id="switch" class="wide hidden">Use this phone as the input</button>
-    <button id="end" class="danger wide hidden">End translation for everyone</button>
-    <details class="small muted tips"><summary>Tips and limits</summary>
+    <button id="switch" class="wide hidden"><span data-i18n="pulpit.use_this_phone_as_the">Use this phone as the input</span></button>
+    <button id="end" class="danger wide hidden"><span data-i18n="pulpit.end_translation_for_everyone">End translation for everyone</span></button>
+    <details class="small muted tips"><summary><span data-i18n="pulpit.tips_and_limits">Tips and limits</span></summary>
       <ul>
-        <li>Keep this page open and the screen on. If the phone locks or you switch apps, the microphone stops. Come back and tap Start.</li>
-        <li>Turn on Do Not Disturb: a phone call takes over the microphone.</li>
-        <li>Low Power Mode can pause the page. Plug the phone in for long services.</li>
-        <li>If Wi-Fi drops, the page reconnects by itself. Translation picks up again within a few seconds.</li>
+        <li><span data-i18n="pulpit.keep_this_page_open_and">Keep this page open and the screen on. If the phone locks or you switch apps, the microphone stops. Come back and tap Start.</span></li>
+        <li><span data-i18n="pulpit.turn_on_do_not_disturb">Turn on Do Not Disturb: a phone call takes over the microphone.</span></li>
+        <li><span data-i18n="pulpit.low_power_mode_can_pause">Low Power Mode can pause the page. Plug the phone in for long services.</span></li>
+        <li><span data-i18n="pulpit.if_wi_fi_drops_the">If Wi-Fi drops, the page reconnects by itself. Translation picks up again within a few seconds.</span></li>
       </ul>
     </details>
   </section>
-  <footer class="foot">Pentecost Box · a ministry tool · by Cinder and Crown LLC</footer>
+  <footer class="foot"><span data-i18n="console.pentecost_box_a_ministry_tool">Pentecost Box · a ministry tool · by Cinder and Crown LLC</span></footer>
 </main>
+<script src="/static/common/i18n.js"></script>
 <script src="/static/pulpit/pulpit.js"></script>
 </body>
 </html>

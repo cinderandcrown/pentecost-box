@@ -22,11 +22,20 @@ from .base import Agent
 CJK = {"zh-Hans", "zh-Hant", "ja", "ko", "th", "my", "km"}
 
 
-def length_ok(src: str, out: str, lang: str) -> bool:
+NOSPACE = {"zh-Hans", "zh-Hant", "ja", "th", "my", "km"}      # written without spaces between words
+
+
+def length_ok(src: str, out: str, lang: str, src_lang: str = "") -> bool:
     if not src or not out:
         return False
     r = len(out) / max(1, len(src))
-    lo, hi = (0.15, 1.2) if lang in CJK else (0.45, 2.6)
+    t_cjk, s_cjk = lang in CJK, (src_lang in CJK or src_lang.split("-")[0] in ("zh", "ja"))
+    if t_cjk and not s_cjk:
+        lo, hi = 0.15, 1.2
+    elif s_cjk and not t_cjk:
+        lo, hi = 1.0, 9.0                     # a few Chinese characters become many letters
+    else:
+        lo, hi = 0.45, 2.6
     return lo <= r <= hi
 
 
@@ -37,9 +46,21 @@ def looped(out: str) -> bool:
     return len(set(w)) / len(w) < 0.35
 
 
+_RUN = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\u0e00-\u0e7f\u1000-\u109f\u1780-\u17ff]+")
+
+
+def _tokens(t: str) -> set:
+    """Words, plus character pairs for scripts that have no spaces (Chinese, Japanese, Thai...)."""
+    t = t.lower()
+    out = {w for w in re.findall(r"\w+", _RUN.sub(" ", t))} if _RUN.search(t) else set(re.findall(r"\w+", t))
+    for run in _RUN.findall(t):
+        out.update(run[i:i + 2] for i in range(max(1, len(run) - 1)))
+    return out
+
+
 def overlap(a: str, b: str) -> float:
-    A = set(re.findall(r"\w+", a.lower()))
-    B = set(re.findall(r"\w+", b.lower()))
+    A = _tokens(a)
+    B = _tokens(b)
     if not A or not B:
         return 0.0
     return len(A & B) / len(A | B)
@@ -67,7 +88,8 @@ class QualityAgent(Agent):
             self.act(f"a {ev['lang']} listener flagged a line", "kept for the glossary review", "info", lang=ev["lang"])
             return
         lang = ev["lang"]
-        if lang == self.rt.s.box.source_language or ev.get("scripture") and not ev.get("text"):
+        src_lang = ev.get("source") or (self.rt.engine.src_lang if self.rt.engine else "")
+        if languages.same_language(src_lang, lang) or ev.get("scripture") and not ev.get("text"):
             return
         src, out = ev.get("src", ""), ev.get("text", "")
         reasons: List[str] = [f for f in ev.get("flags", []) if f in ("unsure-hearing", "glossary")]
@@ -75,7 +97,7 @@ class QualityAgent(Agent):
             reasons.append("empty")
         elif src and out.strip().lower() == src.strip().lower():
             reasons.append("untranslated")
-        elif src and not length_ok(src, out, lang):
+        elif src and not length_ok(src, out, lang, src_lang):
             reasons.append("length")
         if looped(out):
             reasons.append("loop")
@@ -84,7 +106,7 @@ class QualityAgent(Agent):
         self.seen += 1
         if not reasons and self._headroom() and self.seen % self.every == 0 and src:
             try:
-                back = await self.rt.mt.translate(out, languages.get(lang).tg, "en", None, 256, False)
+                back = await self.rt.mt.translate(out, languages.get(lang).tg, languages.get(src_lang or "en").tg, None, 256, False)
                 score = overlap(src, back.text)
                 if score < 0.25:
                     reasons.append("meaning")

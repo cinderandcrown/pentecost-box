@@ -17,6 +17,7 @@ classifiers = [
   "Operating System :: OS Independent",
 ]
 dependencies = [
+  "py3langid>=0.3",
   "fastapi>=0.110",
   "uvicorn[standard]>=0.27",
   "httpx>=0.27",
@@ -29,7 +30,7 @@ dependencies = [
 [project.optional-dependencies]
 audio = ["sounddevice>=0.4.6", "soundfile>=0.12"]
 vad = ["onnxruntime>=1.17"]
-piper = ["piper-tts>=1.2"]
+piper = []   # Piper is a separate program, see requirements/piper-optional.txt
 fasterwhisper = ["faster-whisper>=1.0"]
 dev = ["pytest>=8", "pytest-asyncio>=0.23", "websockets>=12"]
 

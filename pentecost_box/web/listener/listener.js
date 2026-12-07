@@ -4,47 +4,34 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const T = {
-    en: { jump: "Jump to live", pick: "Choose your language", hint: "Live translation of today's message. No app needed.", listen: "Listen", stop: "Stop audio",
-      lock: "Keep playing when locked", live: "Live", waiting: "Waiting to start", ended: "Service ended", paused: "Paused",
-      connecting: "Connecting…", reconnect: "Reconnecting…", lost: "Connection lost. Trying again…", empty: "Waiting for the message to begin…",
-      stored: "Nothing is saved on this phone.", original: "Original", flagged: "Thanks, noted.", back: "Change language",
-      unreach: "Cannot reach the box. Are you on its Wi-Fi?", lockOn: "Locked-screen audio is on (about 2 s extra delay)." },
-    es: { jump: "Ir a lo último", pick: "Elija su idioma", hint: "Traducción en vivo del mensaje de hoy. No necesita app.", listen: "Escuchar", stop: "Detener audio",
-      lock: "Seguir sonando con pantalla bloqueada", live: "En vivo", waiting: "Esperando inicio", ended: "Terminó el servicio", paused: "En pausa",
-      connecting: "Conectando…", reconnect: "Reconectando…", lost: "Se perdió la conexión. Reintentando…", empty: "Esperando que comience el mensaje…",
-      stored: "No se guarda nada en este teléfono.", original: "Original", flagged: "Gracias, anotado.", back: "Cambiar idioma",
-      unreach: "No se encuentra la caja. ¿Está en su Wi-Fi?", lockOn: "Audio con pantalla bloqueada activado (unos 2 s más de retraso)." },
-    "pt-BR": { pick: "Escolha seu idioma", hint: "Tradução ao vivo da mensagem de hoje.", listen: "Ouvir", stop: "Parar áudio",
-      lock: "Continuar tocando com a tela bloqueada", live: "Ao vivo", waiting: "Aguardando início", ended: "Culto encerrado", paused: "Pausado",
-      connecting: "Conectando…", reconnect: "Reconectando…", empty: "Aguardando o início da mensagem…", stored: "Nada é salvo neste telefone." },
-    fr: { pick: "Choisissez votre langue", hint: "Traduction en direct du message.", listen: "Écouter", stop: "Arrêter l'audio",
-      lock: "Continuer écran verrouillé", live: "En direct", waiting: "En attente", ended: "Culte terminé", paused: "En pause",
-      connecting: "Connexion…", reconnect: "Reconnexion…", empty: "En attente du début du message…", stored: "Rien n'est enregistré sur ce téléphone." },
-    ar: { pick: "اختر لغتك", hint: "ترجمة مباشرة لرسالة اليوم.", listen: "استمع", stop: "إيقاف الصوت", lock: "استمر عند قفل الشاشة",
-      live: "مباشر", waiting: "في انتظار البدء", ended: "انتهت الخدمة", paused: "متوقف مؤقتًا", connecting: "جارٍ الاتصال…", reconnect: "إعادة الاتصال…",
-      empty: "في انتظار بدء الرسالة…", stored: "لا يُحفظ شيء على هذا الهاتف." },
-    fa: { pick: "زبان خود را انتخاب کنید", hint: "ترجمهٔ زندهٔ پیام امروز.", listen: "گوش دادن", stop: "توقف صدا", lock: "پخش با صفحهٔ قفل",
-      live: "زنده", waiting: "در انتظار شروع", ended: "جلسه تمام شد", paused: "مکث", connecting: "در حال اتصال…", reconnect: "اتصال دوباره…",
-      empty: "در انتظار شروع پیام…", stored: "هیچ چیزی روی این گوشی ذخیره نمی‌شود." },
-    "zh-Hans": { pick: "请选择语言", hint: "今天信息的实时翻译。", listen: "收听", stop: "停止音频", lock: "锁屏后继续播放", live: "直播中",
-      waiting: "等待开始", ended: "聚会已结束", paused: "已暂停", connecting: "正在连接…", reconnect: "正在重新连接…", empty: "等待信息开始…", stored: "本手机不保存任何内容。" },
-    vi: { pick: "Chọn ngôn ngữ", hint: "Bản dịch trực tiếp sứ điệp hôm nay.", listen: "Nghe", stop: "Dừng âm thanh", lock: "Phát tiếp khi khóa màn hình",
-      live: "Trực tiếp", waiting: "Đang chờ bắt đầu", ended: "Đã kết thúc", paused: "Tạm dừng", connecting: "Đang kết nối…", reconnect: "Đang kết nối lại…",
-      empty: "Đang chờ sứ điệp bắt đầu…", stored: "Không lưu gì trên điện thoại này." },
-  };
   const S = { info: null, lang: null, ws: null, retry: 0, audioOn: false, ctx: null, nextT: 0, pocket: false,
     size: 30, theme: "dark", wake: null, keepAwake: false, lastMsg: 0, state: "idle", retryTimer: null };
-  const pickT = (code) => T[code] || T[(code || "").split("-")[0]] || null;
-  const t = (k, code) => ((pickT(code || S.lang) || {})[k]) || T.en[k];
+  // Listener wording comes from the shared locale files (web/locales/<lang>.json), the same ones the console uses.
+  const LKEY = { jump: "listener.jump_to_live", pick: "listener.choose_your_language", hint: "listener.live_translation_of_today_s",
+    listen: "listener.listen", stop: "listener.stop_audio", lock: "listener.keep_playing_when_locked", live: "listener.live",
+    waiting: "listener.waiting_to_start", ended: "listener.service_ended", paused: "listener.paused", connecting: "listener.connecting",
+    reconnect: "listener.reconnecting", lost: "listener.connection_lost", empty: "listener.waiting_for_the_message_to",
+    stored: "listener.nothing_is_saved_on_this", original: "listener.original", flagged: "listener.thanks_noted",
+    back: "listener.change_language", unreach: "listener.cannot_reach", lockOn: "listener.locked_audio_on" };
+  const t = (k) => PBI18N.t(LKEY[k] || k);
+  // Show the listener page in `code` (the language they picked to listen in) when a locale file exists for it.
+  async function useUiLang(code) {
+    const n = PBI18N.normalize(code, PBI18N.available);
+    if (!n || n === PBI18N.lang) return;
+    const d = n === "en" ? await PBI18N.load("en") : await PBI18N.load(n);
+    if (!d) return;
+    PBI18N.lang = n; PBI18N.dict = d.strings || {};
+    PBI18N.apply();
+  }
   const phoneLangs = () => (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"]).map((x) => x.toLowerCase());
 
   // ---------------------------------------------------------------- boot + picker
   async function boot() {
-    const ui = phoneLangs()[0];
-    $("pick-title").textContent = t("pick", ui); $("pick-hint").textContent = t("hint", ui); $("pick-note").textContent = t("stored", ui);
+    await PBI18N.init({});          // ?lang=, then the phone language, then English (nothing is stored on the phone)
+    PBI18N.apply();
+    $("pick-title").textContent = t("pick"); $("pick-hint").textContent = t("hint"); $("pick-note").textContent = t("stored");
     try { S.info = await (await fetch("/api/public/info", { cache: "no-store" })).json(); }
-    catch (e) { $("pick-hint").textContent = t("unreach", ui); setTimeout(boot, 3000); return; }
+    catch (e) { $("pick-hint").textContent = t("unreach"); setTimeout(boot, 3000); return; }
     const field = S.info.mode === "field";      // field branding: neutral name, no logos or credits
     document.querySelectorAll(".brandable").forEach((el) => el.classList.toggle("hidden", field));
     document.title = S.info.name || "Listen";
@@ -69,20 +56,21 @@
       b.innerHTML = `<span class="names"><b></b><span></span></span>`;
       b.querySelector("b").textContent = l.native;
       b.querySelector(".names span").textContent = l.name;
-      if (l.original) { const tag = document.createElement("em"); tag.className = "tag"; tag.textContent = t("original", l.code); b.appendChild(tag); }
+      if (l.original) { const tag = document.createElement("em"); tag.className = "tag"; tag.textContent = t("original"); b.appendChild(tag); }
       else if (l.audio) b.insertAdjacentHTML("beforeend", '<svg aria-label="audio"><use href="#i-speaker"/></svg>');
       b.onclick = () => choose(l.code);
       box.appendChild(b);
     });
   }
 
-  function choose(code) {
+  async function choose(code) {
     S.lang = code;
     const l = S.info.languages.find((x) => x.code === code) || {};
+    await useUiLang(code);
     document.documentElement.lang = code; document.documentElement.dir = l.rtl ? "rtl" : "ltr";
     $("langname").textContent = l.native || code;
     $("back").setAttribute("aria-label", t("back"));
-    $("listen-text").textContent = t("listen"); $("lockplay-label").textContent = t("lock"); $("empty-text").textContent = t("empty"); $("jump").textContent = "↓ " + t("jump");
+    $("listen-text").textContent = t("listen"); $("lockplay-label").textContent = t("lock"); $("empty-text").textContent = t("empty"); $("jump").textContent = t("jump");
     $("listen").classList.toggle("hidden", !l.audio); $("lockplay-wrap").classList.toggle("hidden", !l.audio);
     $("pick").classList.add("hidden"); $("live").classList.remove("hidden");
     $("captions").innerHTML = ""; $("empty").classList.remove("hidden"); follow = true; $("jump").classList.add("hidden");
@@ -92,7 +80,8 @@
 
   function leave() {
     stopAudio(); closeWs();
-    document.documentElement.dir = "ltr"; S.lang = null;
+    useUiLang(phoneLangs()[0]);   // back to the phone's own language for the picker
+    S.lang = null;
     $("live").classList.add("hidden"); $("pick").classList.remove("hidden"); setBanner("");
   }
 
@@ -180,6 +169,9 @@
   }
 
   function addScripture(m) {
+    const key = m.label + "|" + (m.abbrev || m.bible || "");
+    if (S.lastCard && S.lastCard.key === key && Date.now() - S.lastCard.t < 90000) return;   // same verse twice in a row
+    S.lastCard = { key, t: Date.now() };
     shown();
     const a = document.createElement("article"); a.className = "verse"; if (m.rtl) a.dir = "rtl";
     const ref = document.createElement("div"); ref.className = "ref";

@@ -1,0 +1,24 @@
+{
+  "_meta": {
+    "language": "vi",
+    "source": "en",
+    "machine_translated": false,
+    "listener_only": true,
+    "note": "Vietnamese listener-page wording carried over from the old listener table."
+  },
+  "strings": {
+    "listener.choose_your_language": "Chọn ngôn ngữ",
+    "listener.live_translation_of_today_s": "Bản dịch trực tiếp sứ điệp hôm nay.",
+    "listener.listen": "Nghe",
+    "listener.stop_audio": "Dừng âm thanh",
+    "listener.keep_playing_when_locked": "Phát tiếp khi khóa màn hình",
+    "listener.live": "Trực tiếp",
+    "listener.waiting_to_start": "Đang chờ bắt đầu",
+    "listener.service_ended": "Đã kết thúc",
+    "listener.paused": "Tạm dừng",
+    "listener.connecting": "Đang kết nối…",
+    "listener.reconnecting": "Đang kết nối lại…",
+    "listener.waiting_for_the_message_to": "Đang chờ sứ điệp bắt đầu…",
+    "listener.nothing_is_saved_on_this": "Không lưu gì trên điện thoại này."
+  }
+}

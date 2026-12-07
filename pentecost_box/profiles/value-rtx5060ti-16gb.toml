@@ -6,7 +6,7 @@
 rig = "value"
 mode = "church"
 http_port = 80
-source_language = "en"
+source_language = "auto"
 
 [audio]
 vad = "silero"
@@ -37,7 +37,7 @@ url = "http://127.0.0.1:8182"
 model = "qwen3-4b"
 
 [languages]
-enabled = ["es", "fa", "ar"]
+enabled = ["en", "es", "pt-BR", "fa", "ar"]
 max_live = 6
 
 [net]

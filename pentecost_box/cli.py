@@ -89,7 +89,10 @@ def cmd_doctor(a) -> int:
     for w in r.warnings:
         print(f"WARNING  {w}")
     suggestion = {"field": "field-jetson-orin-nano", "value": "value-rtx5060ti-16gb", "high": "high-gx10-128gb",
-                  "dev": "dev-rtx4080-windows"}.get(r.rig_guess, "cpu-smoke")
+                  "dev": "dev-rtx4080-windows", "mac": "mac-apple-silicon"}.get(r.rig_guess, "cpu-smoke")
+    from .config import PKG_DIR
+    if not (PKG_DIR / "profiles" / f"{suggestion}.toml").exists():
+        suggestion = "cpu-smoke"                       # the Mac profile ships with the Mac app build
     print(f"Profile  suggested: {suggestion}")
     return 0
 

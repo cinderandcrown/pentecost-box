@@ -4,7 +4,6 @@ One Runtime per process. The web server, the CLI and the tests all go through it
 """
 from __future__ import annotations
 
-import asyncio
 import logging
 import time
 from typing import Any, Dict, List, Optional
@@ -94,12 +93,13 @@ class Runtime:
             self.store.close()
             self.store = None
 
-    def _matcher(self) -> Optional[ScriptureMatcher]:
+    def _matcher(self, lang: str = "en") -> Optional[ScriptureMatcher]:
+        """A Scripture matcher on the Bible of `lang` (English by default: references are found in English)."""
         if not self.store:
             return None
-        main = self.s.languages.bibles.get(self.s.box.source_language)
+        main = self.s.languages.bibles.get(lang) or self.s.languages.bibles.get(languages.base(lang))
         if not main:
-            b = self.store.bibles(self.s.box.source_language)
+            b = self.store.bibles(lang) or self.store.bibles(languages.base(lang))
             main = b[0].id if b else ""
         if not main:
             return None
@@ -114,11 +114,24 @@ class Runtime:
         if self.conversation and self.conversation.running:
             raise RuntimeError("whisper mode is running; stop it first")
         self.engine = LiveEngine(self.s, self.bus, self.asr, self.mt, self.mt_fallback, self.tts,
-                                 self._matcher(), source)
+                                 self._matcher("en"), source, matcher_factory=self._matcher)
+        self.engine.listener_counts = lambda: (self.hub.counts() if self.hub else {})
         if self.notes:
             self.engine.set_asr_prompt(asr_hints_from_notes(self.notes, self._glossary_names()))
         await self.engine.start()
         return {"state": "live", "langs": list(self.engine.langs)}
+
+    def set_source_language(self, code: str) -> str:
+        """The preacher's language: "auto" (detect, follow changes) or a language code to lock it."""
+        code = (code or "auto").strip()
+        if code != "auto":
+            if not languages.get(code).asr:
+                raise ValueError(f"cannot translate from {code}")
+            code = languages.get(code).code
+        self.s.box.source_language = code
+        if self.engine and self.engine.running:
+            self.engine.set_source_mode(code)
+        return code
 
     async def stop_session(self) -> Dict:
         if self.engine and self.engine.running:
@@ -177,7 +190,7 @@ class Runtime:
         avg = sum(levels) / len(levels) if levels else -120.0
         peak = max(levels) if levels else -120.0
         self.audio_checked = True
-        verdict = "silent" if peak < -60 else "too loud" if peak > -3 else "good"
+        verdict = "silent" if peak < -60 else "quiet" if peak < -30 else "too loud" if peak > -3 else "good"
         return {"ok": True, "avg_db": round(avg, 1), "peak_db": round(peak, 1), "verdict": verdict}
 
     async def start_conversation(self, a: Dict, b: Dict) -> Dict:
@@ -232,9 +245,11 @@ class Runtime:
             stages["voice"] = bool(tts_status["natural_ok"])
         else:
             stages["voice"] = type(self.tts).__name__ not in ("TtsEngine", "NullTts")
-        return {"box": self.s.box.name, "profile": self.s.box.profile, "rig": self.s.box.rig,
+        return {"box": self.s.box.name, "wizard_done": bool(self.s.box.wizard_done), "profile": self.s.box.profile, "rig": self.s.box.rig,
                 "network_mode": self.s.box.network_mode, "stages": stages,
                 "tts": tts_status, "source": (e.source_spec if e else self.s.audio.input), "configured_source": self.s.audio.input,
+                "preacher_language": {"mode": self.s.box.source_language,
+                                      "current": (e.src_lang if e and e.running else (self.s.box.source_language if self.s.box.source_language != "auto" else ""))},
                 "pulpit": get_feed().status(),
                 "https": self.https_info(),
                 "mode": self.s.box.mode, "live": bool(e and e.running),

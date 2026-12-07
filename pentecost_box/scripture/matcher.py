@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence
 
 from .books import display
-from .refparse import Ref, find_refs
+from .refparse import find_refs
 from .store import BibleStore
 
 STOP = set("""a an and are as at be but by for from had has have he her his i in is it its of on or our

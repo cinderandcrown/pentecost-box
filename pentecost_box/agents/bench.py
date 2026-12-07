@@ -15,7 +15,6 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from ..audio.codec import read_wav, wav_bytes
-from ..events import EventBus
 from ..hw import probe
 from ..pipeline.engine import LiveEngine
 

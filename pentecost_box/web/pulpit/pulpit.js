@@ -20,6 +20,7 @@
   function banner(text) { $("banner").textContent = text || ""; $("banner").classList.toggle("hidden", !text); }
 
   async function boot() {
+    await PBI18N.init({});
     if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       $("insecure").classList.remove("hidden");
       try { const s = await (await fetch("/api/public/setup", { cache: "no-store" })).json();
@@ -27,11 +28,11 @@
     }
     let st = null;
     try { st = await api("/api/auth/state"); } catch (e) { $("gate").classList.remove("hidden"); $("gate-err").textContent = e.message; return; }
-    if (!st.initialized) { showGate(); $("gate-msg").textContent = "Set the admin PIN in the console first, then come back."; $("gate-go").disabled = true; return; }
+    if (!st.initialized) { showGate(); $("gate-msg").textContent = t("pulpit.set_the_admin_pin_in"); $("gate-go").disabled = true; return; }
     if (S.token && st.signed_in !== false) { try { await api("/api/status"); return enter(); } catch (e) {} }
     showGate();
   }
-  function showGate() { $("panel").classList.add("hidden"); $("gate").classList.remove("hidden"); setState("Signed out"); setTimeout(() => $("pin").focus(), 50); }
+  function showGate() { $("panel").classList.add("hidden"); $("gate").classList.remove("hidden"); setState(t("pulpit.signed_out")); setTimeout(() => $("pin").focus(), 50); }
   $("gate-go").onclick = async () => {
     $("gate-err").textContent = "";
     try { const r = await api("/api/auth/login", { method: "POST", body: { pin: $("pin").value } }); saveToken(r.token); $("pin").value = ""; enter(); }
@@ -45,7 +46,7 @@
   function connect() {
     clearTimeout(S.retryT);
     if (S.ws) { S.ws.onclose = null; try { S.ws.close(); } catch (e) {} }
-    setState(S.retry ? "Reconnecting…" : "Connecting…", S.retry ? "warn" : "");
+    setState(S.retry ? t("pulpit.reconnecting") : t("pulpit.connecting"), S.retry ? "warn" : "");
     const proto = location.protocol === "https:" ? "wss" : "ws";
     const ws = new WebSocket(`${proto}://${location.host}/ws/pulpit?token=${encodeURIComponent(S.token || "")}`);
     ws.binaryType = "arraybuffer"; S.ws = ws;
@@ -54,8 +55,8 @@
     ws.onclose = (e) => {
       S.ws = null;
       if (e.code === 4401) { saveToken(null); showGate(); return; }
-      if (e.code === 4403) { setState("Blocked", "bad"); banner("The box only allows the console on its own screen. Turn on \"console on the network\" in the console settings."); return; }
-      setState("Reconnecting…", "warn"); if (S.retry > 1) banner("Lost the box. Reconnecting… (check the Wi-Fi)");
+      if (e.code === 4403) { setState(t("pulpit.blocked"), "bad"); banner(t("pulpit.the_box_only_allows_the")); return; }
+      setState(t("pulpit.reconnecting"), "warn"); if (S.retry > 1) banner(t("pulpit.lost_the_box_reconnecting_check"));
       S.retryT = setTimeout(connect, Math.min(5000, 300 * 2 ** S.retry++));
     };
   }
@@ -63,10 +64,10 @@
 
   // ------------------------------------------------------------ microphone
   async function startMic() {
-    if (!navigator.mediaDevices?.getUserMedia) { banner("This page needs the secure link (https) to use the microphone."); return; }
+    if (!navigator.mediaDevices?.getUserMedia) { banner(t("pulpit.this_page_needs_the_secure")); return; }
     try {
       S.stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-    } catch (e) { banner(e.name === "NotAllowedError" ? "Microphone permission was refused. Allow it in the browser settings, then tap Start." : "Could not open the microphone: " + e.message); return; }
+    } catch (e) { banner(e.name === "NotAllowedError" ? t("pulpit.microphone_permission_was_refused_allow") : t("pulpit.could_not_open_the_microphone") + e.message); return; }
     S.ctx = new (window.AudioContext || window.webkitAudioContext)();
     try { await S.ctx.resume(); } catch (e) {}
     const src = S.ctx.createMediaStreamSource(S.stream);
@@ -83,7 +84,7 @@
           if (out.length === 1600) { const rms = Math.sqrt(sum / 1600); onChunk(Int16Array.from(out).buffer, rms > 0 ? 20 * Math.log10(rms) : -120); out = []; sum = 0; } } } };
     }
     src.connect(S.node); if (!S.ctx.audioWorklet) S.node.connect(S.ctx.destination);
-    S.stream.getAudioTracks().forEach((t) => (t.onended = () => { if (S.on) { stopMic(true); banner("The phone stopped the microphone (screen locked, a call, or another app). Tap Start to continue."); } }));
+    S.stream.getAudioTracks().forEach((t) => (t.onended = () => { if (S.on) { stopMic(true); banner(t("pulpit.the_phone_stopped_the_microphone")); } }));
     S.on = true; requestWake(); paint();
     if (!(S.status && S.status.live)) {             // nothing running yet: start translation on this phone's input
       try { await api("/api/session/start", { method: "POST", body: { source: "pulpit" } }); } catch (e) { banner(e.message); }
@@ -106,7 +107,7 @@
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") { if (S.on) S.wasHidden = true; return; }
     if (S.on) { requestWake(); if (S.ctx) S.ctx.resume().catch(() => {}); }
-    if (S.wasHidden) { S.wasHidden = false; banner("You left this page. Check the level bar; if it is flat, tap Stop, then Start."); }
+    if (S.wasHidden) { S.wasHidden = false; banner(t("pulpit.you_left_this_page_check")); }
     if (!S.ws || S.ws.readyState > 1) { S.retry = 0; connect(); }
   });
 
@@ -114,26 +115,26 @@
   function paint() {
     const st = S.status || {}, open = S.ws && S.ws.readyState === 1;
     const go = $("go"); go.setAttribute("aria-pressed", String(S.on)); go.classList.toggle("sending", S.on && open && !S.muted);
-    go.querySelector("use").setAttribute("href", S.on ? "#i-stop" : "#i-mic"); $("go-text").textContent = S.on ? "Stop" : "Start";
-    $("mute").disabled = !S.on; $("mute").setAttribute("aria-pressed", String(S.muted)); $("mute-text").textContent = S.muted ? "Unmute" : "Mute";
+    go.querySelector("use").setAttribute("href", S.on ? "#i-stop" : "#i-mic"); $("go-text").textContent = S.on ? t("console.stop") : t("console.start");
+    $("mute").disabled = !S.on; $("mute").setAttribute("aria-pressed", String(S.muted)); $("mute-text").textContent = S.muted ? t("pulpit.unmute") : t("pulpit.mute");
     if (!open) { /* state set by connect/onclose */ }
-    else if (S.on && S.muted) setState("Muted", "warn");
-    else if (S.on && st.using_pulpit) setState("On air", "live");
-    else if (S.on) setState("Sending", "good");
-    else setState("Connected", "good");
-    $("f-live").textContent = st.live ? "Live" : "Not started";
-    $("f-src").textContent = st.using_pulpit ? "This phone" : st.live ? "Another input" : "—";
+    else if (S.on && S.muted) setState(t("pulpit.muted"), "warn");
+    else if (S.on && st.using_pulpit) setState(t("pulpit.on_air"), "live");
+    else if (S.on) setState(t("pulpit.sending"), "good");
+    else setState(t("pulpit.connected"), "good");
+    $("f-live").textContent = st.live ? t("console.live") : t("console.not_started");
+    $("f-src").textContent = st.using_pulpit ? t("pulpit.this_phone") : st.live ? t("pulpit.another_input") : "—";
     $("f-listeners").textContent = st.listeners ?? "—";
-    $("f-wake").textContent = S.wake && !S.wake.released ? "Kept on" : "wakeLock" in navigator ? (S.on ? "Not held" : "—") : "Keep it on manually";
+    $("f-wake").textContent = S.wake && !S.wake.released ? t("pulpit.kept_on") : "wakeLock" in navigator ? (S.on ? t("pulpit.not_held") : "—") : t("pulpit.keep_it_on_manually");
     $("switch").classList.toggle("hidden", !(st.live && !st.using_pulpit));
     $("end").classList.toggle("hidden", !st.live);
-    $("hint").textContent = S.on && st.live && !st.using_pulpit ? "The box is translating another input. Tap \"Use this phone\" to switch." : "Speak normally. The bar should reach the gold part.";
+    $("hint").textContent = S.on && st.live && !st.using_pulpit ? t("pulpit.the_box_is_translating_another") : t("pulpit.speak_normally_the_bar_should");
   }
   $("go").onclick = () => (S.on ? stopMic() : startMic());
   $("mute").onclick = () => { S.muted = !S.muted; try { S.ws.send(JSON.stringify({ type: "mute", on: S.muted })); } catch (e) {} paint(); };
-  $("switch").onclick = async () => { if (!confirm("Switch the box to this phone? Listeners hear a short pause.")) return;
+  $("switch").onclick = async () => { if (!confirm(t("pulpit.switch_the_box_to_this"))) return;
     try { await api("/api/session/stop", { method: "POST" }); await api("/api/session/start", { method: "POST", body: { source: "pulpit" } }); } catch (e) { banner(e.message); } };
-  $("end").onclick = async () => { if (!confirm("End translation for everyone?")) return; try { await api("/api/session/stop", { method: "POST" }); } catch (e) { banner(e.message); } stopMic(); };
+  $("end").onclick = async () => { if (!confirm(t("pulpit.end_translation_for_everyone_2"))) return; try { await api("/api/session/stop", { method: "POST" }); } catch (e) { banner(e.message); } stopMic(); };
   window.PB_PULPIT = S;
   boot();
 })();

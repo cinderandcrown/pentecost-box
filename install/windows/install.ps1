@@ -91,7 +91,7 @@ Ok "models and programs in place"
 # ------------------------------------------------------------ 6. firewall, start at logon, shortcuts
 Say "Letting phones reach the box"
 Remove-NetFirewallRule -DisplayName "Pentecost Box" -ErrorAction SilentlyContinue
-New-NetFirewallRule -DisplayName "Pentecost Box" -Direction Inbound -Protocol TCP -LocalPort $Port -Action Allow -Profile Any `
+New-NetFirewallRule -DisplayName "Pentecost Box" -Direction Inbound -Protocol TCP -LocalPort $Port -Action Allow -Profile Private -RemoteAddress LocalSubnet `
   -Program "$App\venv\Scripts\python.exe" | Out-Null
 Ok "firewall opened for port $Port (Pentecost Box only)"
 $action  = New-ScheduledTaskAction -Execute "$App\venv\Scripts\pythonw.exe" -Argument "-m pentecost_box serve" -WorkingDirectory $Data

@@ -5,7 +5,7 @@
 rig = "field"
 mode = "field"
 http_port = 80
-source_language = "en"
+source_language = "auto"
 
 [privacy]
 memory_only = true
@@ -41,7 +41,7 @@ model = "qwen3-1.7b"
 max_tokens = 700
 
 [languages]
-enabled = ["es"]
+enabled = ["en", "es", "pt-BR"]
 max_live = 2
 
 [latency]

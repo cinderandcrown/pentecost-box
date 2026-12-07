@@ -12,7 +12,15 @@ import time
 from dataclasses import dataclass, field
 from typing import Callable, List, Optional
 
-END = re.compile(r"([.!?。！？؟]+[\"'”’)]*)(\s+|$)")
+# Sentence ends. Space-separated scripts need a space (or the end) after the mark so "3.16" is not cut;
+# Chinese/Japanese marks need no space. Also: Arabic/Persian "؟", Urdu "۔", Hindi/Bengali "।", Armenian "։", Ethiopic "።", Burmese "။".
+END = re.compile(r"([.!?؟۔।॥։።။]+[\"'”’)»]*)(\s+|$)|([。！？｡]+[」』”’）)]*)")
+# Commas/semicolons where a very long run-on may be cut: Latin, Arabic/Persian "،" "؛", CJK "，、；", Hindi "，".
+SOFT = ",;،؛，、；"
+# Scripts written without spaces between words: count characters, not words.
+NOSPACE = {"zh", "zh-Hans", "zh-Hant", "ja", "th", "km", "my", "lo"}
+CHARS_PER_UNIT = 2.2         # a Chinese/Japanese "word" is about two characters; Thai/Khmer/Burmese about four
+CHARS_PER_UNIT_SEA = 4.0
 _ids = itertools.count(1)
 
 
@@ -28,10 +36,19 @@ class Sentence:
     flags: List[str] = field(default_factory=list)
 
 
+def units(text: str, lang: str) -> int:
+    """Length in 'words'. Spaces work for most languages; for Chinese, Japanese, Thai, Khmer, Burmese count characters."""
+    if lang.split("-")[0] in {"zh", "ja", "th", "km", "my", "lo"}:
+        n = len(re.sub(r"\s+", "", text))
+        return max(1, round(n / (CHARS_PER_UNIT if lang.split("-")[0] in ("zh", "ja") else CHARS_PER_UNIT_SEA))) if n else 0
+    return len(text.split())
+
+
 class SentenceAssembler:
     def __init__(self, lang: str, emit: Callable[[Sentence], None], max_words: int = 28,
                  idle_s: float = 1.2, min_words: int = 3):
         self.lang = lang
+        self.nospace = lang.split("-")[0] in {"zh", "ja", "th", "km", "my", "lo"}
         self.emit = emit
         self.max_words = max_words
         self.idle_s = idle_s
@@ -45,7 +62,12 @@ class SentenceAssembler:
         text = text.strip()
         if not text:
             return
-        self._buf = (self._buf + " " + text).strip() if self._buf else text
+        if not self._buf:
+            self._buf = text
+        elif self.nospace:
+            self._buf += text                               # these scripts are written without spaces between phrases
+        else:
+            self._buf = self._buf + " " + text
         self._conf.append(conf)
         self._last_end_wall = spoken_end_wall
         self._last_feed = time.monotonic()
@@ -54,17 +76,24 @@ class SentenceAssembler:
     def _drain(self) -> None:
         while True:
             m = END.search(self._buf)
-            if m and len(self._buf[:m.end()].split()) >= self.min_words:
-                head, self._buf = self._buf[:m.end(1)].strip(), self._buf[m.end():].strip()
+            if m and units(self._buf[:m.end()], self.lang) >= self.min_words:
+                cut = m.end(1) if m.group(1) else m.end(3)
+                head, self._buf = self._buf[:cut].strip(), self._buf[m.end():].strip()
                 self._out(head)
                 continue
-            words = self._buf.split()
-            if len(words) >= self.max_words:
-                # cut at the last comma/semicolon if there is one in the back half
-                cut = max(self._buf.rfind(", ", 0, len(self._buf)), self._buf.rfind("; "))
-                if cut > len(self._buf) // 2:
+            if units(self._buf, self.lang) >= self.max_words:
+                # too long: cut at the last comma/semicolon if there is one in the back half, else at a word (or character) limit
+                half = len(self._buf) // 2
+                cut = max((self._buf.rfind(c, 0, len(self._buf)) for c in SOFT), default=-1)
+                if cut > half:
                     head, self._buf = self._buf[:cut + 1].strip(), self._buf[cut + 1:].strip()
+                elif self.nospace:
+                    n = int(self.max_words * (CHARS_PER_UNIT if self.lang.split("-")[0] in ("zh", "ja") else CHARS_PER_UNIT_SEA))
+                    spaces = [i for i, ch in enumerate(self._buf[:n]) if ch == " "]
+                    at = spaces[-1] if spaces and spaces[-1] > n // 2 else n
+                    head, self._buf = self._buf[:at].strip(), self._buf[at:].strip()
                 else:
+                    words = self._buf.split()
                     head, self._buf = " ".join(words[: self.max_words]), " ".join(words[self.max_words:])
                 self._out(head)
                 continue

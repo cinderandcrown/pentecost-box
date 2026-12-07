@@ -1,0 +1,7 @@
+# Piper (fallback and CPU/Jetson voices) is a SEPARATE PROGRAM, not a dependency of the box.
+# Licensing (to be confirmed by counsel; the repo worker is checking this):
+#   rhasspy/piper (archived, 2023.11.14-2 release binaries)  - MIT
+#   OHF-Voice/piper1-gpl  (pip package "piper-tts" 1.3 and newer) - GPL-3.0-or-later
+# Either one is fine to run as its own process: the box only starts it and pipes text in / audio out.
+# Do NOT `pip install piper-tts` into the box's own environment for a shipped build.
+# Put the program at <install_dir>/bin/piper(.exe) (or set [tts] piper_bin), voices at <install_dir>/models/piper/.

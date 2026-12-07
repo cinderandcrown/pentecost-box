@@ -13,7 +13,7 @@ import shutil
 import subprocess
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 
 @dataclass
@@ -60,6 +60,10 @@ def ram_mb() -> int:
         m.l = ctypes.sizeof(MS)
         ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))  # type: ignore[attr-defined]
         return int(m.total / 2**20)
+    if platform.system() == "Darwin":
+        out = _run(["sysctl", "-n", "hw.memsize"]).strip()
+        if out.isdigit():
+            return int(int(out) / 2**20)
     try:
         return int(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**20)
     except (ValueError, OSError, AttributeError):
@@ -88,6 +92,18 @@ def nvidia_gpus() -> List[Gpu]:
     return gpus
 
 
+def apple_gpus() -> List[Gpu]:
+    """Apple Silicon: the GPU shares the computer's memory, so its 'size' is the memory the whole Mac has."""
+    if platform.system() != "Darwin":
+        return []
+    chip = _run(["sysctl", "-n", "machdep.cpu.brand_string"]).strip()
+    if not chip:
+        return []
+    if "apple" not in chip.lower() and platform.machine().lower() not in ("arm64", "aarch64"):
+        return []                                  # an Intel Mac: no GPU we can use
+    return [Gpu(f"{chip} (shared memory)", ram_mb())]
+
+
 def jetson_model() -> str:
     for p in ("/proc/device-tree/model", "/sys/firmware/devicetree/base/model"):
         try:
@@ -113,6 +129,8 @@ def guess_rig(r: HwReport) -> str:
     names = " ".join(g.name.lower() for g in r.gpus)
     if r.jetson:
         return "field"
+    if platform.system() == "Darwin" and r.gpus:
+        return "mac"
     if "gb10" in names or ("nvidia" in names and r.arch in ("aarch64", "arm64") and r.ram_mb > 100_000):
         return "high"
     if any(g.mem_total_mb >= 15_000 for g in r.gpus):
@@ -124,9 +142,13 @@ def probe(path: str = ".") -> HwReport:
     du = shutil.disk_usage(path if os.path.exists(path) else ".")
     r = HwReport(os=f"{platform.system()} {platform.release()}", arch=platform.machine().lower(),
                  cpu_count=os.cpu_count() or 1, ram_mb=ram_mb(), disk_free_gb=round(du.free / 2**30, 1),
-                 jetson=jetson_model(), gpus=nvidia_gpus(), cuda=cuda_version())
+                 jetson=jetson_model(), gpus=nvidia_gpus() or apple_gpus(), cuda=cuda_version())
     r.rig_guess = guess_rig(r)
-    if not r.gpus and not r.jetson:
+    mac = platform.system() == "Darwin"
+    if mac and r.gpus:
+        r.warnings.append("This is a Mac. Translation can use its built-in graphics chip, but the natural-voice "
+                          "server is for NVIDIA cards, so spoken voices use the lighter backup voices.")
+    elif not r.gpus and not r.jetson:
         r.warnings.append("No NVIDIA GPU found. The box will run captions on CPU only, slowly.")
     if r.disk_free_gb < 40:
         r.warnings.append(f"Only {r.disk_free_gb} GB free. A full install needs about 40 GB.")
@@ -136,7 +158,7 @@ def probe(path: str = ".") -> HwReport:
 
 
 # Starting points before the Pentecost Bench measures the real number on each unit.
-ESTIMATE = {"field": (1, 2), "value": (3, 6), "high": (10, 14), "dev": (4, 8), "generic": (1, 1)}
+ESTIMATE = {"field": (1, 2), "value": (3, 6), "high": (10, 14), "dev": (4, 8), "mac": (2, 4), "generic": (1, 1)}
 
 
 def capacity_estimate(r: HwReport) -> Dict:

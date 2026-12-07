@@ -7,4 +7,5 @@ cryptography>=42
 tomli>=2.0; python_version < "3.11"
 sounddevice>=0.4.6
 onnxruntime>=1.17
-piper-tts>=1.2
+# Piper voices run as a separate program (see requirements/piper-optional.txt); never imported by the box.
+py3langid>=0.3          # BSD-3: names the language of the speech server's words (auto-detect fallback)

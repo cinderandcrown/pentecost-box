@@ -46,6 +46,7 @@ def default_data_dir() -> Path:
 @dataclass
 class BoxCfg:
     name: str = "Pentecost Box"
+    wizard_done: bool = False         # the first-run setup guide has been finished or skipped
     profile: str = "cpu-smoke"
     rig: str = "generic"              # field | value | high | dev | generic
     mode: str = "church"              # church | field
@@ -53,7 +54,7 @@ class BoxCfg:
     install_dir: str = ""             # where bin/ and models/ live; defaults to data_dir
     host: str = "0.0.0.0"
     http_port: int = 8080
-    source_language: str = "en"
+    source_language: str = "auto"    # the preacher's language: "auto" (detect it, even mid-service) or a language code
     public_url: str = ""              # override what the QR code points to
     console_lan: bool = True          # False: the console opens only on the box's own screen
     ui_language: str = "en"           # console language (Forge answers in it)
@@ -104,7 +105,9 @@ class AsrCfg:
     device: str = "cuda"
     compute_type: str = "float16"
     beam_size: int = 1
-    language: str = ""               # empty = use box.source_language
+    language: str = ""               # developer override: force Whisper to one language (empty = follow box.source_language)
+    switch_confirm: int = 2           # auto-detect: another language must be heard this many phrases in a row before the box switches
+    switch_strong_s: float = 4.0      # ...or once in one long, clear phrase (seconds of speech)
     timeout_s: float = 10.0
     partials: bool = True
 
@@ -121,6 +124,15 @@ class MtCfg:
     temperature: float = 0.0
     timeout_s: float = 15.0
     glossary_retry: bool = True
+    warm_up: bool = True              # load the translator before the first sentence (a cold 12B model costs ~7 s once)
+    # Load the fallback model next to the main one at Start. Off: the Conductor never switches to it mid-service,
+    # because loading a second model while the first is busy stalls every language for several seconds.
+    preload_fallback: bool = False
+    # The Conductor may load the small model next to the main one only when the GPU has this much memory free
+    # (the small model's size plus a safety margin). If free memory cannot be read, it never loads a second model.
+    fallback_vram_mb: int = 3600
+    fallback_headroom_mb: int = 2500
+    defer_unlistened_s: float = 0.25   # a language with no listeners waits this long before asking for the translator
 
 
 @dataclass
@@ -130,10 +142,15 @@ class TtsCfg:
     device: str = "cuda"
     sample_rate: int = 16000          # rate sent to phones
     voices: Dict[str, str] = field(default_factory=dict)   # lang -> Piper voice file stem (the fallback voices)
+    piper_bin: str = ""               # the Piper program (a separate download); "" = look in <install_dir>/bin, then PATH
+    piper_in_process: bool = False    # developer switch: import the piper-tts Python package (GPL-3.0) instead of running the program
     url: str = "http://127.0.0.1:8885"  # local natural-voice server; must be a loopback address
     timeout_s: float = 8.0            # one natural sentence slower than this goes to Piper
-    slow_s: float = 3.0               # natural voice taking longer than this per 5 s of speech (median): Piper for a while
-    chunk_units: float = 13           # speak long sentences in pieces of about this many words (0 = whole sentence)
+    slow_s: float = 6.0               # Chatterbox/Kokoro taking longer than this per 5 s of speech (median): Piper for a while
+    voice_match: bool = False         # copy the preacher's own voice (Chatterbox zero-shot, from a 10-30 s reference clip). Off by default.
+    voice_match_consent: bool = False # the operator confirmed the preacher agreed to have their voice copied
+    engine: str = ""                  # "", "chatterbox" or "kokoro": which natural voice (empty = the server's per-language choice)
+    chunk_units: float = 0            # 0 = speak each sentence whole (natural prosody); >0 = pieces of about this many words
     cooldown_s: float = 60.0          # how long a slow or failing language stays on Piper before a retry
     max_backlog: int = 2              # natural sentences allowed in flight; more go straight to Piper
     min_free_vram_mb: int = 4500      # free GPU memory needed to use natural voices at start (0 = do not check)
@@ -271,8 +288,6 @@ def _build(cls, data: Dict[str, Any], path: str = ""):
         if key not in fields:
             log.warning("config: unknown key %s%s ignored", path, key)
             continue
-        f = fields[key]
-        ftype = f.type if not isinstance(f.type, str) else f.type
         sub = _SECTIONS.get((cls, key))
         if sub is not None and isinstance(val, dict):
             kwargs[key] = _build(sub, val, path + key + ".")

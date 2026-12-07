@@ -6,15 +6,17 @@ reference ("Romans 8:28") so nothing is ever invented.
 """
 from __future__ import annotations
 
-from typing import Dict, List
+import time
+from typing import Dict, List, Optional, Tuple
 
 from .. import languages
 from ..events import EventBus
 from ..scripture.refparse import find_refs
-from ..scripture.books import ALIASES, BOOKS
+from ..scripture.books import BOOKS
 from .base import Agent
 
 MAX_CARD_VERSES = 6
+REPEAT_CARD_S = 90.0           # the same passage within this many seconds is shown once
 
 
 class ScriptureAgent(Agent):
@@ -27,6 +29,7 @@ class ScriptureAgent(Agent):
         self.rt = rt
         self.sub = bus.subscribe("scripture.detected", "notes.loaded", maxsize=200)
         self.cards_sent = 0
+        self._last_card: Optional[Tuple[tuple, float]] = None
 
     def bible_for(self, lang: str) -> str:
         s = self.rt.s
@@ -59,6 +62,11 @@ class ScriptureAgent(Agent):
             per = {l: {"bible": "", "copyright": "", "verses": [], "reference_only": True} for l in self._langs()}
         else:
             per = self.build_card(ev["vids"], ev["label"], self._langs())
+        key = (tuple(ev.get("vids") or ()), ev["label"])
+        now = time.monotonic()
+        if self._last_card and self._last_card[0] == key and now - self._last_card[1] < REPEAT_CARD_S:
+            return                                   # the same passage again straight away: do not show it twice
+        self._last_card = (key, now)
         self.cards_sent += 1
         self.bus.publish("scripture.card", vids=ev.get("vids", []), label=ev["label"], kind=ev.get("kind"),
                          confidence=ev.get("confidence"), per_lang=per)
@@ -68,7 +76,8 @@ class ScriptureAgent(Agent):
     def _langs(self) -> List[str]:
         eng = self.rt.engine
         langs = list(eng.langs) if eng else list(self.rt.s.languages.enabled)
-        return [self.rt.s.box.source_language] + [l for l in langs if l != self.rt.s.box.source_language]
+        src = eng.src_lang if eng else (self.rt.s.box.source_language if self.rt.s.box.source_language != "auto" else "")
+        return ([src] if src else []) + [l for l in langs if l != src]
 
 
 def asr_hints_from_notes(notes: str, extra_names: List[str]) -> str:

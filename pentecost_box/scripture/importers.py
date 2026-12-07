@@ -9,7 +9,6 @@ Every import must carry its license and copyright line; the Scripture card shows
 """
 from __future__ import annotations
 
-import io
 import re
 import zipfile
 from pathlib import Path

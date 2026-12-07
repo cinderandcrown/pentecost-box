@@ -66,8 +66,13 @@ class MockAsr(AsrBackend):
     """
     name = "mock"
 
-    def __init__(self, script: Optional[List[str]] = None, delay_s: float = 0.05):
+    def __init__(self, script: Optional[List] = None, delay_s: float = 0.05, default_lang: str = "en"):
+        # script lines are "text" or ("text", "language code"): the language the pretend speaker is using
         self.script = list(script or [])
+        self.default_lang = default_lang
+        self.calls: List[str] = []
+        self._last_audio = None
+        self._last_entry = ""
         self.i = 0
         self.delay = delay_s
         self.healthy = True
@@ -75,15 +80,23 @@ class MockAsr(AsrBackend):
     async def transcribe(self, audio: np.ndarray, lang: str, prompt: str = "", partial: bool = False) -> AsrResult:
         await asyncio.sleep(self.delay)
         dur = audio.size / 16000
+        spoken = lang or self.default_lang
         if self.script:
-            line = self.script[min(self.i, len(self.script) - 1)] if self.i < len(self.script) else ""
-            if not partial:
-                self.i += 1
+            if not partial and audio is self._last_audio:       # the same audio read a second time (not the next line)
+                entry = self._last_entry
             else:
+                entry = self.script[min(self.i, len(self.script) - 1)] if self.i < len(self.script) else ""
+                if not partial:
+                    self.i += 1
+                    self._last_audio, self._last_entry = audio, entry
+            line, spoken = (entry if isinstance(entry, tuple) else (entry, lang or self.default_lang))
+            if partial:
                 line = " ".join(line.split()[: max(1, int(dur * 2.5))])
         else:
             line = f"(speech {dur:.1f}s)"
-        return AsrResult(text=line, lang=lang or "en", confidence=heuristic_conf(line, dur) if line else 0.0,
+        self.calls.append(lang)
+        # like Whisper: when it is told a language it writes in that language; when it is not, it names what it heard
+        return AsrResult(text=line, lang=lang or spoken, confidence=heuristic_conf(line, dur) if line else 0.0,
                          seconds=self.delay)
 
     async def health(self) -> bool:

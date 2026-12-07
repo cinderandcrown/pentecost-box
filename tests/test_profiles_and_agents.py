@@ -73,7 +73,11 @@ def test_conductor_ladder_and_recovery(tmp_path, monkeypatch):
     rt.engine.p95 = 6.0
     for _ in range(3):
         asyncio.run(c.step())
-    assert rt.engine.langs["fa"]["paused"] and not rt.engine.langs["es"]["paused"]   # fewest listeners paused
+    assert not rt.engine.langs["fa"]["paused"] and not rt.engine.langs["es"]["paused"]   # both still have listeners: pause neither
+    rt.hub.counts = lambda: {"es": {"total": 9, "audio": 2}, "fa": {"total": 0, "audio": 0}}
+    for _ in range(3):
+        asyncio.run(c.step())
+    assert rt.engine.langs["fa"]["paused"] and not rt.engine.langs["es"]["paused"]   # nobody follows fa: it is the one paused
     rt.engine.p95 = 0.5
     c.calm_since = 1.0                       # pretend calm for a long time
     asyncio.run(c.step())
@@ -106,6 +110,7 @@ def test_ollama_falls_back_to_a_model_already_present():
     def handler(req):
         return httpx.Response(200, json={"models": [
             {"name": "nomic-embed-text:latest", "size": 274},
+            {"name": "somemodel:latest", "size": 9000},
             {"name": "qwen2.5vl:7b", "size": 6000},
             {"name": "qwen3:14b", "size": 9300},
             {"name": "gemma4:12b", "size": 8000},
@@ -114,7 +119,7 @@ def test_ollama_falls_back_to_a_model_already_present():
     llm = OllamaLlm("http://x", "qwen3:8b")
     llm.client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
     alt = asyncio.run(llm.usable())
-    assert alt.model == "gemma4:12b"             # smallest general chat model; not embed, vision, coder or translation
+    assert alt.model == "gemma4:12b"             # smallest general chat model; not embed, vision or translation
     llm.model = "qwen3:14b"
     assert asyncio.run(llm.usable()) is llm      # the configured model is there: use it
 

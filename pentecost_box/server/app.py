@@ -9,7 +9,6 @@ import json
 import logging
 import secrets
 import time
-from pathlib import Path
 from typing import Any, Dict, Optional
 
 from fastapi import Body, Depends, FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
@@ -74,6 +73,11 @@ def create_app(rt: Runtime) -> FastAPI:
 
     @app.on_event("startup")
     async def _startup():
+        try:
+            from ..tts.voicematch import VoiceMatch
+            asyncio.get_running_loop().run_in_executor(None, VoiceMatch(rt.s.data_dir, rt.s.tts.url).sync_on_start)
+        except Exception:
+            pass
         await rt.start()
         pocket.start()
 
@@ -149,6 +153,27 @@ def create_app(rt: Runtime) -> FastAPI:
             raise HTTPException(400, "only http(s) links")
         return Response(qr.svg(data, dark="#0d1320", light="#ffffff"), media_type="image/svg+xml")
 
+    def _print_ctx(request: Request):
+        listen = rt.public_url()
+        base = listen.rstrip("/")
+        mode = rt.s.box.mode
+        ssid = rt.s.privacy.neutral_ssid if mode == "field" else rt.s.net.ssid
+        name = rt.s.privacy.neutral_ssid if mode == "field" else rt.s.box.name
+        return name, listen, base, ssid
+
+    @app.get("/print/{kind}", response_class=HTMLResponse)
+    async def print_page(kind: str, request: Request):
+        from . import poster as P
+        name, listen, base, ssid = _print_ctx(request)
+        lq = "/api/qr/listen.svg"
+        if kind == "poster":
+            return HTMLResponse(P.poster(name, listen, lq, "/api/qr/wifi.svg" if ssid else None, ssid, rt.s.languages.enabled))
+        if kind == "tent":
+            return HTMLResponse(P.tent(name, listen, lq, rt.s.languages.enabled))
+        if kind == "quickstart":
+            return HTMLResponse(P.quickstart(name, listen, base + "/console", lq))
+        raise HTTPException(404, "unknown page")
+
     for path in CAPTIVE_PATHS:
         app.add_api_route(path, lambda: RedirectResponse("/", status_code=302), methods=["GET"],
                           include_in_schema=False)
@@ -159,17 +184,20 @@ def create_app(rt: Runtime) -> FastAPI:
     @app.get("/api/public/info")
     async def public_info():
         enabled = list(rt.engine.langs) if rt.engine else rt.s.languages.enabled
-        src = rt.s.box.source_language
+        src = rt.engine.src_lang if rt.engine and rt.engine.running else (
+            rt.s.box.source_language if rt.s.box.source_language != "auto" else "")
         langs = []
-        for code in [src] + [c for c in enabled if c != src]:
+        # every enabled language, plus the preacher's own language when it is known and not already listed
+        for code in ([src] if src and not any(languages.same_language(src, c) for c in enabled) else []) + list(enabled):
             l = languages.get(code)
+            same = bool(src) and languages.same_language(src, code)
             langs.append({"code": code, "name": l.name, "native": l.native, "rtl": l.rtl,
-                          "audio": code != src and rt.tts.supports(code), "tier": l.tier,
-                          "original": code == src})
+                          "audio": not same and rt.tts.supports(code), "tier": l.tier,
+                          "original": same})
         mode = rt.s.box.mode
         return {"name": rt.s.privacy.neutral_ssid if mode == "field" else rt.s.box.name, "mode": mode,
                 "state": rt.hub.state, "languages": langs, "no_trace": rt.s.privacy.no_trace_listener or mode == "field",
-                "version": __version__}
+                "version": __version__, "ui_language": rt.s.box.ui_language or "en"}
 
     @app.websocket("/ws/listen")
     async def ws_listen(ws: WebSocket, lang: str = Query("es"), audio: int = Query(0)):
@@ -278,6 +306,8 @@ def create_app(rt: Runtime) -> FastAPI:
     @app.get("/api/languages", dependencies=A)
     async def langs_list():
         return {"enabled": rt.s.languages.enabled, "source": rt.s.box.source_language,
+                "source_choices": languages.source_choices(),
+                "source_now": (rt.engine.src_lang if rt.engine and rt.engine.running else ""),
                 "max_live": rt.s.languages.max_live, "all": languages.public_list(),
                 "voices": {c: rt.tts.supports(c) for c in languages.LANGS}}
 
@@ -314,8 +344,8 @@ def create_app(rt: Runtime) -> FastAPI:
     @app.post("/api/settings", dependencies=A)
     async def settings_patch(body: Dict[str, Any] = Body(...)):
         allowed = {"audio": {"input", "channel", "gain_db", "vad"}, "privacy": {"memory_only", "keep_days",
-                   "no_trace_listener", "record_audio", "neutral_ssid"}, "box": {"name", "mode", "ui_language",
-                   "console_lan", "public_url"}, "net": {"ssid", "wifi_password"}, "languages": {"bibles"}}
+                   "no_trace_listener", "record_audio", "neutral_ssid"}, "box": {"name", "wizard_done", "mode", "ui_language",
+                   "console_lan", "public_url", "source_language"}, "net": {"ssid", "wifi_password"}, "languages": {"bibles"}}
         patch: Dict[str, Any] = {}
         for sec, keys in body.items():
             if sec not in allowed or not isinstance(keys, dict):
@@ -323,10 +353,42 @@ def create_app(rt: Runtime) -> FastAPI:
             for k, v in keys.items():
                 if k not in allowed[sec]:
                     raise HTTPException(400, f"cannot change {sec}.{k}")
+                if (sec, k) == ("box", "source_language"):
+                    try:
+                        v = rt.set_source_language(str(v))
+                    except (KeyError, ValueError) as exc:
+                        raise HTTPException(400, str(exc))
                 setattr(getattr(rt.s, sec), k, v)
                 patch.setdefault(sec, {})[k] = v
         save_overrides(rt.s, patch)
         return {"ok": True, "applied": patch, "note": "Audio changes apply at the next Start."}
+
+    @app.get("/api/voice-match", dependencies=A)
+    async def voice_match_status():
+        from ..tts.voicematch import VoiceMatch
+        return await asyncio.to_thread(VoiceMatch(rt.s.data_dir, rt.s.tts.url).status)
+
+    @app.post("/api/voice-match/clip", dependencies=A)
+    async def voice_match_clip(request: Request):
+        from ..tts.voicematch import VoiceMatch, VoiceMatchError
+        data = await request.body()
+        if not data or len(data) > 60_000_000:
+            raise HTTPException(400, "no audio, or the file is too large")
+        try:
+            return await asyncio.to_thread(VoiceMatch(rt.s.data_dir, rt.s.tts.url).save_clip, data)
+        except VoiceMatchError as exc:
+            raise HTTPException(400, str(exc))
+
+    @app.post("/api/voice-match", dependencies=A)
+    async def voice_match_set(body: Dict[str, Any] = Body(...)):
+        from ..tts.voicematch import VoiceMatch, VoiceMatchError
+        vm = VoiceMatch(rt.s.data_dir, rt.s.tts.url)
+        try:
+            if body.get("delete"):
+                return await asyncio.to_thread(vm.delete_clip)
+            return await asyncio.to_thread(vm.set_enabled, bool(body.get("enabled")), bool(body.get("consent")))
+        except VoiceMatchError as exc:
+            raise HTTPException(400, str(exc))
 
     @app.post("/api/notes", dependencies=A)
     async def notes(body: Dict[str, Any] = Body(...)):
@@ -339,8 +401,11 @@ def create_app(rt: Runtime) -> FastAPI:
         if text:
             for code in (list(rt.engine.langs) if rt.engine else rt.s.languages.enabled):
                 try:
-                    r = await rt.mt.translate(text, languages.get(rt.s.box.source_language).tg,
-                                              languages.get(code).tg, None, 200, False)
+                    ui = rt.s.box.ui_language or "en"          # the operator types in the console's language
+                    if languages.same_language(ui, code):
+                        per[code] = text
+                        continue
+                    r = await rt.mt.translate(text, languages.get(ui).tg, languages.get(code).tg, None, 200, False)
                     per[code] = r.text
                 except Exception:
                     per[code] = text

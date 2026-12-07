@@ -3,7 +3,7 @@
 [box]
 rig = "generic"
 http_port = 8080
-source_language = "en"
+source_language = "auto"
 
 [audio]
 input = "silence"
@@ -22,7 +22,7 @@ backend = "mock"
 backend = "mock"
 
 [languages]
-enabled = ["es", "fa", "ar"]
+enabled = ["en", "es", "pt-BR", "fa", "ar"]
 max_live = 3
 
 [servers]

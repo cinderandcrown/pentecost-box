@@ -13,7 +13,7 @@ import datetime as dt
 import re
 import secrets
 import time
-from typing import Dict, List, Optional
+from typing import Optional
 
 from .. import languages
 from ..events import EventBus
@@ -54,7 +54,7 @@ class Scribe(Agent):
     def _new(self) -> dict:
         return {"id": dt.datetime.now().strftime("%Y%m%d-%H%M%S-") + secrets.token_hex(3),
                 "title": "", "started": time.time(), "ended": None,
-                "source_lang": self.rt.s.box.source_language, "langs": [], "transcript": [],
+                "source_lang": self.rt.s.box.source_language, "source_langs": [], "langs": [], "transcript": [],
                 "captions": {}, "scripture": [], "pack": None}
 
     async def step(self) -> None:
@@ -66,8 +66,12 @@ class Scribe(Agent):
         elif self.cur is None:
             return
         elif t == "sentence":
-            self.cur["transcript"].append({"sid": ev["sid"], "t": ev["ts"], "text": ev["text"], "conf": ev.get("conf")})
-        elif t == "caption" and ev["lang"] != self.cur["source_lang"]:
+            lang = ev.get("lang") or ""
+            if lang and lang not in self.cur["source_langs"]:
+                self.cur["source_langs"].append(lang)
+            self.cur["source_lang"] = lang or self.cur["source_lang"]       # the last language heard; the list has them all
+            self.cur["transcript"].append({"sid": ev["sid"], "t": ev["ts"], "text": ev["text"], "conf": ev.get("conf"), "lang": lang})
+        elif t == "caption" and ev["lang"] not in self.cur["source_langs"] and ev["lang"] != self.cur["source_lang"]:
             self.cur["captions"].setdefault(ev["lang"], []).append({"sid": ev["sid"], "text": ev["text"],
                                                                     "flags": ev.get("flags", [])})
         elif t == "scripture.card":

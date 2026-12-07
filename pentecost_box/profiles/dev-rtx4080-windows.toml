@@ -1,11 +1,11 @@
-# DEVELOPMENT rig: a reference RTX 4080 desktop on Windows 11, using what is already installed there:
+# DEVELOPMENT rig: a Windows 11 PC with an RTX 4080, using what is already installed there:
 # Ollama for translation and the assistant, and the Whisper server on port 8881.
 # The Whisper server's API is assumed OpenAI-compatible (/v1/audio/transcriptions); if it is not,
 # set [asr] url to its full transcription endpoint.
 [box]
 rig = "dev"
 http_port = 8080
-source_language = "en"
+source_language = "auto"
 
 [asr]
 backend = "openai_compat"
@@ -29,7 +29,7 @@ url = "http://127.0.0.1:11434"
 model = "qwen3:8b"
 
 [languages]
-enabled = ["es", "fa", "ar"]
+enabled = ["en", "es", "pt-BR", "fa", "ar"]
 max_live = 8
 
 [servers]

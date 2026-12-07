@@ -8,9 +8,9 @@ import sqlite3
 import threading
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Tuple
+from typing import Iterable, List, Optional, Tuple
 
-from .books import BY_CODE, ORDER
+from .books import BY_CODE
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS bibles(

@@ -22,7 +22,6 @@ import json
 import re
 import time
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any, Awaitable, Callable, Dict, List, Optional
 
 from .. import languages
@@ -292,7 +291,7 @@ class Forge(Agent):
             if ev.get("server"):
                 tip["actions"] = [self._btn("restart_server", f"Restart {ev['server']}", name=ev["server"])]
         elif ev["type"] == "server.health" and not ev["healthy"]:
-            tip = {"text": f"The {ev['server']} model server isn't answering. The Supervisor will try to restart it.",
+            tip = {"text": f"One part of the box ({ev['server']}) stopped answering. The box is restarting it by itself. If captions do not return in a minute, press Stop, then Start.",
                    "level": "warn", "from": "supervisor"}
         if tip:
             tip["ts"] = time.time()

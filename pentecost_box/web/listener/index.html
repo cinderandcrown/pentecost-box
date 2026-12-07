@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0c1220">
 <meta name="color-scheme" content="dark light">
-<title>Listen</title>
+<title data-i18n="listener.listen">Listen</title>
 <link rel="icon" href="/static/common/mark.svg" type="image/svg+xml">
 <link rel="preload" href="/static/common/fonts/Inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/common/base.css">
@@ -27,64 +27,65 @@
   <!-- 1. choose a language -->
   <section id="pick" class="screen pick">
     <header class="pick-head">
-      <div class="brand brandable"><svg aria-hidden="true"><use href="#i-flame"/></svg><span class="wordmark" id="boxname">Pentecost Box</span></div>
-      <h1 id="pick-title">Choose your language</h1>
-      <p class="muted" id="pick-hint">Live translation of today's message. No app needed.</p>
+      <div class="brand brandable"><svg aria-hidden="true"><use href="#i-flame"/></svg><span class="wordmark" id="boxname"><span data-i18n="console.pentecost_box">Pentecost Box</span></span></div>
+      <h1 id="pick-title"><span data-i18n="listener.choose_your_language">Choose your language</span></h1>
+      <p class="muted" id="pick-hint"><span data-i18n="listener.live_translation_of_today_s">Live translation of today's message. No app needed.</span></p>
     </header>
     <div id="langs" class="langs" role="list" aria-labelledby="pick-title"></div>
-    <p class="muted small center" id="pick-note">Nothing is saved on this phone.</p>
-    <footer class="foot brandable"><span id="credit">Pentecost Box · a ministry tool · by Cinder and Crown LLC</span></footer>
+    <p class="muted small center" id="pick-note"><span data-i18n="listener.nothing_is_saved_on_this">Nothing is saved on this phone.</span></p>
+    <footer class="foot brandable"><span id="credit"><span data-i18n="console.pentecost_box_a_ministry_tool">Pentecost Box · a ministry tool · by Cinder and Crown LLC</span></span></footer>
   </section>
 
   <!-- 2. live captions -->
   <section id="live" class="screen live hidden">
     <header class="bar">
-      <button id="back" class="icon-btn" aria-label="Change language"><svg aria-hidden="true"><use href="#i-back"/></svg><span id="langname"></span></button>
-      <span id="state" class="pill" role="status"><span class="dot"></span><span id="state-text">Connecting…</span></span>
-      <button id="settings-btn" class="icon-btn" aria-label="Text size and display"><svg aria-hidden="true"><use href="#i-text"/></svg></button>
+      <button id="back" class="icon-btn" aria-label="Change language" data-i18n-aria-label="listener.change_language"><svg aria-hidden="true"><use href="#i-back"/></svg><span id="langname"></span></button>
+      <span id="state" class="pill" role="status"><span class="dot"></span><span id="state-text"><span data-i18n="listener.connecting">Connecting…</span></span></span>
+      <button id="settings-btn" class="icon-btn" aria-label="Text size and display" data-i18n-aria-label="listener.text_size_and_display"><svg aria-hidden="true"><use href="#i-text"/></svg></button>
     </header>
     <div id="banner" class="banner hidden" role="status"></div>
     <div id="notice" class="notice hidden" role="alert"></div>
     <div id="captions" class="captions" aria-live="polite" aria-relevant="additions"></div>
-    <div id="empty" class="empty"><svg aria-hidden="true"><use href="#i-flame"/></svg><p id="empty-text">Waiting for the message to begin…</p></div>
-    <button id="jump" class="jump hidden">↓ Jump to live</button>
+    <div id="empty" class="empty"><svg aria-hidden="true"><use href="#i-flame"/></svg><p id="empty-text"><span data-i18n="listener.waiting_for_the_message_to">Waiting for the message to begin…</span></p></div>
+    <button id="jump" class="jump hidden"><span data-i18n="listener.jump_to_live">↓ Jump to live</span></button>
     <div id="speaking" class="speaking hidden" aria-hidden="true"><span></span><span></span><span></span></div>
 
     <footer class="dock">
-      <div class="size-row" role="group" aria-label="Text size">
-        <button id="smaller" class="icon-btn" aria-label="Smaller text">A−</button>
-        <button id="bigger" class="icon-btn" aria-label="Larger text">A+</button>
+      <div class="size-row" role="group" aria-label="Text size" data-i18n-aria-label="listener.text_size">
+        <button id="smaller" class="icon-btn" aria-label="Smaller text" data-i18n-aria-label="listener.smaller_text">A−</button>
+        <button id="bigger" class="icon-btn" aria-label="Larger text" data-i18n-aria-label="listener.larger_text">A+</button>
       </div>
       <button id="listen" class="listen-btn" aria-pressed="false">
-        <svg aria-hidden="true"><use href="#i-speaker"/></svg><span id="listen-text">Listen</span>
+        <svg aria-hidden="true"><use href="#i-speaker"/></svg><span id="listen-text"><span data-i18n="listener.listen">Listen</span></span>
       </button>
       <label class="switch" id="lockplay-wrap">
         <input type="checkbox" id="lockplay"><span class="track" aria-hidden="true"></span>
-        <span id="lockplay-label">Keep playing when locked</span>
+        <span id="lockplay-label"><span data-i18n="listener.keep_playing_when_locked">Keep playing when locked</span></span>
       </label>
     </footer>
   </section>
 
   <!-- settings sheet -->
   <dialog id="settings" class="sheet" aria-labelledby="set-title">
-    <h2 id="set-title">Display</h2>
-    <label class="field"><span id="size-label">Text size</span>
+    <h2 id="set-title"><span data-i18n="listener.display">Display</span></h2>
+    <label class="field"><span id="size-label"><span data-i18n="listener.text_size">Text size</span></span>
       <input type="range" id="size" min="20" max="60" step="2" value="30" aria-describedby="size-val"><span id="size-val" class="muted small"></span></label>
-    <div class="seg" role="radiogroup" aria-label="Theme">
-      <button data-theme="dark" role="radio" aria-checked="true">Sanctuary</button>
-      <button data-theme="light" role="radio" aria-checked="false">Light</button>
-      <button data-theme="contrast" role="radio" aria-checked="false">High contrast</button>
+    <div class="seg" role="radiogroup" aria-label="Theme" data-i18n-aria-label="listener.theme">
+      <button data-theme="dark" role="radio" aria-checked="true"><span data-i18n="listener.sanctuary">Sanctuary</span></button>
+      <button data-theme="light" role="radio" aria-checked="false"><span data-i18n="listener.light">Light</span></button>
+      <button data-theme="contrast" role="radio" aria-checked="false"><span data-i18n="listener.high_contrast">High contrast</span></button>
     </div>
-    <label class="switch"><input type="checkbox" id="keepawake"><span class="track" aria-hidden="true"></span><span id="awake-label">Keep screen on</span></label>
-    <p class="muted small" id="privacy-note">Nothing is saved on this phone: no cookies, no history of what you read. Settings reset when you close the page.</p>
-    <details class="small muted"><summary id="about-title">About and iPhone notes</summary>
-      <p class="brandable">Pentecost Box is a ministry tool for translating worship services. Made by Cinder and Crown LLC.</p>
-      <p id="ios-note">On iPhone, audio pauses when the screen locks unless "Keep playing when locked" is on (it adds about 2 seconds of delay). Keeping the screen on needs iOS 16.4 or newer.</p>
+    <label class="switch"><input type="checkbox" id="keepawake"><span class="track" aria-hidden="true"></span><span id="awake-label"><span data-i18n="listener.keep_screen_on">Keep screen on</span></span></label>
+    <p class="muted small" id="privacy-note"><span data-i18n="listener.nothing_is_saved_on_this_2">Nothing is saved on this phone: no cookies, no history of what you read. Settings reset when you close the page.</span></p>
+    <details class="small muted"><summary id="about-title"><span data-i18n="listener.about_and_iphone_notes">About and iPhone notes</span></summary>
+      <p class="brandable"><span data-i18n="listener.pentecost_box_is_a_ministry">Pentecost Box is a ministry tool for translating worship services. Made by Cinder and Crown LLC.</span></p>
+      <p id="ios-note"><span data-i18n="listener.on_iphone_audio_pauses_when">On iPhone, audio pauses when the screen locks unless "Keep playing when locked" is on (it adds about 2 seconds of delay). Keeping the screen on needs iOS 16.4 or newer.</span></p>
     </details>
-    <button id="close-settings" class="primary wide">Done</button>
+    <button id="close-settings" class="primary wide"><span data-i18n="listener.done">Done</span></button>
   </dialog>
 </main>
 <audio id="pocket" preload="none" playsinline></audio>
+<script src="/static/common/i18n.js"></script>
 <script src="/static/listener/listener.js"></script>
 </body>
 </html>

@@ -85,3 +85,41 @@ def get(code: str) -> Lang:
 
 def public_list() -> List[dict]:
     return [{"code": l.code, "name": l.name, "native": l.native, "rtl": l.rtl, "tier": l.tier} for l in _L]
+
+
+# ---------------------------------------------------------------- spoken-language helpers (any language can be the preacher's)
+def base(code: str) -> str:
+    return (code or "").split("-")[0].lower()
+
+
+def same_language(a: str, b: str) -> bool:
+    """True when a listener who picked `b` can simply read what was said in `a` (no translation needed)."""
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    return base(a) == base(b) and base(a) != "zh"          # es / es-ES share words; Simplified and Traditional need conversion
+
+
+_ASR_TO_BOX: Dict[str, str] = {}
+for _l in _L:
+    if _l.asr:
+        _ASR_TO_BOX.setdefault(_l.asr, _l.code)       # first listed wins: pt -> pt-BR, zh -> zh-Hans, es -> es
+_NAME_TO_ASR = {_l.name.split(" (")[0].lower(): _l.asr for _l in _L if _l.asr}
+_NAME_TO_ASR.update({"persian": "fa", "myanmar": "my", "chinese": "zh", "haitian creole": "ht", "haitian": "ht", "tagalog": "tl",
+                     "filipino": "tl", "moldavian": "ro", "moldovan": "ro", "castilian": "es", "norwegian": "no", "latin": "la"})
+
+
+def from_asr(raw: str) -> str:
+    """Whisper's language answer ('es', 'Spanish', 'spanish', 'zh', ...) -> the box's code, or '' when we cannot translate from it."""
+    r = (raw or "").strip().lower()
+    if not r or r in ("auto", "unknown", "none"):
+        return ""
+    r = _NAME_TO_ASR.get(r, r)
+    r = r.split("-")[0].split("_")[0]
+    return _ASR_TO_BOX.get(r, "")
+
+
+def source_choices() -> List[dict]:
+    """Languages a preacher may speak: everything we can translate from (the same table as the listener languages)."""
+    return [{"code": l.code, "name": l.name, "native": l.native} for l in _L if l.asr]

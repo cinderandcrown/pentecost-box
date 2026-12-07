@@ -1,0 +1,24 @@
+# Natural-voice server (pentecost_box.tts.server). Install into its OWN virtual environment, never the box's:
+# Chatterbox needs numpy<2 and torch 2.6, the box uses numpy 2.x.
+#   python -m venv tts-venv
+#   tts-venv/Scripts/python -m pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+#   tts-venv/Scripts/python -m pip install -r requirements/natural-voice.txt
+#   tts-venv/Scripts/python -m pip install --no-deps "chatterbox-tts @ https://codeload.github.com/resemble-ai/chatterbox/zip/ab55923c27"
+# (chatterbox-tts 0.1.7 on PyPI predates the V3 model; this commit is the one tested.)
+# Licenses: all MIT / BSD / Apache-2.0. Tested on Windows 11 + RTX 4080, Python 3.12.
+numpy==1.26.4
+librosa==0.11.0
+s3tokenizer==0.3.0
+transformers==5.2.0
+diffusers==0.29.0
+resemble-perth==1.0.1
+conformer==0.3.2
+safetensors==0.5.3
+spacy-pkuseg==1.0.2
+pykakasi==2.3.0
+pyloudnorm==0.2.0
+omegaconf==2.4.0
+huggingface_hub==1.33.0
+soundfile
+onnxruntime==1.22.1
+kokoro-onnx==0.6.1

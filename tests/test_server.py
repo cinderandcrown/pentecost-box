@@ -34,7 +34,8 @@ def login(c):
 def test_public_info_has_rtl_farsi_arabic(client):
     info = client.get("/api/public/info").json()
     by = {l["code"]: l for l in info["languages"]}
-    assert by["fa"]["rtl"] and by["ar"]["rtl"] and by["en"]["original"]
+    assert by["fa"]["rtl"] and by["ar"]["rtl"] and "pt-BR" in by
+    assert not any(l["original"] for l in info["languages"])      # auto-detect: nobody is "the original" before the service starts
 
 
 def test_console_requires_pin(client):
@@ -115,3 +116,22 @@ def test_live_session_end_to_end(client, tmp_path):
                 break
     assert got and got["text"].startswith("[ar]")
     client.post("/api/session/stop", headers=h)
+
+
+def test_printable_pages_are_plain_html_with_the_flame_and_no_banned_symbols(client):
+    for kind in ("poster", "tent", "quickstart"):
+        r = client.get(f"/print/{kind}")
+        assert r.status_code == 200 and "text/html" in r.headers["content-type"]
+        low = r.text.lower()
+        assert "flame" in low and "cinder and crown llc" in low or kind == "tent"
+        for banned in ("sunburst", "pyramid", "crescent", "zodiac", "pentagram", "http://fonts.", "https://fonts."):
+            assert banned not in low
+    assert "Scan to hear" in client.get("/print/poster").text
+    assert "Escanee para escuchar" in client.get("/print/tent").text
+    assert client.get("/print/nothing").status_code == 404
+
+
+def test_listener_page_keeps_repeat_cards_out():
+    from pathlib import Path
+    js = (Path(__file__).parent.parent / "pentecost_box/web/listener/listener.js").read_text(encoding="utf-8")
+    assert "lastCard" in js

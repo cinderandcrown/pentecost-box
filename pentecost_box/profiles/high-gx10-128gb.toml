@@ -5,7 +5,7 @@
 rig = "high"
 mode = "church"
 http_port = 80
-source_language = "en"
+source_language = "auto"
 
 [audio]
 vad = "silero"
@@ -35,7 +35,7 @@ model = "qwen3-8b"
 max_tokens = 1400
 
 [languages]
-enabled = ["es", "fa", "ar", "zh-Hans", "pt-BR", "fr"]
+enabled = ["en", "es", "fa", "ar", "zh-Hans", "pt-BR", "fr"]
 max_live = 14
 
 [latency]

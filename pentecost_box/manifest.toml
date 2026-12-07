@@ -119,16 +119,96 @@ license = "MIT"
 redistribute = "yes"
 profiles = ["high-gx10-128gb"]
 
+# ---- Natural voices (GPU rigs). Run as a separate loopback-only server (pentecost_box.tts.server, 127.0.0.1:8885) from its
+# own Python environment (requirements/natural-voice.txt). Piper (below) is the automatic fallback and the CPU/Jetson voice.
+# Chatterbox Multilingual V3 (MIT): 23 languages. Output carries Resemble's Perth watermark (inaudible; MIT code).
 [[artifact]]
-id = "chatterbox-multilingual"
-kind = "python-model"
-repo = "ResembleAI/chatterbox"
-dest = "models/hf-cache"
-size = 6500000000
-license = "MIT"
+id = "chatterbox-v3-t3"
+kind = "model"
+url = "https://huggingface.co/ResembleAI/chatterbox/resolve/main/t3_mtl23ls_v3.safetensors"
+dest = "models/tts/chatterbox/t3_mtl23ls_v3.safetensors"
+size = 2143989928
+license = "MIT (Resemble AI)"
 redistribute = "yes"
-note = "Downloaded with huggingface_hub into the bundle's HF cache; the box sets HF_HUB_OFFLINE=1."
-profiles = ["high-gx10-128gb"]
+note = "Text-to-speech-token model, V3 (23 languages)."
+profiles = ["dev-rtx4080-windows", "value-rtx5060ti-16gb", "high-gx10-128gb"]
+
+[[artifact]]
+id = "chatterbox-v3-s3gen"
+kind = "model"
+url = "https://huggingface.co/ResembleAI/chatterbox/resolve/main/s3gen_v3.pt"
+dest = "models/tts/chatterbox/s3gen_v3.pt"
+size = 1056903694
+license = "MIT (Resemble AI)"
+redistribute = "yes"
+note = "Speech decoder that goes with the V3 T3 model."
+profiles = ["dev-rtx4080-windows", "value-rtx5060ti-16gb", "high-gx10-128gb"]
+
+[[artifact]]
+id = "chatterbox-ve"
+kind = "model"
+url = "https://huggingface.co/ResembleAI/chatterbox/resolve/main/ve.pt"
+dest = "models/tts/chatterbox/ve.pt"
+size = 5698626
+license = "MIT (Resemble AI)"
+redistribute = "yes"
+
+profiles = ["dev-rtx4080-windows", "value-rtx5060ti-16gb", "high-gx10-128gb"]
+
+[[artifact]]
+id = "chatterbox-conds"
+kind = "model"
+url = "https://huggingface.co/ResembleAI/chatterbox/resolve/main/conds.pt"
+dest = "models/tts/chatterbox/conds.pt"
+size = 107374
+license = "MIT (Resemble AI)"
+redistribute = "yes"
+note = "Built-in voice; used only for languages without a reference clip."
+profiles = ["dev-rtx4080-windows", "value-rtx5060ti-16gb", "high-gx10-128gb"]
+
+[[artifact]]
+id = "chatterbox-grapheme"
+kind = "model"
+url = "https://huggingface.co/ResembleAI/chatterbox/resolve/main/grapheme_mtl_merged_expanded_v1.json"
+dest = "models/tts/chatterbox/grapheme_mtl_merged_expanded_v1.json"
+size = 69989
+license = "MIT (Resemble AI)"
+redistribute = "yes"
+
+profiles = ["dev-rtx4080-windows", "value-rtx5060ti-16gb", "high-gx10-128gb"]
+
+[[artifact]]
+id = "chatterbox-cangjie"
+kind = "model"
+url = "https://huggingface.co/ResembleAI/chatterbox/resolve/main/Cangjie5_TC.json"
+dest = "models/tts/chatterbox/Cangjie5_TC.json"
+size = 1920163
+license = "MIT (Resemble AI)"
+redistribute = "yes"
+note = "Chinese tokenizer table."
+profiles = ["dev-rtx4080-windows", "value-rtx5060ti-16gb", "high-gx10-128gb"]
+
+[[artifact]]
+id = "kokoro-onnx-model"
+kind = "model"
+url = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx"
+dest = "models/tts/kokoro/kokoro-v1.0.onnx"
+size = 325532387
+license = "Apache-2.0 (Kokoro-82M by hexgrad); some voices trained on CC BY data: see THIRD_PARTY_LICENSES.md"
+redistribute = "yes"
+note = "Runs on the CPU, no GPU memory. Used for fast natural voices, and to make the reference clips (tts/make_refs.py)."
+profiles = ["dev-rtx4080-windows", "value-rtx5060ti-16gb", "high-gx10-128gb"]
+
+[[artifact]]
+id = "kokoro-onnx-voices"
+kind = "model"
+url = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin"
+dest = "models/tts/kokoro/voices-v1.0.bin"
+size = 28214398
+license = "Apache-2.0 (Kokoro-82M by hexgrad); some voices trained on CC BY data: see THIRD_PARTY_LICENSES.md"
+redistribute = "yes"
+note = "Runs on the CPU, no GPU memory. Used for fast natural voices, and to make the reference clips (tts/make_refs.py)."
+profiles = ["dev-rtx4080-windows", "value-rtx5060ti-16gb", "high-gx10-128gb"]
 
 [[artifact]]
 id = "silero-vad"
@@ -299,6 +379,20 @@ copyright = "Bíblia Livre Para Todos, CC BY-SA 4.0, ebible.org"
 verified = false
 ship = false
 note = "Checked 2026-12-06: the file holds only the New Testament (7,942 verses). Not shipped; Biblia Portuguesa Mundial (BPM) is used for pt-BR."
+
+[[bible]]
+id = "BLIVRE"
+lang = "pt-BR"
+name = "Bíblia Livre"
+abbrev = "BLivre"
+format = "usfm"
+url = "https://ebible.org/Scriptures/porbr2018_usfm.zip"
+license = "CC BY 3.0 BR"
+copyright = "Bíblia Livre © 2018 Diego Santos, Mario Sérgio e Marco Teles. Licença Creative Commons Atribuição 3.0 Brasil (creativecommons.org/licenses/by/3.0/br/). Fonte: ebible.org."
+verified = true
+verified_on = "2026-12-07"
+verses = 31100
+note = "Almeida-based (João Ferreira de Almeida 1819, Textus Receptus, updated). Full Bible, Brazilian. Checked 2026-12-07 on ebible.org/porbr2018/copyright.htm: redistribution allowed with the source and authors named, which the Scripture card shows. The default pt-BR Bible; Bíblia Portuguesa Mundial (public domain, draft) is the alternate."
 
 [[bible]]
 id = "BPM"

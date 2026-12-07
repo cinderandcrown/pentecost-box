@@ -187,3 +187,100 @@ def test_live_engine_keeps_audio_in_order_when_engines_finish_out_of_order(tmp_p
         await asyncio.gather(e._speak(st, 1, "first"), e._speak(st, 2, "second"))
         return [(await asyncio.wait_for(sub.get(), 2))["sid"] for _ in range(2)]
     assert run(go()) == [1, 2]
+
+
+def test_split_clauses_cuts_long_sentences_only():
+    from pentecost_box.tts.engines import split_clauses
+    short = "Dios no se ha olvidado de ustedes."
+    assert split_clauses(short) == [short]
+    long_ = ("Porque de tal manera amó Dios al mundo, que ha dado a su Hijo unigénito, "
+             "para que todo aquel que en él cree, no se pierda, mas tenga vida eterna.")
+    parts = split_clauses(long_)
+    assert len(parts) >= 2 and " ".join(parts) == long_
+    assert all(len(p.split()) >= 4 for p in parts)
+    zh = "神爱世人，甚至将他的独生子赐给他们，叫一切信他的，不至灭亡，反得永生。"
+    assert " ".join(split_clauses(zh)).replace(" ", "") == zh
+
+
+def test_stream_yields_pieces_in_order_and_first_piece_early(voice_server):
+    url, _ = voice_server
+    eng = NaturalEngine(url, 5.0, chunk_units=6)
+    text = "Amigos, esta noche quiero que escuchen algo importante, porque Dios está cerca de ustedes, y no los ha olvidado."
+
+    async def go():
+        return [r async for r in eng.synth_stream(text, "es")]
+
+    parts = run(go())
+    assert len(parts) >= 2 and all(p.audio.size for p in parts)
+    run(eng.aclose())
+
+
+def test_engine_choice_is_sent(voice_server):
+    url, svc = voice_server
+    eng = NaturalEngine(url, 5.0, chunk_units=0, engine="mock")
+    assert run(eng.synth("hola", "es")) is not None
+    run(eng.aclose())
+
+
+def test_no_piper_voice_means_natural_even_when_slow_or_backlogged():
+    nat = Fake({"ar"}, seconds=0.0)
+    pip = Fake({"es"}, name="piper")
+    t = TieredTts(nat, pip, max_backlog=0, slow_s=0.001, window=1)
+    assert t._route("ar") == "natural"            # backlog limit 0 would send it to Piper, but Piper has no Arabic
+    t._demote("ar", "test")
+    assert t._route("ar") == "natural"
+
+
+def test_scripture_card_not_repeated_back_to_back():
+    import types
+    from pentecost_box.agents.scripture_agent import ScriptureAgent
+    from pentecost_box.events import EventBus
+
+    async def go():
+        bus = EventBus()
+        rt = types.SimpleNamespace(
+            s=types.SimpleNamespace(languages=types.SimpleNamespace(bibles={}, enabled=["es"]),
+                                    box=types.SimpleNamespace(source_language="en")),
+            store=None, engine=None)
+        ag = ScriptureAgent(bus, rt)
+        seen = bus.subscribe("scripture.card", maxsize=50)
+        for label in ("Acts 2:1-4", "Acts 2:1-4", "John 3:16", "Acts 2:1-4"):
+            bus.publish("scripture.detected", vids=[], label=label, kind="spoken", confidence=0.9)
+            await ag.step()
+        got = []
+        while True:
+            try:
+                got.append(seen.queue.get_nowait()["label"])
+            except Exception:
+                break
+        return got
+
+    assert run(go()) == ["Acts 2:1-4", "John 3:16", "Acts 2:1-4"]
+
+
+def test_piper_is_a_separate_program_never_imported(tmp_path, monkeypatch):
+    import sys
+    from pentecost_box.tts.engines import PiperEngine
+    (tmp_path / "v.onnx").write_bytes(b"x")
+    monkeypatch.setattr("shutil.which", lambda n: None)
+    assert not PiperEngine(tmp_path, {"es": "v"}).supports("es")              # no program found: not available, not imported
+    fake = tmp_path / "piper.exe"
+    fake.write_bytes(b"x")
+    eng = PiperEngine(tmp_path, {"es": "v"}, bin_path=str(fake))
+    assert eng.supports("es") and not eng.in_process
+    assert "piper" not in sys.modules                                          # the GPL package was never loaded
+
+
+def test_hardware_probe_understands_a_mac(monkeypatch):
+    from pentecost_box.hw import probe
+
+    outs = {("sysctl", "-n", "hw.memsize"): str(32 * 2**30), ("sysctl", "-n", "machdep.cpu.brand_string"): "Apple M3 Pro"}
+    monkeypatch.setattr(probe.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(probe.platform, "machine", lambda: "arm64")
+    monkeypatch.setattr(probe, "_run", lambda cmd, timeout=5.0: outs.get(tuple(cmd), ""))
+    monkeypatch.setattr(probe.shutil, "which", lambda n: None)
+    monkeypatch.setattr(probe, "jetson_model", lambda: "")
+    rep = probe.probe(".")
+    assert rep.ram_mb == 32768 and rep.gpus and "Apple M3 Pro" in rep.gpus[0].name
+    assert rep.rig_guess == "mac" and any("Mac" in w for w in rep.warnings)
+    assert probe.capacity_estimate(rep)["languages_high"] == 4

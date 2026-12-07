@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import asyncio
 import tempfile
-import time
 from pathlib import Path
 
 import numpy as np
@@ -101,7 +100,7 @@ async def run(verbose: bool = False) -> bool:
         check(bool(sealed) and b"God so loved" not in sealed[0].read_bytes(), "saved file is encrypted")
         ans = await rt.forge.ask("nobody can hear anything")
         check(bool(ans.reply), "Forge answers")
-        done = wipe(s, rt.vault, "data")
+        wipe(s, rt.vault, "data")
         check(not list((Path(d) / "sessions").glob("*")) and not rt.vault.initialized, "quick wipe removed sessions and key")
         await rt.shutdown()
     if verbose:

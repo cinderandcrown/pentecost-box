@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0c1220">
-<title>Phone setup · Pentecost Box</title>
+<title data-i18n="setup.phone_setup_pentecost_box">Phone setup · Pentecost Box</title>
 <link rel="icon" href="/static/common/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/common/base.css">
 <style>
@@ -25,53 +25,55 @@ ol.steps{padding-inline-start:1.3em}ol.steps li{margin:.55em 0}
 </head>
 <body>
 <main class="wrap">
-  <div class="brand"><svg aria-hidden="true" viewBox="0 0 64 64"><path fill="#e4572e" d="M32 4c6 10 20 18 20 36 0 12-9 20-20 20S12 52 12 40c0-9 5-15 10-21 1 7 4 11 8 12-2-9-1-18 2-27z"/><path fill="#f2b544" d="M32 27c5 7 10 11 10 19 0 6-4.5 10-10 10s-10-4-10-10c0-6 6-10 10-19z"/></svg><span class="wordmark">Pentecost Box</span></div>
-  <h1>Set up the pulpit phone</h1>
-  <p class="muted">Only the phone used as the <b>pulpit microphone</b> needs this. Listeners do not. It works with no internet and takes about one minute.</p>
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 64 64"><path fill="#e4572e" d="M32 4c6 10 20 18 20 36 0 12-9 20-20 20S12 52 12 40c0-9 5-15 10-21 1 7 4 11 8 12-2-9-1-18 2-27z"/><path fill="#f2b544" d="M32 27c5 7 10 11 10 19 0 6-4.5 10-10 10s-10-4-10-10c0-6 6-10 10-19z"/></svg><span class="wordmark"><span data-i18n="console.pentecost_box">Pentecost Box</span></span></div>
+  <h1><span data-i18n="setup.set_up_the_pulpit_phone">Set up the pulpit phone</span></h1>
+  <p class="muted"><span data-i18n="setup.only_the_phone_used_as">Only the phone used as the</span> <b><span data-i18n="setup.pulpit_microphone">pulpit microphone</span></b> <span data-i18n="setup.needs_this_listeners_do_not">needs this. Listeners do not. It works with no internet and takes about one minute.</span></p>
 
-  <section class="card" id="off" hidden><p class="warn">The secure link is turned off on this box (https is off in its settings).</p></section>
+  <section class="card" id="off" hidden><p class="warn"><span data-i18n="setup.the_secure_link_is_switched">The secure link is switched off on this box. Ask the person who set the box up to turn it on, or use a computer microphone instead.</span></p></section>
 
   <section class="card">
-    <h2>1 · Install the box's certificate</h2>
-    <p>Phones only allow the microphone on a secure page. This certificate was made by this box, for this box only (it cannot be used for any other website).</p>
-    <a class="btn" id="ca-dl" href="/setup/ca.crt">Download certificate</a>
+    <h2><span data-i18n="setup.1_install_the_box_s">1 · Install the box's certificate</span></h2>
+    <p><span data-i18n="setup.phones_only_allow_the_microphone">Phones only allow the microphone on a secure page. This certificate was made by this box, for this box only (it cannot be used for any other website).</span></p>
+    <a class="btn" id="ca-dl" href="/setup/ca.crt"><span data-i18n="setup.download_certificate">Download certificate</span></a>
     <div class="tabs" role="tablist">
-      <button role="tab" aria-selected="true" data-os="ios">iPhone / iPad</button>
-      <button role="tab" aria-selected="false" data-os="android">Android</button>
+      <button role="tab" aria-selected="true" data-os="ios"><span data-i18n="setup.iphone_ipad">iPhone / iPad</span></button>
+      <button role="tab" aria-selected="false" data-os="android"><span data-i18n="setup.android">Android</span></button>
     </div>
     <ol class="steps" id="os-ios">
-      <li>Open this page in <b>Safari</b> and tap <b>Download certificate</b>, then <b>Allow</b>.</li>
-      <li>Open <b>Settings</b>. Tap <b>Profile Downloaded</b> near the top (or General › VPN &amp; Device Management).</li>
-      <li>Tap <b>Install</b>, enter the phone passcode, tap <b>Install</b> again.</li>
-      <li>Go to <b>Settings › General › About › Certificate Trust Settings</b> and turn on <b>Pentecost Box Local CA</b>.</li>
+      <li><span data-i18n="setup.open_this_page_in">Open this page in</span> <b><span data-i18n="setup.safari">Safari</span></b> <span data-i18n="setup.and_tap">and tap</span> <b><span data-i18n="setup.download_certificate">Download certificate</span></b><span data-i18n="setup.then">, then</span> <b><span data-i18n="setup.allow">Allow</span></b>.</li>
+      <li><span data-i18n="console.open">Open</span> <b><span data-i18n="setup.settings">Settings</span></b><span data-i18n="setup.tap">. Tap</span> <b><span data-i18n="setup.profile_downloaded">Profile Downloaded</span></b> <span data-i18n="setup.near_the_top_or_general">near the top (or General › VPN &amp; Device Management).</span></li>
+      <li><span data-i18n="setup.tap_2">Tap</span> <b><span data-i18n="setup.install">Install</span></b><span data-i18n="setup.enter_the_phone_passcode_tap">, enter the phone passcode, tap</span> <b><span data-i18n="setup.install">Install</span></b> <span data-i18n="setup.again">again.</span></li>
+      <li><span data-i18n="setup.go_to">Go to</span> <b><span data-i18n="setup.settings_general_about_certificate_trust">Settings › General › About › Certificate Trust Settings</span></b> <span data-i18n="setup.and_turn_on">and turn on</span> <b><span data-i18n="setup.pentecost_box_local_ca">Pentecost Box Local CA</span></b>.</li>
     </ol>
     <ol class="steps hidden" id="os-android">
-      <li>Tap <b>Download certificate</b>. If asked, keep the file.</li>
-      <li>Open <b>Settings › Security (or Security &amp; privacy) › More security settings › Encryption &amp; credentials › Install a certificate › CA certificate</b>.</li>
-      <li>Tap <b>Install anyway</b>, then choose the downloaded <b>PentecostBox-CA.crt</b>.</li>
-      <li>Use <b>Chrome</b>. (Firefox ignores phone certificates unless you turn on its "third-party CA" setting.)</li>
+      <li><span data-i18n="setup.tap_2">Tap</span> <b><span data-i18n="setup.download_certificate">Download certificate</span></b><span data-i18n="setup.if_asked_keep_the_file">. If asked, keep the file.</span></li>
+      <li><span data-i18n="console.open">Open</span> <b><span data-i18n="setup.settings_security_or_security_amp">Settings › Security (or Security &amp; privacy) › More security settings › Encryption &amp; credentials › Install a certificate › CA certificate</span></b>.</li>
+      <li><span data-i18n="setup.tap_2">Tap</span> <b><span data-i18n="setup.install_anyway">Install anyway</span></b><span data-i18n="setup.then_choose_the_downloaded">, then choose the downloaded</span> <b><span data-i18n="setup.pentecostbox_ca_crt">PentecostBox-CA.crt</span></b>.</li>
+      <li><span data-i18n="setup.use">Use</span> <b><span data-i18n="setup.chrome">Chrome</span></b><span data-i18n="setup.firefox_ignores_phone_certificates_unless">. (Firefox ignores phone certificates unless you turn on its "third-party CA" setting.)</span></li>
     </ol>
-    <p class="small muted">Check: the certificate fingerprint (SHA-256) should be<br><span class="fp" id="fp">…</span></p>
+    <p class="small muted"><span data-i18n="setup.check_the_certificate_fingerprint_sha">Check: the certificate fingerprint (SHA-256) should be</span><br><span class="fp" id="fp">…</span></p>
   </section>
 
   <section class="card">
-    <h2>2 · Open the pulpit page</h2>
+    <h2><span data-i18n="setup.2_open_the_pulpit_page">2 · Open the pulpit page</span></h2>
     <div class="qrs">
-      <div class="qr"><img id="qr-ca" alt="QR code: download the certificate"><b>Certificate</b><code id="u-ca"></code></div>
-      <div class="qr"><img id="qr-pulpit" alt="QR code: open the pulpit microphone page"><b>Pulpit microphone</b><code id="u-pulpit"></code></div>
+      <div class="qr"><img id="qr-ca" alt="QR code: download the certificate" data-i18n-alt="setup.qr_code_download_the_certificate"><b><span data-i18n="setup.certificate">Certificate</span></b><code id="u-ca"></code></div>
+      <div class="qr"><img id="qr-pulpit" alt="QR code: open the pulpit microphone page" data-i18n-alt="setup.qr_code_open_the_pulpit"><b><span data-i18n="pulpit.pulpit_microphone">Pulpit microphone</span></b><code id="u-pulpit"></code></div>
     </div>
-    <a class="btn" id="go-pulpit" href="/pulpit">Open pulpit page</a>
-    <p class="note small" id="lan-note" hidden>The secure link is only open on the box's own screen right now. To use a phone, the box's operator must allow the secure port on the local network (one firewall rule for port <span id="port">8443</span>, private network only).</p>
+    <a class="btn" id="go-pulpit" href="/pulpit"><span data-i18n="setup.open_pulpit_page">Open pulpit page</span></a>
+    <p class="note small" id="lan-note" hidden><span data-i18n="setup.the_secure_link_is_only">The secure link is only open on the box's own screen right now. To use a phone, the box's operator must allow the secure port on the local network (one firewall rule for port</span> <span id="port">8443</span><span data-i18n="setup.private_network_only">, private network only).</span></p>
   </section>
   <section class="card small muted">
-    <h3>Remove it later</h3>
-    <p>iPhone: Settings › General › VPN &amp; Device Management › Pentecost Box Local CA › Remove Profile. Android: Settings › Encryption &amp; credentials › User credentials › remove it.</p>
+    <h3><span data-i18n="setup.remove_it_later">Remove it later</span></h3>
+    <p><span data-i18n="setup.iphone_settings_general_vpn_amp">iPhone: Settings › General › VPN &amp; Device Management › Pentecost Box Local CA › Remove Profile. Android: Settings › Encryption &amp; credentials › User credentials › remove it.</span></p>
   </section>
-  <footer class="foot">Pentecost Box · a ministry tool · by Cinder and Crown LLC</footer>
+  <footer class="foot"><span data-i18n="console.pentecost_box_a_ministry_tool">Pentecost Box · a ministry tool · by Cinder and Crown LLC</span></footer>
 </main>
+<script src="/static/common/i18n.js"></script>
 <script>
 (async () => {
   "use strict";
+  await PBI18N.init({});
   const $ = (id) => document.getElementById(id);
   document.querySelectorAll("[data-os]").forEach((b) => (b.onclick = () => {
     document.querySelectorAll("[data-os]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));

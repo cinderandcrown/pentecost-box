@@ -9,8 +9,8 @@ run-on preaching sentence is not chopped mid-word.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Callable, List, Optional
+from dataclasses import dataclass
+from typing import Callable, List
 
 import numpy as np
 

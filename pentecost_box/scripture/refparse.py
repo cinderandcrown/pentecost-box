@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass
 from typing import List, Optional
 
-from .books import ALIASES, BY_CODE, Book, display
+from .books import ALIASES, Book, display
 from .numbers import words_to_digits
 
 NUMBERED = r"(samuel|kings|chronicles|corinthians|thessalonians|timothy|peter|john|sam|kgs|chron|cor|thess|tim|pet|jn)"

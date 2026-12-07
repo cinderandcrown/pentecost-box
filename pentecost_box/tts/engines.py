@@ -13,13 +13,14 @@ from __future__ import annotations
 import asyncio
 import collections
 import logging
+import os
 import re
 import shutil
 import subprocess
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import AsyncIterator, Dict, List, Optional
+from typing import Any, AsyncIterator, Dict, List, Optional
 
 import numpy as np
 
@@ -60,6 +61,25 @@ def split_clauses(text: str, max_units: float = 13, min_units: float = 5) -> Lis
     return out
 
 
+_BOOKS = ("Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Ruth|Samuel|Kings|Chronicles|Ezra|Nehemiah|Esther|Job|Psalms?|"
+         "Proverbs|Ecclesiastes|Song of Songs|Song of Solomon|Isaiah|Jeremiah|Lamentations|Ezekiel|Daniel|Hosea|Joel|Amos|Obadiah|"
+         "Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi|Matthew|Mark|Luke|John|Acts|Romans|Corinthians|Galatians|"
+         "Ephesians|Philippians|Colossians|Thessalonians|Timothy|Titus|Philemon|Hebrews|James|Peter|Jude|Revelation")
+_REF = re.compile(r"\b((?:[1-3]\s)?(?:" + _BOOKS + r"))\s(\d{1,3}):(\d{1,3})(?:\s?[-\u2013]\s?(\d{1,3}))?\b")
+
+
+def speakable(text: str, lang: str) -> str:
+    """Say Bible references the way a person reads them: 'John 3:16-18' -> 'John 3, verses 16 through 18'.
+    English only; other languages are spoken as written."""
+    if lang.split("-")[0] != "en":
+        return text
+
+    def one(m):
+        book, ch, v1, v2 = m.groups()
+        return f"{book} {ch}, verse {v1}" if not v2 else f"{book} {ch}, verses {v1} through {v2}"
+    return _REF.sub(one, text)
+
+
 class TtsEngine:
     name = "none"
 
@@ -77,14 +97,27 @@ class TtsEngine:
 
 
 class PiperEngine(TtsEngine):  # pragma: no cover - needs voice files
+    """Piper voices, run as a SEPARATE PROGRAM (`piper --output-raw`), one process per sentence.
+
+    Piper is a separate download and is never imported into the box: the newer piper-tts Python package is licensed
+    GPL-3.0, so linking it would pull the whole box under the GPL. A separate process that we only feed text and read
+    audio from keeps the two apart. Each sentence pays about 0.5 s to start the program; that is why Piper is the
+    fallback and the CPU/Jetson voice rather than the first choice on GPU rigs. `in_process=True` (developer switch)
+    imports the package instead and is not for shipping."""
     name = "piper"
 
-    def __init__(self, voices_dir: Path, voices: Dict[str, str]):
+    def __init__(self, voices_dir: Path, voices: Dict[str, str], bin_path: str = "", in_process: bool = False,
+                 install_dir: str = ""):
         self.dir = Path(voices_dir)
         self.voices = voices
+        self.in_process = in_process
         self._loaded: Dict[str, object] = {}
         self._lock = asyncio.Lock()
-        self._cli = shutil.which("piper")
+        cands = [bin_path] if bin_path else []
+        if install_dir:
+            cands += [str(Path(install_dir) / "bin" / n) for n in ("piper.exe", "piper", "piper/piper.exe", "piper/piper")]
+        found = next((c for c in cands if c and Path(c).exists()), "") or shutil.which("piper") or ""
+        self._cli = found
 
     def _path(self, lang: str) -> Optional[Path]:
         stem = self.voices.get(lang)
@@ -94,11 +127,11 @@ class PiperEngine(TtsEngine):  # pragma: no cover - needs voice files
         return p if p.exists() else None
 
     def supports(self, lang: str) -> bool:
-        return self._path(lang) is not None
+        return self._path(lang) is not None and bool(self._cli or self.in_process)
 
     def _voice(self, lang: str):
         if lang not in self._loaded:
-            from piper import PiperVoice  # piper-tts
+            from piper import PiperVoice  # only with in_process=True
             self._loaded[lang] = PiperVoice.load(str(self._path(lang)))
         return self._loaded[lang]
 
@@ -115,8 +148,9 @@ class PiperEngine(TtsEngine):  # pragma: no cover - needs voice files
         p = self._path(lang)
         import json as _j
         rate = _j.loads(Path(str(p) + ".json").read_text("utf-8"))["audio"]["sample_rate"]
+        flags = 0x08000000 if os.name == "nt" else 0          # CREATE_NO_WINDOW
         out = subprocess.run([self._cli, "--model", str(p), "--output-raw"], input=text.encode("utf-8"),
-                             capture_output=True, check=True, timeout=30)
+                             capture_output=True, check=True, timeout=30, creationflags=flags)
         return np.frombuffer(out.stdout, "<i2").astype(np.float32) / 32768.0, rate
 
     async def synth(self, text: str, lang: str) -> Optional[TtsResult]:
@@ -124,12 +158,8 @@ class PiperEngine(TtsEngine):  # pragma: no cover - needs voice files
             return None
         t0 = time.perf_counter()
         async with self._lock:
-            try:
-                audio, rate = await asyncio.to_thread(self._synth_py, text, lang)
-            except ImportError:
-                if not self._cli:
-                    raise
-                audio, rate = await asyncio.to_thread(self._synth_cli, text, lang)
+            fn = self._synth_py if (self.in_process or not self._cli) else self._synth_cli
+            audio, rate = await asyncio.to_thread(fn, text, lang)
         return TtsResult(audio, rate, time.perf_counter() - t0)
 
 
@@ -137,11 +167,15 @@ class NaturalEngine(TtsEngine):
     """Client for the local natural-voice server (pentecost_box.tts.server). Never talks to anything but loopback."""
     name = "natural"
 
-    def __init__(self, url: str = "http://127.0.0.1:8885", timeout_s: float = 8.0, chunk_units: float = 13):
+    def __init__(self, url: str = "http://127.0.0.1:8885", timeout_s: float = 8.0, chunk_units: float = 13, engine: str = ""):
         import httpx
         self.url = url.rstrip("/")
         self.timeout_s = timeout_s
         self.chunk_units = chunk_units          # 0 = one request per sentence
+        self.engine = engine                    # "" = let the server choose per language
+        self.prefer_fast = False
+        self.last_engine = ""
+        self.kokoro_langs: set = set()
         self._client = httpx.AsyncClient(timeout=timeout_s)
         self.langs: set = set()
         self.ok = False
@@ -156,6 +190,9 @@ class NaturalEngine(TtsEngine):
             d = r.json()
             self.langs = set(d.get("langs", []))
             self.vram_mb = int(d.get("vram_mb", 0))
+            self.kokoro_langs = set((d.get("engines") or {}).get("kokoro", {}).get("langs", []))
+            self.routes = dict(d.get("routes") or {})
+            self.voice_match = dict(d.get("voice_match") or {})
             self.ok = bool(d.get("ok")) and bool(self.langs)
         except Exception:
             self.ok = False
@@ -168,6 +205,9 @@ class NaturalEngine(TtsEngine):
             d = r.json()
             self.langs = set(d.get("langs", []))
             self.vram_mb = int(d.get("vram_mb", 0))
+            self.kokoro_langs = set((d.get("engines") or {}).get("kokoro", {}).get("langs", []))
+            self.routes = dict(d.get("routes") or {})
+            self.voice_match = dict(d.get("voice_match") or {})
             self.ok = bool(d.get("ok")) and bool(self.langs)
         except Exception:
             self.ok = False
@@ -179,11 +219,25 @@ class NaturalEngine(TtsEngine):
 
     async def synth(self, text: str, lang: str) -> Optional[TtsResult]:
         t0 = time.perf_counter()
-        r = await self._client.post(self.url + "/synth", json={"text": text, "lang": lang})
+        body: Dict[str, Any] = {"text": speakable(text, lang), "lang": lang, **({"engine": self.engine} if self.engine else {})}
+        if self.prefer_fast and not self.engine:
+            body["prefer_fast"] = True
+        r = await self._client.post(self.url + "/synth", json=body)
         if r.status_code == 422:
             return None
         r.raise_for_status()
         self.ok = True
+        self.last_engine = r.headers.get("x-engine", "")
+        audio = np.frombuffer(r.content, "<i2").astype(np.float32) / 32768.0
+        return TtsResult(audio, int(r.headers["x-rate"]), time.perf_counter() - t0)
+
+    async def synth_with(self, text: str, lang: str, engine: str) -> Optional[TtsResult]:
+        """Ask the voice server for one specific engine (e.g. Kokoro as the fast fallback)."""
+        t0 = time.perf_counter()
+        r = await self._client.post(self.url + "/synth", json={"text": text, "lang": lang, "engine": engine})
+        if r.status_code == 422:
+            return None
+        r.raise_for_status()
         audio = np.frombuffer(r.content, "<i2").astype(np.float32) / 32768.0
         return TtsResult(audio, int(r.headers["x-rate"]), time.perf_counter() - t0)
 
@@ -264,6 +318,8 @@ class TieredTts(TtsEngine):
     def _route(self, lang: str) -> str:
         if not self.natural_ok() or not self.natural.supports(lang):
             return "piper"
+        if not self.fallback.supports(lang):        # no Piper voice for this language (e.g. Arabic): slow natural beats silence
+            return "natural"
         d = self._demoted.get(lang)
         if d:
             if self.clock() < d[0]:
@@ -278,16 +334,39 @@ class TieredTts(TtsEngine):
     def _count(self, lang: str, which: str) -> None:
         self.used.setdefault(lang, {"natural": 0, "piper": 0})[which] += 1
 
+    def _fast_voice_available(self, lang: str) -> bool:
+        kok = getattr(self.natural, "kokoro_langs", set())
+        return bool(kok) and lang.split("-")[0] in kok and not getattr(self.natural, "engine", "")
+
+    async def _natural_piece(self, piece: str, lang: str, fast: bool):
+        if fast and hasattr(self.natural, "synth_with"):
+            return await asyncio.wait_for(self.natural.synth_with(piece, lang, "kokoro"), self.timeout_s)
+        return await asyncio.wait_for(self.natural.synth(piece, lang), self.timeout_s)
+
     async def synth_stream(self, text: str, lang: str) -> AsyncIterator[TtsResult]:
+        """Order of preference per sentence: the GPU voice (Chatterbox for English on GPU rigs), then the fast
+        natural voice (Kokoro), then Piper. Whole sentences are spoken in one piece unless chunk_units > 0."""
         if self._route(lang) == "natural":
             self.pending += 1
             got = 0
+            fast = self.pending > 1 and self._fast_voice_available(lang)   # something is already being voiced: don't queue
             pieces = split_clauses(text, getattr(self.natural, "chunk_units", 0)) if getattr(self.natural, "chunk_units", 0) else [text]
+            q: collections.deque = collections.deque()
             try:
                 for i, piece in enumerate(pieces):
                     try:
-                        r = await asyncio.wait_for(self.natural.synth(piece, lang), self.timeout_s)
-                    except Exception as exc:          # includes timeout: this piece and the rest go to Piper
+                        r = await self._natural_piece(piece, lang, fast)
+                    except Exception as exc:          # includes timeout
+                        if not fast and self._fast_voice_available(lang):
+                            try:                      # GPU voice failed or timed out: try the fast natural voice first
+                                r = await self._natural_piece(piece, lang, True)
+                            except Exception:
+                                r = None
+                            if r is not None and r.audio.size:
+                                self._emit("tts.fallback", lang=lang, reason=f"GPU voice failed ({type(exc).__name__})", to="kokoro")
+                                got += 1
+                                yield r
+                                continue
                         n = self._fails[lang] = self._fails.get(lang, 0) + 1
                         if n >= 2 or isinstance(exc, asyncio.TimeoutError):
                             self._demote(lang, f"natural voice failed ({type(exc).__name__})")
@@ -356,7 +435,8 @@ def _piper(s) -> PiperEngine:
     for code, l in languages.LANGS.items():
         if l.piper and code not in voices:
             voices[code] = l.piper
-    return PiperEngine(Path(s.tts.voices_dir), voices)
+    return PiperEngine(Path(s.tts.voices_dir), voices, s.tts.piper_bin, s.tts.piper_in_process,
+                       s.box.install_dir or str(s.data_dir))
 
 
 def make_tts(s) -> TtsEngine:
@@ -366,11 +446,13 @@ def make_tts(s) -> TtsEngine:
     if b in ("natural", "chatterbox"):              # "chatterbox" is the old name for the same thing
         piper = _piper(s)
         reason = ""
+        nat = NaturalEngine(s.tts.url, s.tts.timeout_s, s.tts.chunk_units, s.tts.engine)
         free = gpu_free_mb()
+        if free is not None:
+            free += getattr(nat, "vram_mb", 0)      # memory the voice server already holds counts as available to it
         if s.tts.min_free_vram_mb and free is not None and free < s.tts.min_free_vram_mb:
             reason = f"only {free} MiB of GPU memory free (need {s.tts.min_free_vram_mb})"
             log.warning("natural voices off: %s; using Piper", reason)
-        nat = NaturalEngine(s.tts.url, s.tts.timeout_s, s.tts.chunk_units)
         if not reason and not nat.ok:
             log.warning("natural voice server not answering at %s; Piper voices until it is up", s.tts.url)
         return TieredTts(nat, piper, max_backlog=s.tts.max_backlog, slow_s=s.tts.slow_s, timeout_s=s.tts.timeout_s,

@@ -68,6 +68,9 @@ class Conductor(Agent):
         self._watchdogs(eng, stats)
 
         live = {c: v for c, v in stats["langs"].items() if v["done"] >= 3 and not v["paused"]}
+        # Only languages somebody is following are ever acted on. A language with no listeners is never switched
+        # to another model, never judged, and never the reason for a degrade step.
+        live = {c: v for c, v in live.items() if counts.get(c, {}).get("total", 0) > 0}
         if not live:
             return
         worst_code, worst = max(live.items(), key=lambda kv: kv[1]["p95"])
@@ -93,21 +96,27 @@ class Conductor(Agent):
             self.rung = 1
             self.act("paused live partial captions", f"{code} was {st['p95']:.1f}s behind; full sentences still flow")
             return
-        if self.rung < 2 and eng.mt_fallback is not None and not st["fallback"]:
+        ready = getattr(eng, "fallback_ready", eng.mt_fallback is not None)
+        if not ready and hasattr(eng, "request_fallback_load") and eng.request_fallback_load():
+            self.act("loading the faster translator", "the GPU has room for it next to the main one", lang=code)
+            return
+        if self.rung < 2 and ready and not st["fallback"]:
             eng.set_fallback(code, True)
             self.rung = 2
             self.act(f"switched {code} to the faster translator", f"it was {st['p95']:.1f}s behind the pastor", lang=code)
             return
-        if self.rung >= 2 and eng.mt_fallback is not None:
+        if self.rung >= 2 and ready:
             for c, v in eng.stats()["langs"].items():
-                if not v["fallback"] and v["p95"] > 0.8 * self.rt.s.latency.target_s:
+                if not v["fallback"] and counts.get(c, {}).get("total", 0) > 0 and v["p95"] > 0.8 * self.rt.s.latency.target_s:
                     eng.set_fallback(c, True)
                     self.act(f"switched {c} to the faster translator", "keeping every language under the delay budget", lang=c)
                     return
         if st["p95"] > hard and len([1 for v in eng.stats()["langs"].values() if not v["paused"]]) > 1:
-            # last resort: pause the language with the fewest listeners
-            cand = min((c for c, v in eng.stats()["langs"].items() if not v["paused"]),
-                       key=lambda c: counts.get(c, {}).get("total", 0))
+            # last resort: pause a language nobody is following; never one with listeners
+            idle = [c for c, v in eng.stats()["langs"].items() if not v["paused"] and counts.get(c, {}).get("total", 0) == 0]
+            if not idle:
+                return
+            cand = idle[0]
             eng.set_paused(cand, True)
             self.rung = 4
             self.act(f"paused {cand}", f"the computer cannot keep every language under {hard:.0f}s; "

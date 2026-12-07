@@ -2,7 +2,7 @@
 
 whispercpp     -> whisper.cpp's `whisper-server`  (POST /inference, multipart)
 openai_compat  -> any server with POST /v1/audio/transcriptions (faster-whisper servers, etc.)
-                  This is what an existing faster-whisper server on port 8881 most likely speaks;
+                  This is what a typical existing Whisper server on port 8881 speaks;
                   if it speaks something else, point `asr.url` at the full endpoint path.
 """
 from __future__ import annotations

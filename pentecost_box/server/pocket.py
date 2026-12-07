@@ -11,7 +11,6 @@ import logging
 import shutil
 from typing import Dict, Set
 
-import numpy as np
 
 from ..audio.codec import mulaw_decode, to_pcm16
 from ..events import EventBus
