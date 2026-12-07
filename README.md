@@ -207,6 +207,25 @@ Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). For help, see [SUPPORT.
 Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Third-party parts keep their own licenses, listed in
 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). The "Pentecost Box" name and flame logo are reserved: [TRADEMARKS.md](TRADEMARKS.md).
 
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+**Team roles**
+
+| Role | Who |
+|---|---|
+| Committers and reviewers | The repository owner, [@cinderandcrown](https://github.com/cinderandcrown) (Cinder and Crown LLC). Every change from someone who is not a committer is reviewed before it is merged. |
+| Approvers | The repository owner, [@cinderandcrown](https://github.com/cinderandcrown) (Cinder and Crown LLC). Each signing request is approved by hand before a release is signed. |
+
+See [.github/CODEOWNERS](.github/CODEOWNERS) for the ownership of the files in this repository.
+
+**Privacy policy**
+
+This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+
+Pentecost Box is built to work offline (Field mode). On first run, or when a volunteer chooses to, it can download speech, translation and voice model files from their publishers. Those downloads are started by the person installing or operating the box.
+
 ## Credit
 
 Pentecost Box is created by **Nicholas Will** and **Cinder and Crown LLC** ([cinderandcrown.si](https://cinderandcrown.si)).

@@ -1,5 +1,6 @@
 # Maintainers. Replace with the real GitHub handles/teams before launch.
 # TODO: confirm handles; "@cinderandcrown" is the account that owns the repo.
+# Code signing roles (committers, reviewers, approvers) are listed in the "Code signing policy" section of README.md.
 *                      @cinderandcrown
 /SECURITY.md           @cinderandcrown
 /LICENSE               @cinderandcrown

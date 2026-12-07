@@ -2,9 +2,10 @@
 # macOS app: build, sign, notarize, staple. DISABLED ON PURPOSE.
 #
 #   DO NOT ENABLE WITHOUT MAINTAINER APPROVAL.
-#   This runs on GitHub's macOS machines. On a PRIVATE repository those minutes are PAID, and macOS
-#   minutes are billed at a higher multiplier than Linux. Nobody should run this, or remove the
-#   "if: false" line below, until a maintainer has approved to the cost.
+#   This runs on GitHub's macOS machines. The repository is PUBLIC, and GitHub macOS runners are
+#   free for public repositories. Codemagic (codemagic.yaml, on the macos-app branch) is the
+#   PRIMARY Mac build. This workflow is the FALLBACK. It stays disabled until a maintainer
+#   approves running it.
 #
 # How it is switched off (two independent guards):
 #   1. It only runs when someone clicks "Run workflow" (workflow_dispatch). No push or PR trigger.
@@ -19,7 +20,7 @@
 #   ASC_KEY_P8                  the full text of the App Store Connect API key file (AuthKey_XXXX.p8)
 #   ASC_KEY_ID                  that key's ID
 #   ASC_ISSUER_ID               the App Store Connect issuer ID
-#   APPLE_TEAM_ID               the 10-character Apple team ID (GDNRT9DJ58)
+#   APPLE_TEAM_ID               the 10-character Apple team ID, supplied only as the secret ${{ secrets.APPLE_TEAM_ID }} (in docs, write it as YOUR_TEAM_ID)
 # KEYCHAIN_PASSWORD is not a secret you create: the job makes a random one for its temporary keychain.
 #
 # Status: never run. Written without access to a Mac. Expect to fix small things on the first real run.

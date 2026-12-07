@@ -53,11 +53,20 @@ Checked on this snapshot (CPU-smoke profile, Linux, 2026-12-07):
 
 | Platform | What is needed | Cost |
 |---|---|---|
-| Windows | Code-signing certificate (standard or EV) | **a purchase, needs maintainer approval**. Until signed, SmartScreen warns on first run. |
+| Windows | **SignPath Foundation** free open-source code signing (chosen by Nicholas, 2026-12-07). Microsoft Store MSIX later (see below). | Free. Until signed, SmartScreen warns on first run, and new signed files can warn until they build reputation. |
 | macOS | **Developer ID Application** certificate, then notarization with `notarytool` using an App Store Connect (ASC) API key | The project has an Apple Developer account, so no added fee is planned. **The certificate is not created yet; the Account Holder must create it.** |
 
 Signing secrets (certificate, password, ASC API key) live **only** as GitHub Actions secrets. They are never committed.
 Signing or publishing anything needs maintainer approval.
+
+### Later phase: Microsoft Store (MSIX), planned after SignPath
+
+Nicholas chose **SignPath Foundation (free) for Windows signing now**, and the **Microsoft Store later**. The Store route is a later phase, not part of the first release.
+
+- **What it gives:** if the app is published as an **MSIX** package through the Microsoft Store, Microsoft re-signs it after certification. No code-signing certificate is needed, and users who install from the Store see **no SmartScreen warning**. Developer registration is free for both individual and company accounts (since 2026, via https://storedeveloper.microsoft.com).
+- **Limits:** it only covers installs **from the Store**. A copy downloaded from GitHub or carried on a USB stick is not Store-signed. Offline field boxes that never reach the Store still depend on SignPath-signed installers. The Store also reviews each submission, and the app must pass certification.
+- **Work needed:** package the Windows app as MSIX (the current draft installer is Inno Setup, an EXE), create a free Company developer account for Cinder and Crown LLC, and prepare the Store listing. Needs maintainer approval before any submission.
+- Sources: [Code signing options for Windows app developers](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options), [Publish to Microsoft Store as a company, free registration](https://blogs.windows.com/windowsdeveloper/2026/05/07/publish-to-microsoft-store-as-a-company-now-with-free-registration-and-faster-onboarding/).
 
 ## Release workflow
 
