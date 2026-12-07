@@ -11,7 +11,14 @@ struct PentecostBoxApp: App {
         MenuBarExtra {
             MenuContent(supervisor: supervisor)
         } label: {
-            Image(systemName: supervisor.symbolName)
+            // Template glyph (Assets: MenuBarFlame). macOS tints it black or white
+            // to match the menu bar; we keep that for normal states and only
+            // color it on a problem. Opacity shows starting / stopped.
+            Image("MenuBarFlame")
+                .renderingMode(.template)
+                .foregroundStyle(supervisor.menuBarTint)
+                .opacity(supervisor.menuBarOpacity)
+                .accessibilityLabel("Pentecost Box, \(supervisor.statusText)")
         }
         .menuBarExtraStyle(.menu)
     }
@@ -19,9 +26,11 @@ struct PentecostBoxApp: App {
 
 struct MenuContent: View {
     @ObservedObject var supervisor: ServerSupervisor
+    @ObservedObject private var setup = ModelSetup.shared
 
     var body: some View {
         Text("Pentecost Box: \(supervisor.statusText)")
+            .foregroundStyle(supervisor.statusColor)
 
         Divider()
 
@@ -49,11 +58,25 @@ struct MenuContent: View {
 
         Divider()
 
+        Text(setup.statusText)
+        Button(setup.needsSetup ? "Download Models (first run)..." : "Re-run Model Download...") { setup.start() }
+            .disabled(setup.isRunning)
+        if setup.isRunning {
+            Button("Show Download Log") { NSWorkspace.shared.open(AppPaths.firstRunLog) }
+        }
+
         Button("Show Logs") { reveal(AppPaths.logsDir) }
         Button("Open Models Folder") { reveal(AppPaths.modelsDir) }
         Button(microphoneMenuTitle()) { MicrophoneAccess.requestOrOpenSettings() }
 
         Divider()
+
+        Button("About Pentecost Box") {
+            NSApplication.shared.orderFrontStandardAboutPanel(options: [
+                .applicationName: "Pentecost Box",
+                .credits: NSAttributedString(string: "Fire from Heaven.\nOffline live sermon translation."),
+            ])
+        }
 
         Button("Quit Pentecost Box") { NSApplication.shared.terminate(nil) }
             .keyboardShortcut("q")
@@ -123,5 +146,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         // Runs on the main thread: stop the child and wait for it, so no server is left running.
         MainActor.assumeIsolated { ServerSupervisor.shared.stopSynchronously() }
+        MainActor.assumeIsolated { ModelSetup.shared.stopSynchronously() }
     }
 }

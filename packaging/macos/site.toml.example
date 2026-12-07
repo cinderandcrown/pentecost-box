@@ -13,7 +13,8 @@
 [box]
 profile = "cpu-smoke"        # the base profile; the sections below replace its stand-ins
 rig = "generic"
-source_language = "en"
+# source_language is left out on purpose: the server decides the default (and the language list) itself.
+#   Set it here only if you want to override that for this one box.
 
 [asr]
 backend = "whispercpp"

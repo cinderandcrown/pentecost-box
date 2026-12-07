@@ -1,6 +1,7 @@
 import AppKit
 import Foundation
 import Darwin
+import SwiftUI
 
 /// Starts the bundled Python server as a CHILD PROCESS of this app, watches it, restarts it, and stops it on quit.
 ///
@@ -50,12 +51,30 @@ final class ServerSupervisor: ObservableObject {
         }
     }
 
-    var symbolName: String {
+    /// Menu-bar template tint. Stays system primary (black/white) except when failed.
+    var menuBarTint: Color {
         switch state {
-        case .running: return "waveform.circle.fill"
-        case .starting, .restarting, .stopping: return "waveform.circle"
-        case .stopped: return "pause.circle"
-        case .failed: return "exclamationmark.triangle"
+        case .failed: return PBoxColor.flameOrange
+        default: return .primary
+        }
+    }
+
+    /// Dim the glyph while the server is starting, stopping, or stopped.
+    var menuBarOpacity: Double {
+        switch state {
+        case .running, .failed: return 1
+        case .starting, .restarting, .stopping: return 0.75
+        case .stopped: return 0.45
+        }
+    }
+
+    /// Color for the status line in the menu. Gold = running; orange = problem.
+    var statusColor: Color {
+        switch state {
+        case .running: return PBoxColor.gold
+        case .starting, .restarting, .stopping: return .primary
+        case .stopped: return .secondary
+        case .failed: return PBoxColor.flameOrange
         }
     }
 

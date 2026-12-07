@@ -4,13 +4,13 @@
 # installs the helper programs, and writes site.toml so the server uses the real profile.
 # Needs internet once. After this, the box never needs the internet.
 #
-# Usage:   first-run-models.sh [--langs es,fa,ar]
+# Usage:   first-run-models.sh [--langs LIST]     (LIST: comma-separated language codes; without it the server picks its default set)
 # The app can run this with its bundled Python:   PBOX_PYTHON=/path/to/python3.12 first-run-models.sh
 set -euo pipefail
 
 DATA="${PBOX_DATA_DIR:-$HOME/Library/Application Support/PentecostBox}"
 PY="${PBOX_PYTHON:-python3}"
-LANGS="es,fa,ar"
+LANGS=""
 [ "${1:-}" = "--langs" ] && LANGS="${2:?missing list}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORK="$DATA/download-bundle"
@@ -21,7 +21,9 @@ echo "==> 1/5 Helper programs (llama.cpp, whisper.cpp)"
 "$HERE/fetch-runtimes.sh" "$DATA/runtimes"
 
 echo "==> 2/5 Downloading models and Bibles (several GB)"
-"$PY" -m pentecost_box --profile mac-apple-silicon bundle build --out "$WORK" --langs "$LANGS" --binaries "$DATA/runtimes"
+BUILD_ARGS=(--out "$WORK" --binaries "$DATA/runtimes")
+[ -n "$LANGS" ] && BUILD_ARGS+=(--langs "$LANGS")
+"$PY" -m pentecost_box --profile mac-apple-silicon bundle build "${BUILD_ARGS[@]}"
 # bundle build copies this server's own code into the bundle too; it is not used on the Mac.
 
 echo "==> 3/5 Checking every file"

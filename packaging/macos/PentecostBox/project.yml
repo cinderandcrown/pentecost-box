@@ -30,12 +30,14 @@ targets:
     platform: macOS
     sources:
       - path: Sources
+      - path: Assets.xcassets
     settings:
       base:
         PRODUCT_NAME: PentecostBox
         PRODUCT_BUNDLE_IDENTIFIER: com.cinderandcrown.pentecostbox
         INFOPLIST_FILE: Info.plist
         GENERATE_INFOPLIST_FILE: "NO"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_ENTITLEMENTS: PentecostBox.entitlements
         ENABLE_APP_SANDBOX: "NO"
         COMBINE_HIDPI_IMAGES: "YES"
