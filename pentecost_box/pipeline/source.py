@@ -68,7 +68,7 @@ class SourceTracker:
         # one clear, full sentence in another language is enough to switch (a guest preacher should not cost a phrase of delay);
         # short interjections ("Amen", "Aleluya") stay below `strong_units` and still need a second phrase
         chars = len(re.sub(r"\s+", "", text))
-        strong = conf >= 0.6 and (n >= self.strong_units or chars >= 24) and (audio_s >= 2.5)
+        strong = conf >= 0.6 and (n >= self.strong_units or chars >= 24) and (audio_s >= self.strong_s)
         if det == self.cand:
             self.cand_n += 1
         else:
