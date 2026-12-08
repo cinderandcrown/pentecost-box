@@ -2,7 +2,10 @@
 
 A menu-bar app that does live sermon translation on the Mac. It does not ship Python. Phones still open the same listener page on port 8080.
 
-This was written on a Linux machine. `swift test` for the engine passed there. The app itself has not been compiled. The first compile is the Codemagic job below, on Xcode 26.6. After that, install the disk image on the church Mac. The target machine is an Apple Silicon Mac on **macOS 26 or later**, including an M6 Mac mini. The build does not set a maximum macOS version and does not look at which M-series chip it is.
+The app compiles on GitHub's macOS 26 runners (Xcode 26.6), and CI also builds an archive with the App Sandbox on and runs a self-test inside it. It has not yet run on a real Mac with a microphone. That first run is the Mac mini test on Dec 25, 2026: [MAC_MINI_TEST.md](MAC_MINI_TEST.md). The target machine is an Apple Silicon Mac on **macOS 26 or later**, including an M6 Mac mini. The build does not set a maximum macOS version and does not look at which M-series chip it is.
+
+- **Models window** (menu bar flame > Choose Models...): pick a model for speech recognition, translation, the helper assistant, and the spoken voice. Each row shows its download size, license, and status, with Download, Check (SHA-256), and Delete. Picks are saved in `models.json`. Defaults depend on the Mac's memory. The catalog is `Sources/PentecostEngine/ModelCatalog.swift`.
+- **Mac App Store / TestFlight**: sandboxed, privacy manifest, archive and export scripts, and a TestFlight workflow that waits for signing secrets. Steps for the day the account moves: [TESTFLIGHT_CHECKLIST.md](TESTFLIGHT_CHECKLIST.md).
 
 Read [ARCHITECTURE.md](ARCHITECTURE.md) for the framework choices and [PARITY.md](PARITY.md) for what matches the Python server.
 
@@ -17,46 +20,37 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) for the framework choices and [PARITY.md
 
 ## Licenses
 
-Models are not in the git repo. First run downloads them into `~/Library/Application Support/PentecostBox`, the same folder and the same URLs as the Python Mac profile.
+Models are not in the git repo or the app. The Models window downloads them into the app's sandbox container (`~/Library/Containers/com.cinderandcrown.pentecostbox.native/Data/Library/Application Support/PentecostBox`). Every file is checked against the size and SHA-256 in `ModelCatalog.swift`. The three helper programs below ship inside the app in `Contents/Helpers` as separate programs; nothing executable is downloaded at runtime. Every model in the catalog allows commercial use, and a test checks that.
 
 | Piece | License | In the app binary? |
 |---|---|---|
-| Whisper `ggml-large-v3-turbo-q5_0.bin` (574,041,195 bytes) | MIT (OpenAI Whisper weights) | No. Downloaded. |
-| whisper.cpp `whisper-server` tag v1.9.6 | MIT | No. The existing `fetch-runtimes.sh` builds it with Metal on the Mac. It is a separate program. |
-| TranslateGemma 4B Q4_K_M (2,489,909,760 bytes) | Gemma Terms of Use; quantized by mradermacher. Accepted by the owner on Dec 7, 2026. | No. Downloaded. The download screen links to https://ai.google.dev/gemma/terms. |
-| Qwen3 1.7B Q8_0 (1,834,426,016 bytes) | Apache 2.0 | No. Downloaded. Used for Forge and sermon packs when the file is present. |
-| llama.cpp `llama-server` release b13046 | MIT | No. Separate program. The download is checked against SHA-256 `ea79f109ac189c22f4da4fdc398875770480bdd53193074aa0b9a82fcf7db076`. |
+| Whisper base, small, medium, large-v3, large-v3-turbo (ggml, 82 MB to 1.1 GB) | MIT (OpenAI Whisper weights) | No. Downloaded when picked. Default `ggml-large-v3-turbo-q5_0.bin` (574,041,195 bytes). |
+| whisper.cpp `whisper-server` tag v1.9.6 | MIT | Shipped as a separate program in `Contents/Helpers`, built by `scripts/build-helpers.sh` (static, Metal). Not linked. |
+| TranslateGemma 4B Q4_K_M (2,489,909,760 bytes), 4B Q8_0, 12B Q4_K_M | Gemma Terms of Use (commercial use allowed); quantized by mradermacher. Accepted by the owner on Dec 7, 2026. | No. Downloaded when picked. The Models window links to https://ai.google.dev/gemma/terms. |
+| Qwen3 0.6B Q8_0, 1.7B Q8_0 (1,834,426,016 bytes), 4B Q4_K_M | Apache 2.0 | No. Downloaded when picked. Used for Forge and sermon packs. "No helper" turns it off. |
+| llama.cpp `llama-server` tag b13046 | MIT | Shipped as a separate program in `Contents/Helpers`, built from the pinned tag (static, Metal). Not linked. |
 | Kokoro-82M archive (349,886,476 bytes, SHA-256 `60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4`) | Apache-2.0 weights. Kept files: `model.onnx` 325,560,556 bytes, `voices.bin` 28,200,960 bytes, `tokens.txt` 687 bytes. | No. Downloaded. The `espeak-ng-data` directory inside the archive is deleted. |
 | Misaki US gold word list (3,000,469 bytes, SHA-256 `dc414872a49a28ae6c141463d502fd945f3b2fde040484fdc47d00cc4612686f`) | Apache-2.0 | No. Downloaded. English pronunciations only. |
-| sherpa-onnx 2.0.3 macOS arm64 (21,914,267 bytes, SHA-256 `14afb4ed15dc4f376c69be5a795039824e47f5ffcfc2488556f796ecaf420d07`) | Apache-2.0. espeak-ng was removed in 2.0.0. | No. Separate program. Not linked. |
+| sherpa-onnx 2.0.3 macOS arm64 (21,914,267 bytes, SHA-256 `14afb4ed15dc4f376c69be5a795039824e47f5ffcfc2488556f796ecaf420d07`) and its `libonnxruntime.dylib` | Apache-2.0 (sherpa-onnx), MIT (ONNX Runtime). espeak-ng was removed in 2.0.0. | `sherpa-onnx-offline-tts` shipped as a separate program in `Contents/Helpers`, its library in `Contents/Frameworks`. The app does not link them. |
 | Piper engine and espeak-ng | GPL-3.0-or-later | No. Not downloaded and not linked. Not the voice. A side-by-side Piper program would need a lawyer before anyone calls it mere aggregation. |
 | Piper voice files (not downloaded) | Apache 2.0, CC0, or CC-BY 4.0, depending on the voice | No. |
 | Chatterbox multilingual | MIT weights, Python-only | No. Cannot be loaded from Swift. |
-| Apple Speech, Translation, and AVSpeech | Apple's frameworks | Only if the menu item "Apple speech fallback" is turned on. It is off by default. |
+| Apple Speech, Translation, and AVSpeech | Apple's frameworks | Used only for a stage where the Models window has the Apple option picked. Not the default. |
 
 Nothing in this table that is GPL is linked into the app. `MacModelStack.linkedGPLRuntimes` is empty and a test checks that.
 
-## First Codemagic build
+## Builds
 
-The workflow is `macos-native-notarized-dmg` in the repo's `codemagic.yaml`. It does not start on push. There is no publishing section.
-
-1. Use a personal Codemagic account (the free M2 minutes are not on a Team plan).
-2. The environment group `pentecost_signing` must already contain `DEVELOPER_ID_P12`, `DEVELOPER_ID_P12_PASSWORD`, `APPLE_TEAM_ID`, and, unless you skip notarization, `ASC_KEY_P8`, `ASC_KEY_ID`, `ASC_ISSUER_ID`. `APPLE_TEAM_ID` is your 10-character team id. The repo only has the placeholder name `YOUR_TEAM_ID` in comments. Do not commit the real value.
-3. Start a build on the `swift-native` branch. Pick **Pentecost Box native macOS (signed, notarized .dmg)**.
-4. For the first run, turn **skip_notarize** on. That signs a disk image and does not spend time at Apple. Turn it off when you want a stapled image.
-5. Download the `.dmg` from the build artifacts (it may be inside the artifacts zip).
-
-What the job runs: Xcode 26.6 on `mac_mini_m2`, XcodeGen, `xcodebuild` for arm64 with deployment target macOS 26, sign, a self-test that hits `/healthz`, then the disk image.
+| What | How | Needs Apple account |
+|---|---|---|
+| Compile check and engine tests | GitHub workflow "Native macOS compile check", job `compile`, on every push to `swift-native` | No |
+| Sandboxed app for the Mac mini | Same workflow, job `archive`: `scripts/build-helpers.sh`, `scripts/archive-appstore.sh unsigned`, `scripts/check-app.sh`, self-test. Artifact `PentecostBoxNative-unsigned-N` | No |
+| Mac App Store .pkg and TestFlight upload | GitHub workflow "Native Mac app to TestFlight" (`scripts/testflight-ci.sh`). See [TESTFLIGHT_CHECKLIST.md](TESTFLIGHT_CHECKLIST.md) | Yes |
+| Developer ID disk image | Codemagic workflow `macos-native-notarized-dmg` (`scripts/build-all.sh`), environment group `pentecost_signing` | Yes (Developer ID certificate) |
 
 ## On the Mac mini
 
-1. Open the image and drag **Pentecost Box** to Applications. The file on disk is `PentecostBoxNative.app` so it does not replace the Python `PentecostBox.app` if that one is also installed.
-2. Open it. Allow the microphone. The menu-bar flame should say Running.
-3. Choose **Download Models...** once, while the Mac is online. That fetches Whisper, TranslateGemma, and Qwen (about 4.6 GB), the Kokoro voice (about 358 MB more, of which the espeak-ng data is deleted), and the helper programs. The TranslateGemma step shows https://ai.google.dev/gemma/terms. Then you can turn Wi-Fi off for a service, apart from the church's own access point. Apple's speech and translation stay off unless you turn **Apple speech fallback** on. Phones still get captions for every language. English, Spanish, and Brazilian Portuguese also get a spoken voice.
-4. Open the console from the menu. Set an admin PIN. Leave **Preacher's language** on Auto-detect unless the guess is wrong. English and Brazilian Portuguese are already on, with the other languages.
-5. On a phone on the same Wi-Fi, open the address shown in the menu. You should get the listener page.
-
-If Xcode reports a missing or renamed Speech or Translation symbol, the message will name the line in `AppleBackends.swift` or `AppleModelSetup.swift`. Those files run only when the Apple fallback is on. The engine package underneath does not call them. The model download and the helper programs have also not been executed on a Mac yet.
+Follow [MAC_MINI_TEST.md](MAC_MINI_TEST.md).
 
 ## Layout
 

@@ -31,14 +31,14 @@ The Mac profile in the Python app already names the files and the programs: Whis
 
 | Job | Choice | Why |
 |---|---|---|
-| Speech to text | whisper.cpp `whisper-server`, Metal, tag v1.9.6 | Loads `ggml-large-v3-turbo-q5_0.bin`, the file the Mac profile downloads. WhisperKit was not chosen because it wants Core ML weights, not this ggml file. GitHub's v1.9.6 release has no macOS binary, so the existing `fetch-runtimes.sh` builds it. The Swift package is not linked; this Linux machine cannot prove a Metal build. |
-| Translation | llama.cpp `llama-server`, Metal, release b13046 | Loads `translategemma-4b-it.Q4_K_M.gguf`. The prompt text matches `render_prompt` in the Python translator. The macOS arm64 archive is pinned by SHA-256. |
+| Speech to text | whisper.cpp `whisper-server`, Metal, tag v1.9.6 | Loads `ggml-large-v3-turbo-q5_0.bin`, the file the Mac profile downloads. WhisperKit was not chosen because it wants Core ML weights, not this ggml file. GitHub's v1.9.6 release has no macOS binary, so `scripts/build-helpers.sh` builds it from the pinned tag (static, Metal embedded) and the app ships it in `Contents/Helpers`. Smaller Whisper models can be picked in the Models window. |
+| Translation | llama.cpp `llama-server`, Metal, tag b13046 | Loads the picked TranslateGemma GGUF (4B Q4_K_M by default, 4B Q8_0 or 12B Q4_K_M on bigger Macs). The prompt text matches `render_prompt` in the Python translator. Built from the pinned tag (static) by `scripts/build-helpers.sh` and shipped in `Contents/Helpers`. |
 | Assistant, scripture-side Forge, sermon packs | A second `llama-server` on port 8182 | Loads `Qwen3-1.7B-Q8_0.gguf` and speaks the same `/v1/chat/completions` shape, including `/no_think`. It answers only after that file is on disk. Bible verse lookup is still not implemented. |
 | Voices | Kokoro-82M through sherpa-onnx 2.0.3 | Apache-2.0 weights and an Apache-2.0 program. espeak-ng was removed from sherpa-onnx in 2.0.0, and the installer deletes the `espeak-ng-data` folder that still sits in the model archive. English uses the Misaki US gold list (Apache-2.0). Spanish and Brazilian Portuguese use rules in `KokoroG2P.swift`. Captions still go out for every language. Piper stays out because it is GPL. |
-| Optional fallback | Speech framework, Translation framework, `AVSpeechSynthesizer` | Off unless the menu turns `box.engine` to `apple`. |
+| Apple options | Speech framework, Translation framework, `AVSpeechSynthesizer` | Used for a stage only when its Apple option is picked in the Models window. The old `box.engine = apple` setting maps to those picks. |
 | Web and phones | The existing HTML/JS | Phones keep using `http://<mac>:8080/` and `/ws/listen`. |
 
-The helper programs listen on 127.0.0.1 only. A test checks the command lines. They are separate processes so GPL code is not linked, and so `swift test` on Linux does not need Metal. An in-process Swift binding for whisper.cpp or llama.cpp can replace the processes later, after a Mac build proves it. That change is not in this tree.
+The helper programs listen on 127.0.0.1 only. They are signed with `Helpers.entitlements` (App Sandbox + inherit), so they run inside the app's sandbox and read models from its container. Nothing executable is downloaded at runtime, which the Mac App Store requires. A test checks the command lines. They are separate processes so GPL code is not linked, and so `swift test` on Linux does not need Metal. An in-process Swift binding for whisper.cpp or llama.cpp can replace the processes later, after a Mac build proves it. That change is not in this tree.
 
 ## Preacher language
 
@@ -59,9 +59,8 @@ The Mac profile in this app (`mac-native`) enables every language the server lis
 
 The catalog, the prompt, the WAV header, and the loopback command lines are tested on Linux. These are not:
 
-- Downloading the three model files and rejecting a file whose size does not match
-- `fetch-runtimes.sh` building whisper.cpp with Metal and checking the llama.cpp archive
-- `whisper-server` and `llama-server` actually starting under a signed app and answering `/inference` and `/completion`
+- Downloading model files and rejecting a file whose size or SHA-256 does not match (the Models window)
+- `whisper-server` and `llama-server` loading a model inside the sandbox and answering `/inference` and `/completion` (CI only proves they start)
 - Microphone audio reaching Whisper and a phone hearing the captions
 
 The Apple fallback calls match Apple's published samples and were not compiled on the Linux machine that wrote them. They run only when the fallback is on:
