@@ -148,7 +148,11 @@ public final class HTTPServer {
     public init() {}
 
     public func start(port: Int) throws -> Int {
+        #if canImport(Darwin)
+        let fd = socket(AF_INET, SOCK_STREAM, 0) // Darwin's SOCK_STREAM is already Int32
+        #else
         let fd = socket(AF_INET, Int32(SOCK_STREAM.rawValue), 0)
+        #endif
         if fd < 0 { throw POSIXError(.ENOENT) }
         var yes: Int32 = 1
         setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &yes, socklen_t(MemoryLayout<Int32>.size))
