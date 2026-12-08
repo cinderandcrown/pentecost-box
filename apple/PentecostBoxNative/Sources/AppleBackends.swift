@@ -39,7 +39,10 @@ final class AppleSpeechRecognizer: SpeechRecognizing {
             let analyzer = SpeechAnalyzer(modules: [transcriber])
             // Official sample uses this value directly (not optional).
             // https://developer.apple.com/documentation/speech/speechanalyzer
-            let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber])
+            // bestAvailableAudioFormat returns AVAudioFormat?; nil means the module assets are not installed.
+            guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) else {
+                return Recognition(text: "", language: "", confidence: 0)
+            }
             let audioFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16_000, channels: 1, interleaved: false)
             guard let audioFormat, let buffer = AVAudioPCMBuffer(pcmFormat: audioFormat, frameCapacity: AVAudioFrameCount(samples.count)) else {
                 return Recognition(text: "", language: "", confidence: 0)

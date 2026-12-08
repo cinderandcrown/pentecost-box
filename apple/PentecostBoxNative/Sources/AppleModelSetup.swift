@@ -2,6 +2,7 @@ import AppKit
 import Foundation
 import Speech
 import SwiftUI
+import Translation
 
 /// Asks macOS to download the on-device speech models. Translation languages are
 /// downloaded from the setup window, which is the documented way to call

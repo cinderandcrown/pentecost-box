@@ -84,10 +84,10 @@ final class NativeHost: ObservableObject {
             let runtime = BoxRuntime(dataDirectory: AppPaths.appSupport, webRoot: Self.webRoot())
             runtime.settings.box.httpPort = httpPort
             if runtime.settings.box.engine == "apple" {
-                runtime.speech = AppleSpeechRecognizer()
-                runtime.translator = AppleTranslator()
-                runtime.speaker = AppleSpeaker()
-                runtime.languageID = AppleLanguageID()
+                runtime.engine.speech = AppleSpeechRecognizer()
+                runtime.engine.translator = AppleTranslator()
+                runtime.engine.speaker = AppleSpeaker()
+                runtime.engine.languageID = AppleLanguageID()
                 runtime.audioMeter = AppleAudioMeter()
             } else {
                 runtime.applyEngineBackends()
