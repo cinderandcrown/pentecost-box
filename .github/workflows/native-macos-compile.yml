@@ -1,0 +1,44 @@
+# Native Swift Pentecost Box (apple/): compile-only check on a GitHub macOS runner.
+# No signing, no notarizing, no secrets, no publishing, no release.
+# Enabled Dec 7, 2026 with Nicholas's yes, to learn whether the native app compiles.
+name: Native macOS compile check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [swift-native]
+    paths:
+      - "apple/**"
+      - "packaging/macos/PentecostBox/**"
+      - "packaging/macos/scripts/fetch-runtimes.sh"
+      - ".github/workflows/native-macos-compile.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-macos-compile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Compile the native menu-bar app (Release, arm64, unsigned)
+        run: apple/scripts/build-swift.sh
+
+      - name: Engine tests
+        working-directory: apple
+        run: swift test
