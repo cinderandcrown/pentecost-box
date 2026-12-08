@@ -18,6 +18,8 @@ license and what must be passed on, is in THIRD_PARTY_LICENSES.md. In short:
   - Models (Whisper, TranslateGemma under the Gemma Terms of Use, Qwen3, BGE-M3, Chatterbox,
     Silero VAD) and Piper voices are downloaded by the bundle builder and are not stored in this
     repository.
+  - The short test clips in tutorials/playwright/assets/clips were made with Kokoro voices (model
+    Apache-2.0, see THIRD_PARTY_LICENSES.md) and are used only to make the demo tutorials.
   - Bible texts are not stored in this repository. Each is imported from its publisher under the
     license listed in pentecost_box/manifest.toml; those with a required credit line (for example
     CC BY-SA 4.0 or CC BY 4.0 texts and voices) must keep it.

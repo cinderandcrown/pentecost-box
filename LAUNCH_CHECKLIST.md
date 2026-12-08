@@ -12,7 +12,8 @@ The repository went public on 2026-12-07. This list tracks what is still open fo
   - [ ] Add SPDX headers (`# SPDX-License-Identifier: Apache-2.0`) to Python files (a later pass).
   - [ ] Fix the 23 unused imports and 2 unused variables ruff reports (CI currently checks only real errors).
   - [ ] `install/windows/install.ps1` opens its firewall rule on `-Profile Any`; change it to `Private` and `LocalSubnet`, as docs/FIELD_SETUP.md says.
-- [ ] **Demo video / GIF** of a live translated sermon (`docs/images/demo.gif` is a TODO placeholder; nothing fake is committed).
+- [x] **Church tutorials and a demo GIF** (six Playwright-recorded videos in `docs/tutorials/`, made on stand-in models with replayed words from a recorded rig run; labelled as a demo recording).
+- [ ] **Live demo video** of a real translated sermon on the rig (nothing fake is committed; the tutorials above say they are demo recordings).
 - [ ] **Native-speaker review** of each language, starting with Spanish, Portuguese (pt-BR), Persian, Arabic and Chinese.
       Target: 95% of meaning correct and zero glossary errors.
 - [ ] **Real-hardware measurements** for the 5060 Ti, Jetson Orin Nano and GX10 profiles. Only the RTX 4080 has numbers today.

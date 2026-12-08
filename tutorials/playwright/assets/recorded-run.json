@@ -1,0 +1,183 @@
+{
+ "translations": {
+  "Good morning, Church.": {
+   "en": "Good morning, Church."
+  },
+  "Thank you for being here with us today.": {
+   "en": "Thank you for being here with us today."
+  },
+  "Good morning, Church. Thank you for being here with us today.": {
+   "es": "Buenos días, comunidad. Les agradecemos que estén aquí con nosotros hoy.",
+   "pt-BR": "Bom dia, comunidade. Agradecemos a presença de todos vocês hoje.",
+   "fa": "صبح بخیر، هم‌کیشان. از حضور شما در کنار ما امروز سپاسگزاریم.",
+   "ar": "صباح الخير أيها الإخوة والأخوات في الكنيسة. شكراً لوجودكم معنا اليوم."
+  },
+  "I want to talk with you about hope when life feels uncertain.": {
+   "en": "I want to talk with you about hope when life feels uncertain.",
+   "es": "Quiero hablar con ustedes sobre la esperanza en momentos en que la vida parece incierta.",
+   "pt-BR": "Gostaria de conversar com você sobre a esperança em momentos de incerteza na vida.",
+   "fa": "می‌خواهم با شما در مورد امید صحبت کنم، زمانی که زندگی پر از ابهام و عدم قطعیت است.",
+   "ar": "أود أن أتحدث معكم عن الأمل في الأوقات التي تبدو فيها الحياة غير مؤكدة."
+  },
+  "God has not forgotten you, and His love reaches you right where you are.": {
+   "en": "God has not forgotten you, and His love reaches you right where you are.",
+   "es": "Dios no los ha olvidado, y Su amor los alcanza justo donde se encuentran.",
+   "pt-BR": "Deus não se esqueceu de você, e o Seu amor alcança você exatamente onde você está.",
+   "ar": "إن الله لم ينسَك، وحبه يصل إليك أينما كنت.",
+   "fa": "خداوند شما را فراموش نکرده است و عشق او به شما در هر مکانی که هستید، می‌رسد."
+  },
+  "Let us open our Bibles together to the book of Acts.": {
+   "en": "Let us open our Bibles together to the book of Acts.",
+   "es": "Abramos juntos nuestras Biblias al libro de los Hechos.",
+   "pt-BR": "Vamos abrir juntos nossas Bíblias no livro de Atos.",
+   "ar": "دعونا نفتح معًا كتبنا المقدسة ونذهب إلى سفر أعمال الرسل.",
+   "fa": "بیایید با هم کتاب اعمال رسولان را در کتاب مقدس خود باز کنیم."
+  },
+  "Buenos días, Iglesia.": {
+   "es": "Buenos días, Iglesia."
+  },
+  "Gracias por estar aquí con nosotros hoy.": {
+   "es": "Gracias por estar aquí con nosotros hoy."
+  },
+  "Buenos días, Iglesia. Gracias por estar aquí con nosotros hoy.": {
+   "en": "Good morning, church. Thank you for being here with us today.",
+   "pt-BR": "Bom dia, comunidade. Obrigado por estarem conosco hoje.",
+   "fa": "صبح بخیر، کلیسا. از حضور شما در کنار ما امروز سپاسگزاریم.",
+   "ar": "صباح الخير أيها المؤمنون. شكراً لوجودكم معنا اليوم."
+  },
+  "Quiero hablarles de la esperanza cuando la vida se siente incierta.": {
+   "es": "Quiero hablarles de la esperanza cuando la vida se siente incierta.",
+   "en": "I want to talk to you about hope when life feels uncertain.",
+   "pt-BR": "Gostaria de falar sobre a esperança em momentos de incerteza na vida.",
+   "fa": "می‌خواهم در مورد امید صحبت کنم، زمانی که زندگی پر از ابهام و عدم قطعیت است.",
+   "ar": "أود أن أتحدث إليكم عن الأمل في الأوقات التي تبدو فيها الحياة غير مؤكدة."
+  },
+  "Dios no se ha olvidado de ustedes y su amor los alcanza donde están.": {
+   "es": "Dios no se ha olvidado de ustedes y su amor los alcanza donde están.",
+   "en": "God has not forgotten you, and His love reaches you wherever you are.",
+   "pt-BR": "Deus não se esqueceu de vocês, e o amor Dele alcança vocês onde quer que estejam.",
+   "fa": "خدا شما را فراموش نکرده است و عشق او شما را در هر مکانی که هستید، در بر می‌گیرد.",
+   "ar": "إن الله لم ينسكم، وحبه يحيط بكم أينما كنتم."
+  },
+  "Abramos juntos nuestras Biblias en el Libro de los Hechos.": {
+   "es": "Abramos juntos nuestras Biblias en el Libro de los Hechos.",
+   "en": "Let us open our Bibles together and read from the Book of Acts.",
+   "pt-BR": "Vamos abrir juntos nossas Bíblias no livro de Atos.",
+   "fa": "بیایید با هم کتاب اعمال رسولان را در کتاب مقدس خود باز کنیم.",
+   "ar": "دعونا نفتح معًا كتبنا المقدسة في سفر أعمال الرسل."
+  },
+  "Bom dia, Igreja!": {
+   "pt-BR": "Bom dia, Igreja!"
+  },
+  "Obrigado por estarem aqui conosco hoje.": {
+   "pt-BR": "Obrigado por estarem aqui conosco hoje."
+  },
+  "Bom dia, Igreja! Obrigado por estarem aqui conosco hoje.": {
+   "en": "Good morning, church! Thank you for being here with us today.",
+   "es": "Buenos días, comunidad. Gracias por estar aquí con nosotros hoy.",
+   "fa": "صبح بخیر، کلیسا! از حضور شما در کنار ما امروز سپاسگزاریم.",
+   "ar": "صباح الخير أيها المؤمنون! شكراً لوجودكم معنا اليوم."
+  },
+  "Quero falar com você sobre a esperança quando a vida parece incerta.": {
+   "pt-BR": "Quero falar com você sobre a esperança quando a vida parece incerta.",
+   "en": "I want to talk to you about hope when life feels uncertain.",
+   "es": "Quiero hablar con ustedes sobre la esperanza cuando la vida parece incierta.",
+   "fa": "می‌خواهم با شما در مورد امید صحبت کنم، زمانی که زندگی به نظر نامطمئن می‌رسد.",
+   "ar": "أود أن أتحدث إليكم عن الأمل عندما تبدو الحياة غير مؤكدة."
+  },
+  "Deus não se esqueceu de vocês e o amor dele alcança vocês onde estão.": {
+   "pt-BR": "Deus não se esqueceu de vocês e o amor dele alcança vocês onde estão.",
+   "en": "God has not forgotten you, and His love reaches you wherever you are.",
+   "es": "Dios no se ha olvidado de ustedes, y Su amor los alcanza dondequiera que se encuentren.",
+   "ar": "إن الله لم ينسكم، وحبّه يحيط بكم أينما كنتم.",
+   "fa": "خدا شما را فراموش نکرده است و عشق او به شما می‌رسد، هر کجا که باشید."
+  },
+  "Vamos abrir juntos as nossas Bíblias no livro de Atos.": {
+   "pt-BR": "Vamos abrir juntos as nossas Bíblias no livro de Atos.",
+   "en": "Let's open our Bibles together to the book of Acts.",
+   "es": "Vamos abrir juntos nuestras Biblias en el libro de los Hechos.",
+   "fa": "بیایید با هم کتاب اعمال رسولان را در کتاب مقدس خود باز کنیم.",
+   "ar": "دعونا نفتح معًا الإناجيل لدينا في سفر أعمال الرسل."
+  },
+  "안녕하세요, 교회 여러분.": {
+   "ko": "안녕하세요, 교회 여러분."
+  },
+  "오늘 함께해 주셔서 감사합니다.": {
+   "ko": "오늘 함께해 주셔서 감사합니다."
+  },
+  "안녕하세요, 교회 여러분. 오늘 함께해 주셔서 감사합니다.": {
+   "en": "Hello, everyone at the church. Thank you for joining us today.",
+   "es": "Buenos días, queridos miembros de la iglesia. Agradecemos su presencia hoy.",
+   "pt-BR": "Olá, membros da igreja. Agradecemos a presença de todos vocês hoje.",
+   "fa": "سلام به همه اعضای کلیسا. از همراهی شما امروز سپاسگزارم.",
+   "ar": "مرحباً أيها الإخوة والأخوات في الكنيسة. شكراً لكم على مشاركتنا اليوم."
+  },
+  "삶이 불합실하게 느껴질 때의 소망에 대해 말씀드리고 싶습니다": {
+   "ko": "삶이 불합실하게 느껴질 때의 소망에 대해 말씀드리고 싶습니다",
+   "en": "I would like to talk about the longing that arises when life feels meaningless or absurd.",
+   "es": "Me gustaría hablarles sobre el anhelo que sentimos cuando la vida parece injusta.",
+   "pt-BR": "Gostaria de falar sobre o desejo que surge quando a vida parece injusta.",
+   "fa": "می خواهم در مورد آرزوهایی که در زمان‌هایی که زندگی بی‌معنا به نظر می‌رسد، به وجود می‌آیند، صحبت کنم.",
+   "ar": "أود أن أتحدث عن الرغبة التي تنشأ عندما تبدو الحياة غير عادلة."
+  }
+ },
+ "asr_finals": [
+  [
+   "en",
+   "Good morning, Church. Thank you for being here with us today."
+  ],
+  [
+   "en",
+   "I want to talk with you about hope when life feels uncertain."
+  ],
+  [
+   "en",
+   "God has not forgotten you, and His love reaches you right where you are."
+  ],
+  [
+   "en",
+   "Let us open our Bibles together to the book of Acts."
+  ],
+  [
+   "es",
+   "Buenos días, Iglesia. Gracias por estar aquí con nosotros hoy."
+  ],
+  [
+   "es",
+   "Quiero hablarles de la esperanza cuando la vida se siente incierta."
+  ],
+  [
+   "es",
+   "Dios no se ha olvidado de ustedes y su amor los alcanza donde están."
+  ],
+  [
+   "es",
+   "Abramos juntos nuestras Biblias en el Libro de los Hechos."
+  ],
+  [
+   "pt-BR",
+   "Bom dia, Igreja! Obrigado por estarem aqui conosco hoje."
+  ],
+  [
+   "pt-BR",
+   "Quero falar com você sobre a esperança quando a vida parece incerta."
+  ],
+  [
+   "pt-BR",
+   "Deus não se esqueceu de vocês e o amor dele alcança vocês onde estão."
+  ],
+  [
+   "pt-BR",
+   "Vamos abrir juntos as nossas Bíblias no livro de Atos."
+  ],
+  [
+   "ko",
+   "안녕하세요, 교회 여러분. 오늘 함께해 주셔서 감사합니다."
+  ],
+  [
+   "ko",
+   "삶이 불합실하게 느껴질 때의 소망에 대해 말씀드리고 싶습니다"
+  ]
+ ],
+ "source": "Recorded test run \"switch4\" on the RTX 4080 rig, 2026-12-07: Whisper speech recognition + TranslateGemma translation."
+}

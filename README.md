@@ -17,14 +17,41 @@ The pastor speaks. Every phone in the room shows captions, exact Scripture and s
 [![CI](https://github.com/cinderandcrown/pentecost-box/actions/workflows/ci.yml/badge.svg)](https://github.com/cinderandcrown/pentecost-box/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-> **Status: pre-release (v0.1.0).** This repository is private until launch. See [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md).
+> **Status: pre-release (v0.1.0).** The code is open (Apache-2.0). The signed one-file installers are not released yet; see [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md).
 > Only the RTX 4080 setup has been measured on real hardware. Other rigs are estimates.
+
+## Why churches use it
+
+- **It works with no internet.** The box makes its own Wi-Fi network. Nothing about your service goes online.
+- **It is private.** No accounts, no cloud, no telemetry in Field mode. Nothing is stored on listeners' phones.
+- **Many languages at once.** One sermon, `42` listener languages in the table, each phone in its own language, with captions and spoken audio.
+- **Easy on Sunday.** Listeners scan a QR code and tap Listen. There is no app to install. A volunteer presses Start.
+- **Free and open.** Apache-2.0.
 
 ## Demo
 
-<!-- TODO: add docs/images/demo.gif (30 seconds: English sermon in, Spanish captions + voice out on a phone).
-     No demo media is committed yet. Do not add mock or edited footage. -->
-**TODO: demo video / GIF.** It will show a sermon translated live on a phone. Not recorded yet.
+<p align="center">
+  <img src="docs/tutorials/media/listener-flow.gif" alt="Three phones listening to one sermon in Spanish, Portuguese and Farsi" width="720">
+</p>
+
+Three phones, three languages, one sermon: each person scans the QR code, picks a language and taps Listen.
+
+**This is a demo recording, not a live service.** The screens are the real Pentecost Box pages, driven by [Playwright](tutorials/playwright/README.md).
+The demo box has no models, so a stand-in replays words and translations that the real models (Whisper and TranslateGemma) produced in a recorded
+test run on an RTX 4080. The timing is not a measurement, and the videos have no sound.
+
+## Tutorials for churches
+
+Step-by-step guides with screenshots and a video for each. Written for volunteers, not engineers.
+
+1. [Set up Pentecost Box for the first time](docs/tutorials/01-first-time-setup.md)
+2. [Run a Sunday service](docs/tutorials/02-sunday-service.md)
+3. [Listen on your phone](docs/tutorials/03-listener-phone.md) (for the congregation)
+4. [A bilingual service (English and Spanish)](docs/tutorials/04-bilingual-service.md)
+5. [When something goes wrong](docs/tutorials/05-troubleshooting.md)
+6. [Print the Quick Start, poster and table tent](docs/tutorials/06-print-quick-start.md)
+
+All of them, with the videos: [docs/tutorials](docs/tutorials/README.md).
 
 ## What it does
 
@@ -86,7 +113,7 @@ Only measured numbers are listed. Everything else is marked as an estimate.
 | Caption delay, median | **about 0.7 s** (0.68 s) | RTX 4080 16 GB, Windows 11, Spanish, a 158 s English test sermon (synthetic voice), 51 captions |
 | Caption delay, 90th percentile | 1.79 s | same test |
 | Three languages at once (Spanish, Persian, Arabic) | no errors; 95th percentile delay at most 2.03 s | RTX 4080 16 GB, 2-minute clip, bench run 2026-12-06 |
-| Test suite | 92 tests pass; `pbox selftest` passes | this snapshot, CPU-smoke profile |
+| Test suite | 201 tests pass; `pbox selftest` passes | this snapshot, CPU-smoke profile |
 
 The test sermon was a synthetic recording, not a real service. Real-room audio, other languages and other
 hardware are not yet measured. Translation accuracy has not yet been reviewed by native speakers.
@@ -196,6 +223,8 @@ pip install -e ".[dev]"
 pytest                    # unit and API tests, no models needed
 pbox selftest             # end-to-end with stand-in models
 ```
+
+The church tutorials (videos and screenshots) are made by [tutorials/playwright](tutorials/playwright/README.md).
 
 ## Contributing
 
