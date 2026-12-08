@@ -16,8 +16,26 @@ ditto "$BUILT_APP" "$APP_BUNDLE"
 
 RES="$APP_BUNDLE/Contents/Resources"
 mkdir -p "$RES"
+
+# Fallback icon for a bundle whose asset catalog did not already write AppIcon.icns.
+# An Xcode build compiles Assets.xcassets into Resources/AppIcon.icns; this copy is
+# only used if that file is missing.
+if [[ ! -f "$RES/AppIcon.icns" && -f "$MAC_DIR/PentecostBox/AppIcon.icns" ]]; then
+  log "Adding fallback AppIcon.icns"
+  cp "$MAC_DIR/PentecostBox/AppIcon.icns" "$RES/AppIcon.icns"
+fi
+
 log "Embedding Python into Contents/Resources/python"
 ditto "$RUNTIME_DIR" "$RES/python"
+
+# The first-run model download (the menu-bar app runs it with the bundled Python). Plain shell scripts, not code,
+# so they are not signed individually; the app's seal covers them as resources.
+log "Adding the first-run model scripts"
+mkdir -p "$RES/scripts"
+for f in first-run-models.sh fetch-runtimes.sh; do
+  cp "$SCRIPTS_DIR/$f" "$RES/scripts/$f"
+  chmod 755 "$RES/scripts/$f"
+done
 
 PYROOT="$RES/python"
 log "Trimming the runtime"

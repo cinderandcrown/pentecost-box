@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 18 18"
+     width="18"
+     height="18"
+     fill="#000000"
+     fill-rule="nonzero">
+  <!--
+    Pentecost Box menu-bar template glyph.
+    Motif: one flame with three small falling tongues of fire above it.
+    The main flame’s tip rises between the side tongues so the silhouette
+    still reads as a flame (not a paw or a raindrop) at 16–18 pt.
+    Black on transparent; the asset catalog marks this as a template image.
+  -->
+  <!-- Center falling tongue -->
+  <path d="M9 0.7
+           C10.15 2.05 10.15 3.1 9 4.0
+           C7.85 3.1 7.85 2.05 9 0.7 Z"/>
+  <!-- Left falling tongue -->
+  <path d="M4.45 3.55
+           C5.5 4.85 5.5 5.9 4.45 6.85
+           C3.4 5.9 3.4 4.85 4.45 3.55 Z"/>
+  <!-- Right falling tongue -->
+  <path d="M13.55 3.55
+           C14.6 4.85 14.6 5.9 13.55 6.85
+           C12.5 5.9 12.5 4.85 13.55 3.55 Z"/>
+  <!-- Tall main flame with a sharper tip and a slight right lean. -->
+  <path d="M9 16.4
+           C6.2 15.05 5.2 12.55 5.75 10.3
+           C6.15 8.65 6.7 7.2 7.15 5.95
+           C7.4 5.2 7.75 4.5 9.2 4.2
+           C10.25 4.55 10.6 5.2 10.95 6.0
+           C11.55 7.35 12.3 8.8 12.6 10.4
+           C13.15 12.7 12.0 15.15 9 16.4 Z"/>
+</svg>

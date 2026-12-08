@@ -4,15 +4,19 @@ This folder turns the Pentecost Box server into a **signed, notarized Mac app** 
 The app lives in the menu bar, starts the server, and keeps it running.
 
 > **Status: written, not built.** This was written on a Linux computer with no Mac, no Xcode and no Apple certificate.
-> Nothing here has been compiled, signed, notarized or run on a Mac. The shell scripts and the GitHub workflow pass
-> their lint checks, the Python package list was tested on Linux, and the Python download was checksum-verified.
-> Everything else needs a first real run on a Mac. See "What is tested and what is not" and the "Work log" at the end.
+> Nothing here has been compiled, signed, notarized or run on a Mac, and no Codemagic or GitHub Actions build has been started.
+> The shell scripts and the GitHub workflow pass their lint checks, the Python package list was tested on Linux, and the
+> Python download was checksum-verified. Everything else needs a first real run on a Mac (or a Codemagic build). See
+> "What is tested and what is not" and "How this was produced" at the end.
+>
+> **Primary cloud build: Codemagic** (free personal-plan M2 minutes). GitHub Actions is an optional, still-disabled
+> fallback (disabled; see "The cloud build (GitHub Actions)").
 
 ## What you get
 
 A drag-to-Applications disk image, `PentecostBox-0.1.0-arm64.dmg`, containing `Pentecost Box.app` (named `PentecostBox.app` on disk):
 
-- A small **menu-bar app** (SwiftUI `MenuBarExtra`, macOS 14 or newer, Apple Silicon only, no Dock icon).
+- A small **menu-bar app** (SwiftUI `MenuBarExtra`, macOS 14 or newer, Apple Silicon only, no Dock icon). The Dock and About-panel icon is the Fire from Heaven flame; the menu bar uses a one-color template of the same motif.
 - A private copy of **Python 3.12** inside the app, with the server's packages installed. Nothing to install on the Mac.
 - The menu shows the server status, the **phone address** (for example `http://192.168.1.20:8080/`), and buttons to open the
   console or listener page in the browser, copy the address, start/stop/restart, open the log folder and the models folder.
@@ -55,10 +59,13 @@ The server has **no Bonjour/mDNS advertising**, so `NSBonjourServices` is intent
 | Path | What it is |
 |---|---|
 | `PentecostBox/project.yml` | XcodeGen spec (the project file is generated, never hand-edited) |
-| `PentecostBox/Info.plist` | microphone and local-network text, `LSUIElement` = menu-bar only |
+| `PentecostBox/Info.plist` | microphone and local-network text, `LSUIElement` = menu-bar only, app icon name |
 | `PentecostBox/PentecostBox.entitlements` | the app: microphone only |
 | `PentecostBox/PythonRuntime.entitlements` | only the embedded `python3.12`: microphone, library validation off, unsigned memory (see below) |
-| `PentecostBox/Sources/*.swift` | the app: UI, server supervisor, address finder, paths |
+| `PentecostBox/Sources/*.swift` | the app: UI, server supervisor, first-run model download, address finder, paths, brand colors |
+| `PentecostBox/Assets.xcassets` | Fire from Heaven app icon, menu-bar template glyph, brand color sets |
+| `PentecostBox/AppIcon.icns` | fallback icon for bundles assembled without the asset-catalog compile step |
+| `branding/` | source art, icon build script, preview sheet, and notes |
 | `requirements-macos.txt` | Python packages for the Mac build (`piper-tts` and the CUDA packages are left out on purpose) |
 | `site.toml.example` | example settings for a real Mac setup (not installed automatically) |
 | `scripts/versions.env` | pinned Python version and sha256 |
@@ -71,26 +78,30 @@ The server has **no Bonjour/mDNS advertising**, so `NSBonjourServices` is intent
 | `scripts/make-dmg.sh` | make and sign the disk image |
 | `scripts/smoke-test.sh` | run the bundled Python and the server; use before and after signing |
 | `scripts/build-all.sh` | all of the above in order |
-| `../../.github/workflows-disabled/macos-build.yml` | the CI version of the same thing. **Disabled.** |
+| `scripts/codemagic-build.sh` | Codemagic wrapper: import the certificate, write the API key, run `build-all.sh`, delete the temp files |
+| `../../codemagic.yaml` | **primary** cloud build (Codemagic, manual only, free-plan M2). Never run. |
+| `../../.github/workflows-disabled/macos-build.yml` | optional GitHub Actions fallback. **Disabled** (it lives in workflows-disabled, so GitHub does not run it). |
 
 ## Before anything can be signed: checklist for the Apple Developer Account Holder
 
 Do these in order. The first two can only be done by the **Account Holder** of the Apple Developer account.
 
 - [ ] **1. Check the account name.** Sign in at developer.apple.com, open *Membership details*, and confirm the Team ID
-      shows **Cinder and Crown LLC**, not an individual. (The name on the certificate comes from here, so fix this first.)
+      shows your **organization's legal name**, not an individual. (The name on the certificate comes from here, so fix this first.)
 - [ ] **2. Create the Developer ID Application certificate.** *Certificates, IDs & Profiles > Certificates > +*, choose
       **Developer ID Application**. Only the Account Holder can create it. It needs a certificate signing request made on a Mac
       (Keychain Access > Certificate Assistant > Request a Certificate from a Certificate Authority > save to disk).
-- [ ] **3. Export it as a .p12.** On that Mac, in Keychain Access, find "Developer ID Application: Cinder and Crown LLC (GDNRT9DJ58)",
+- [ ] **3. Export it as a .p12.** On that Mac, in Keychain Access, find "Developer ID Application: Your Organization (YOUR_TEAM_ID)",
       expand it so the private key is included, right-click > *Export* > `.p12` with a strong password. Keep that file private.
-- [ ] **4. Add the CI secrets** (only needed for the cloud build; GitHub repo > Settings > Secrets and variables > Actions):
+- [ ] **4. Add the signing secrets to Codemagic** (primary cloud path; see the Codemagic section below). In the app's
+      *Environment variables* tab, create a group named `pentecost_signing`, mark each variable **Secret**, and add:
       `DEVELOPER_ID_P12` (the .p12 as base64 text: `base64 -i cert.p12 | pbcopy`), `DEVELOPER_ID_P12_PASSWORD`, `ASC_KEY_P8`
-      (paste the whole `.p8` file text), `ASC_KEY_ID`, `ASC_ISSUER_ID`, `APPLE_TEAM_ID` (`GDNRT9DJ58`).
-- [ ] **5. Use an App Store Connect API key with Developer or Admin access** for notarizing. The existing Admin key used for
-      TestFlight works. Notarization does not need the key's app permissions, only a team key at that level.
-- [ ] **6. Say yes (or no) to paid cloud minutes before turning on CI.** The repository is private, so macOS runner minutes are
-      paid. The workflow is switched off with `if: false` until a maintainer approves. Building on the Mac mini costs nothing.
+      (paste the whole `.p8` file text), `ASC_KEY_ID`, `ASC_ISSUER_ID`, `APPLE_TEAM_ID` (your 10-character Team ID).
+      GitHub Actions secrets are only needed if the optional GitHub fallback is ever turned on.
+- [ ] **5. Use an App Store Connect API key with Developer or Admin access** for notarizing. Notarization does not need the key's app permissions, only a team key at that level.
+- [ ] **6. Pick where the cloud build runs.** Codemagic's free personal plan is the primary path (see the Codemagic section).
+      The GitHub Actions workflow stays disabled. Now that the repository is public, standard GitHub-hosted runners are generally
+      free for public repositories, but check GitHub's current billing page before enabling it. Building on a Mac mini costs nothing.
 - [ ] **7. Confirm the app's bundle ID.** The scripts use `com.cinderandcrown.pentecostbox` (an assumption, not registered
       anywhere; Developer ID apps do not need it registered). Change it in `project.yml` and `scripts/versions.env` if wanted.
 
@@ -105,7 +116,7 @@ cd pentecost-box-oss/packaging/macos        # or wherever the repo is
 
 # 1. Find your signing identity (the name in quotes, or just the 40-character hash):
 security find-identity -v -p codesigning | grep "Developer ID Application"
-export SIGN_IDENTITY="Developer ID Application: Cinder and Crown LLC (GDNRT9DJ58)"
+export SIGN_IDENTITY="Developer ID Application: Your Organization (YOUR_TEAM_ID)"
 
 # 2. Notarization key (put the file somewhere private; never commit it):
 export ASC_KEY_PATH="$HOME/private/AuthKey_XXXXXXXXXX.p8"     # chmod 600 it
@@ -154,20 +165,94 @@ Python server, listens on network ports and reads models from a folder in your h
     setting. **Try the build without it first** (the instructions are in the file) and keep it only if the server then crashes.
 - All other Python libraries are signed with **no** entitlements.
 
-## The cloud build (GitHub Actions) — DISABLED
+## The cloud build: Codemagic (primary)
 
-File: `.github/workflows-disabled/macos-build.yml`. It does the same steps on a GitHub macOS machine (`macos-26`, Xcode 26.6).
+File: `codemagic.yaml` at the repository root. This is the **primary** way to build, sign and notarize the Mac app in the
+cloud. It uses the same scripts as a local Mac build (`scripts/codemagic-build.sh` wraps `scripts/build-all.sh`).
 
-- **Switched off two ways:** it only starts when someone presses *Run workflow*, and the job has `if: false`. A header comment says
-  not to enable it without maintainer approval, because macOS minutes on a private repo cost money.
-- **What it does when enabled:** makes a temporary keychain with a random password, imports `DEVELOPER_ID_P12`, finds the
-  "Developer ID Application" identity for `APPLE_TEAM_ID`, writes `ASC_KEY_P8` to a mode-600 temp file, runs `build-all.sh`,
-  uploads the `.dmg` as a **workflow artifact** (not a release, 14-day retention), then **always** deletes the keychain and the key file.
-- **Secrets by name only:** `DEVELOPER_ID_P12`, `DEVELOPER_ID_P12_PASSWORD`, `ASC_KEY_P8`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `APPLE_TEAM_ID`.
-- **To enable:** only after a maintainer approves and the checklist is done, delete the `if: false` line and press *Run workflow*.
-  Tick *skip_notarize* for a cheaper first test.
-- Do the first test on the Mac mini instead if possible; it finds the same mistakes for free.
-- Even this workflow's secret handling should be reviewed by a person before the first run.
+It is **manual only**. There is no `triggering:` section in the file, so Codemagic will not start a build on a push or a
+pull request. Their docs say: "If no events are defined, you can start builds only manually."
+([Starting builds automatically](https://docs.codemagic.io/yaml-running-builds/starting-builds-automatically/))
+
+This workflow has never been run. The first build needs the Developer ID certificate and the secrets below.
+
+### Free-plan limits (checked 7 Dec 2026)
+
+From [Codemagic's pricing page](https://docs.codemagic.io/billing/pricing/):
+
+- The free plan is for a **personal** (individual) account. You cannot invite collaborators on that plan.
+- Individuals get **500 free minutes per month** on **macOS M2** machines. They reset on the 1st of each month.
+- **Free minutes are not available if you are using a Team.** Add the app to a personal Codemagic account, not a Team.
+- The only Mac type on the free plan is `mac_mini_m2` (Apple silicon M2 Mac mini). `mac_mini_m4` and the others need billing
+  enabled. ([Using codemagic.yaml](https://docs.codemagic.io/yaml-basic-configuration/yaml-getting-started/))
+- The pricing page lists the M2 machine as 8-core CPU / 8 GB RAM. Minutes past the free 500, if billing were turned on,
+  are $0.095 per minute. Leave billing off and stay inside the 500 free minutes.
+- A first build (download Python, compile, notarize twice) may take a few tens of minutes. The workflow's time limit is
+  90 minutes (Codemagic allows 1 to 120). Tick *skip_notarize* on a first test to save minutes.
+
+### Connect the GitHub repo
+
+([Adding apps](https://docs.codemagic.io/getting-started/adding-apps/))
+
+1. Sign in to Codemagic on a **personal** account (not a Team, so the 500 free minutes still apply).
+2. Click **Add application** and choose **GitHub**. If asked, click **Authorize Codemagic CI/CD**, then **Install GitHub App**,
+   install it on the account or organization that owns the repository, and choose **Select repositories only** with just this repo.
+3. Select the repository and finish adding the application. Codemagic picks up `codemagic.yaml` from the repository root.
+
+### Create the environment group and secrets
+
+([Environment variables and variable groups](https://docs.codemagic.io/yaml-basic-configuration/configuring-environment-variables/))
+
+1. Open the app in Codemagic and go to the **Environment variables** tab.
+2. For each name below, enter the name, paste the value, type `pentecost_signing` as the group (the first one creates the
+   group), tick **Secret**, and click Add. Secret values are hidden in the UI and in the logs.
+   - `DEVELOPER_ID_P12`: the `.p12` as base64 text (`base64 -i cert.p12 | pbcopy` on a Mac)
+   - `DEVELOPER_ID_P12_PASSWORD`: the password chosen when exporting the `.p12`
+   - `ASC_KEY_P8`: the full text of the App Store Connect API key file (the `.p8` itself, not base64)
+   - `ASC_KEY_ID`: that key's ID
+   - `ASC_ISSUER_ID`: the issuer ID from the App Store Connect keys page
+   - `APPLE_TEAM_ID`: your 10-character Apple Team ID
+3. The workflow file already lists `pentecost_signing` under `environment.groups`, so the build machine receives them.
+
+We do **not** use Codemagic's App Store Connect integration for notarizing. Their
+[macOS signing docs](https://docs.codemagic.io/yaml-code-signing/signing-macos/) show `notarytool` with an Apple ID and
+an app-specific password only. Apple's `notarytool` also accepts an API key (`--key` / `--key-id` / `--issuer`), which is
+what `scripts/notarize.sh` already uses. The wrapper writes `ASC_KEY_P8` to a mode-600 temp file and deletes it when the
+build ends.
+
+### Start a build and download the .dmg
+
+1. In Codemagic, open the app and click **Start new build**.
+2. Choose the branch that has `codemagic.yaml` and the workflow **Pentecost Box macOS (signed, notarized .dmg)**.
+3. Leave *skip_notarize* off for a real signed, notarized disk image. Turn it on only for a cheaper first test
+   (signs the app but does not send it to Apple).
+4. Press the button to start. Watch the log. On success, open the **Artifacts** section on the build page and download
+   the `.dmg`. If you do not see the `.dmg` on its own, download the artifacts zip: Codemagic only lists some file types
+   (ipa, app, pkg, zip, and a few others) as separate items, and the `.dmg` may be inside that zip.
+   ([Using codemagic.yaml: Artifacts](https://docs.codemagic.io/yaml-basic-configuration/yaml-getting-started/))
+5. Then follow "Test on the Mac mini" below, using a fresh download, not a file copied from the build machine.
+
+What the workflow runs, in order: install XcodeGen; import the Developer ID certificate into a temporary keychain
+(`keychain initialize`, `keychain add-certificates`); write the API key to a temp file; then `fetch-python`,
+`build-swift`, `assemble-app`, sign inside-out, `smoke-test`, notarize and staple the app, make the `.dmg`, notarize and
+staple the `.dmg`, and `spctl` verify. There is no publishing step: no GitHub release, no email, no Slack, no App Store.
+
+Xcode is pinned to **26.6**. It is available on Codemagic ([Xcode 26.6 specs](https://docs.codemagic.io/specs-macos/xcode-26-6/));
+the default there (since 29 Nov 2026) is 27.2 and 27.3 is "edge". Change the `xcode:` line in `codemagic.yaml` to bump it.
+
+## The cloud build (GitHub Actions): optional fallback, DISABLED
+
+File: `.github/workflows-disabled/macos-build.yml`. Codemagic is the primary path; this is only a backup. It lives in
+`workflows-disabled`, so GitHub never runs it, and its job also has `if: false`. It does the same steps on a GitHub macOS
+machine (`macos-26`, Xcode 26.6). The header in that file talks about paid minutes on a private repository; the repository is
+public now, and standard GitHub-hosted runners are generally free for public repositories (check GitHub's billing page).
+
+- **To use it:** copy it to `.github/workflows/`, delete the `if: false` line, add the same six secret names as GitHub Actions
+  secrets, and run it by hand from the Actions tab (`workflow_dispatch` only). Tick *skip_notarize* for a cheaper first test.
+- **What it does:** makes a temporary keychain, imports `DEVELOPER_ID_P12`, finds the "Developer ID Application" identity for
+  `APPLE_TEAM_ID`, writes `ASC_KEY_P8` to a mode-600 temp file, runs `build-all.sh`, uploads the `.dmg` as a **workflow artifact**
+  (not a release, 14-day retention), then **always** deletes the keychain and the key file.
+- Secrets are referenced by name only. Have a person review its secret handling before any first run.
 
 ## Models
 
@@ -187,12 +272,16 @@ The server starts the two helper programs itself (`servers.manage = true`), boun
 
 **First run:** `scripts/first-run-models.sh` does everything in order: `fetch-runtimes.sh` (pinned llama.cpp release with its SHA-256,
 and whisper.cpp built from a pinned tag), then `pbox --profile mac-apple-silicon bundle build / verify / install`, then writes
-`site.toml` with `profile = "mac-apple-silicon"`. The app should run it with its bundled Python (`PBOX_PYTHON`) and show progress.
+`site.toml` with `profile = "mac-apple-silicon"`. The menu-bar app runs it for you: **Download Models (first run)...** runs the bundled copy (`Contents/Resources/scripts/`) with the
+app's own Python (`PBOX_PYTHON`), logs to `~/Library/Logs/PentecostBox/first-run.log`, and restarts the server when it succeeds.
+It needs the internet once, plus `git`, `cmake` and the Xcode command line tools (whisper.cpp is built from source). Which
+languages are fetched is up to the server's defaults; the script and the app never hard-code a list (`--langs LIST` overrides it
+when you run the script by hand).
 Until it has run, the server uses the built-in `cpu-smoke` test profile (stand-ins, no translation).
 `site.toml.example` shows the alternative: pointing the server at whisper.cpp and Ollama you run yourself.
 
-**Still open (needs a Mac):** run it end to end on a real Mac mini; have the Swift app call `first-run-models.sh` and show
-progress; confirm the helper programs run (Apple Silicon needs at least an ad-hoc signature, and anything inside the signed app must be signed
+**Still open (needs a Mac):** run it end to end on a real Mac mini (the menu item is written but never compiled or run, and shows
+only a status line, not a progress bar); confirm the helper programs run (Apple Silicon needs at least an ad-hoc signature, and anything inside the signed app must be signed
 with the app); a `darwin` case in `hw/probe.py`; memory sizing for 8 GB Macs (the 4B translator is the starting guess).
 
 ## Test on the Mac mini
@@ -202,10 +291,11 @@ get it (AirDrop, browser or a USB stick; Gatekeeper only checks files that were 
 folder proves nothing).
 
 1. **Gatekeeper.** Open the .dmg, drag the app to Applications, open it. Expect a normal "downloaded from the Internet — Open?"
-   dialog with the developer name **Cinder and Crown LLC**, and no "cannot be opened" or "damaged" message. Terminal check:
+   dialog with your organization's name as the developer, and no "cannot be opened" or "damaged" message. Terminal check:
    `spctl -a -vv /Applications/PentecostBox.app` prints "accepted" and "source=Notarized Developer ID".
    Test once with Wi-Fi off too (the stapled ticket should still pass).
-2. **Menu bar.** A waveform icon appears (no Dock icon). The menu says "Starting..." and then "Running" within a minute.
+2. **Menu bar.** The flame icon appears (no Dock icon). The menu says "Starting..." and then "Running" within a minute.
+   On a fresh Mac the menu also says "Models not downloaded yet": see "First run" under Models.
 3. **Microphone prompt.** On first launch macOS asks for microphone access for **Pentecost Box**. Click Allow. Then check
    *System Settings > Privacy & Security > Microphone* lists Pentecost Box. If it was denied, the menu item says "Microphone: blocked
    (open Settings)". Start a session in the console with `audio.input = "default"` and speak; the level meter should move.
@@ -252,10 +342,9 @@ After a successful run, if Gatekeeper still says "damaged" or the app will not o
   **untested here**. If Apple's checker or `codesign --strict` objects to code in `Resources`, the fix is to move the runtime into
   `Contents/MacOS/` (a `python-runtime` folder) and update the path in `AppPaths.swift` and the scripts.
 
-## Facts about the server taken from the repository's earlier placeholder README
+## Facts about the server
 
-This file replaced `packaging/macos/README.md`, a short placeholder written when the repository snapshot was taken (still in git
-history, commit `af93d21`). Its checked facts are kept here:
+These facts were checked against the server code and kept from an earlier, shorter version of this file:
 
 - Data folder: `PBOX_DATA_DIR` or `pbox --data-dir DIR serve` (the option goes **before** `serve`). Port: `pbox serve --port N`
   (the app uses `PBOX_PORT` instead); `--https-port 0` turns HTTPS off.
@@ -271,28 +360,49 @@ history, commit `af93d21`). Its checked facts are kept here:
 
 ## What is tested and what is not
 
-| Checked on the Linux box | Result |
+| Checked on a Linux machine | Result |
 |---|---|
 | `shellcheck -x -S style scripts/*.sh` (ShellCheck 0.11.0) | clean |
 | `bash -n` on every script | clean |
-| `actionlint` 1.7.7 on the workflow (with ShellCheck) | clean, except "macos-26 is unknown" (that actionlint version is older than the macOS 26 runner label; the label is valid on GitHub) |
-| YAML parse of the workflow and `project.yml`; plist parse of `Info.plist` and both entitlements files | OK |
+| `actionlint` 1.7.7 on the GitHub workflow (with ShellCheck) | clean, except "macos-26 is unknown" (that actionlint version is older than the macOS 26 runner label; the label is valid on GitHub) |
+| YAML parse of `codemagic.yaml`, the GitHub workflow and `project.yml`; plist parse of `Info.plist` and both entitlements files | OK |
+| `shellcheck -x -S style` and `bash -n` on `scripts/codemagic-build.sh` | clean |
 | Python download: sha256 of the pinned archive recomputed after download | matches (`7c7fd980...5381`) |
 | Server package list (`requirements-macos.txt`) installed in a clean Python virtual environment, then `pbox selftest` and `pbox serve` + `/healthz` with the `cpu-smoke` profile | passed (on Linux/x86, Python 3.13; `sounddevice` cannot load here because Linux has no PortAudio, which the macOS wheel includes) |
-| `site.toml.example` loaded by the server's own settings loader | loads |
+| `site.toml.example` loaded by the server's own settings loader | loads (it no longer sets `source_language`; the server's default applies) |
 | `sign-app.sh` in dry-run mode against the real Python tarball unpacked into a fake .app | found the 3 Mach-O files and listed them deepest-first with the interpreter getting its entitlements and the app last |
+| Pillow opens every app-icon PNG, the 1024 master, the menu-bar @1x/@2x PNGs, and `AppIcon.icns` | all open; 10 icon sizes match the catalog; ICNS contains icp4–icp6 and ic07–ic14; 1024 corners are transparent |
+| `Contents.json` for the app icon, the menu-bar imageset, the four color sets, and the catalog | valid JSON; menu-bar set is marked `template` |
+| YAML parse of `project.yml` (with `Assets.xcassets` and `ASSETCATALOG_COMPILER_APPICON_NAME`) and plist parse of `Info.plist` (`CFBundleIconName` / `CFBundleIconFile`) | OK |
+| Swift sources (including `ModelSetup.swift` and its menu item): balanced braces/parens; `Image("MenuBarFlame")` is a template; SF Symbol removed; `PBoxColor` hex comments match the sampled values | syntax-plausible only — not compiled |
+| `bash -n` and `shellcheck -x -S style` (run from `scripts/`) on `assemble-app.sh` (now also copies the first-run scripts into the app) and `first-run-models.sh` | clean |
 
-**Not tested at all (needs a Mac):** the Swift code (never compiled; expect small compile fixes), XcodeGen generation, `xcodebuild`,
+**Not tested at all (needs a Mac):** the Swift code (never compiled; expect small compile fixes), the app icon in the Dock, Finder and About panel, the menu-bar template glyph and status tints, XcodeGen generation, `xcodebuild`,
 installing the macOS wheels (arm64 wheel availability for every package at the pinned Python), embedding Python and running it from inside
 the bundle, real `codesign`, notarization, stapling, `spctl`, the disk image, the microphone and Local Network prompts, how
 macOS treats a child process that accepts LAN connections, whether `allow-unsigned-executable-memory` and
-`disable-library-validation` are needed, whether the `Resources/python` layout passes notarization, the GitHub workflow itself (never run),
-the Xcode path `/Applications/Xcode_26.6.app` on the runner, and long-running stability.
+`disable-library-validation` are needed, whether the `Resources/python` layout passes notarization, the GitHub workflow itself (never run), the Codemagic workflow itself (never run; `keychain` helpers and
+Xcode 26.6 on their M2 image are unverified here), the Xcode path `/Applications/Xcode_26.6.app` on the GitHub runner, and long-running stability.
 
 ## Known gaps and notes for the repo owner
 
 - `pyproject.toml` now says Apache-2.0 (fixed in the repo prep pass).
-- The Mac profile exists now (see Models); the app still needs to call the first-run script.
-- No app icon yet (the menu uses a system symbol). Add an asset catalog later.
+- The Mac profile exists now (see Models). The app has a menu item that calls the first-run script; it is untested.
+- The Fire from Heaven icon, menu-bar glyph and brand colors are in the asset catalog, but they have not been seen on a Mac (Dock, Finder, menu bar, About panel).
 - No "launch at login" yet; add `SMAppService.mainApp.register()` once the app is proven. A church Mac mini probably wants it.
 - No automatic updates (and none should be added without thought: field boxes must stay offline). Update by installing a new .dmg.
+
+## How this was produced
+
+The Swift app, scripts, entitlements, Codemagic file and branding assets were written and linted on a Linux machine, with no Mac,
+no Xcode and no Apple certificate, so none of it has been compiled or run on a Mac. In short:
+
+1. The server's entry point and settings were read from the code (`python -m pentecost_box serve`; `PBOX_DATA_DIR`, `PBOX_PORT`,
+   `PBOX_PROFILE`; port 8080, HTTPS 8443; health check `/healthz`). A Python runtime was pinned (python-build-standalone,
+   CPython 3.12, sha256 checked) and the Mac package list was installed and smoke-tested in a clean Linux environment.
+2. Shell scripts were linted with ShellCheck, the GitHub workflow with actionlint, and every YAML and plist file was parsed.
+   Signing was exercised only in dry-run mode against a fake app bundle.
+3. Icons were generated with `branding/build_icons.py` from the approved art in `branding/source/` and inspected as images.
+4. Codemagic and GitHub settings were checked against their public documentation as of 7 Dec 2026.
+
+The first real build on a Mac or on Codemagic is the next step; expect small Swift compile fixes.

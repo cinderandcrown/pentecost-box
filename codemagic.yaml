@@ -1,0 +1,94 @@
+# PRIMARY macOS build path for Pentecost Box: Codemagic's free personal-plan M2 minutes.
+#
+# Manual only: this file has no "triggering:" section. Per Codemagic's docs
+# (https://docs.codemagic.io/yaml-running-builds/starting-builds-automatically/):
+# "If no events are defined, you can start builds only manually."
+# Start a build from the Codemagic UI: Start new build, pick this branch and this workflow.
+#
+# Needed first: the Developer ID Application certificate, and the pentecost_signing
+# environment group filled in (names only below; never commit values). Connect the GitHub
+# repository to a personal Codemagic account (the free minutes are not available on a Team).
+#
+# This file has never been run. It was written without access to Codemagic or a Mac.
+#
+# GitHub Actions (.github/workflows-disabled/macos-build.yml) is an OPTIONAL, disabled
+# fallback. Prefer this Codemagic workflow.
+#
+# Environment group "pentecost_signing" (create in the Codemagic UI; mark each as Secret):
+#   DEVELOPER_ID_P12            Developer ID Application certificate + private key, .p12, base64 text
+#   DEVELOPER_ID_P12_PASSWORD   the password chosen when exporting the .p12
+#   ASC_KEY_P8                  the full text of the App Store Connect API key file (.p8)
+#   ASC_KEY_ID                  that key's ID
+#   ASC_ISSUER_ID               the App Store Connect issuer ID
+#   APPLE_TEAM_ID               the 10-character Apple team ID (YOUR_TEAM_ID)
+# Codemagic's App Store Connect integration is not used here. Their docs show notarytool with
+# an Apple ID and an app-specific password only
+# (https://docs.codemagic.io/yaml-code-signing/signing-macos/). Apple's notarytool also accepts
+# an API key (--key / --key-id / --issuer), which is what our scripts already use.
+
+workflows:
+  macos-notarized-dmg:
+    name: Pentecost Box macOS (signed, notarized .dmg)
+    # mac_mini_m2 is the only Mac type on the free personal plan.
+    # mac_mini_m4 and the others need billing enabled.
+    # Source: https://docs.codemagic.io/yaml-basic-configuration/yaml-getting-started/
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    inputs:
+      skip_notarize:
+        description: "Sign and build the .dmg but do not send it to Apple (uses fewer minutes; for a first test)"
+        type: boolean
+        default: false
+    environment:
+      # Import the group created in the Codemagic UI.
+      # Source: https://docs.codemagic.io/yaml-basic-configuration/configuring-environment-variables/
+      groups:
+        - pentecost_signing
+      # Pin Xcode 26.6 so this matches the GitHub fallback and does not jump when "latest" changes.
+      # 26.6 is still available (https://docs.codemagic.io/specs-macos/xcode-26-6/).
+      # The current default on Codemagic (since 29 Nov 2026) is 27.2; 27.3 is "edge".
+      # Source: https://docs.codemagic.io/yaml-basic-configuration/yaml-getting-started/  (xcode: version)
+      xcode: "26.6"
+    scripts:
+      - name: Check that the signing variables exist (names only, values never printed)
+        script: |
+          set -euo pipefail
+          missing=0
+          for name in DEVELOPER_ID_P12 DEVELOPER_ID_P12_PASSWORD APPLE_TEAM_ID; do
+            if [ -z "${!name:-}" ]; then
+              echo "ERROR: environment variable $name is not set (add it to the pentecost_signing group)" >&2
+              missing=1
+            fi
+          done
+          if [ "${{ inputs.skip_notarize }}" != "true" ]; then
+            for name in ASC_KEY_P8 ASC_KEY_ID ASC_ISSUER_ID; do
+              if [ -z "${!name:-}" ]; then
+                echo "ERROR: environment variable $name is not set (add it to the pentecost_signing group)" >&2
+                missing=1
+              fi
+            done
+          fi
+          exit "$missing"
+      - name: Show Xcode version
+        script: xcodebuild -version
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Build, sign, notarize, staple
+        script: |
+          set -euo pipefail
+          if [ "${{ inputs.skip_notarize }}" = "true" ]; then
+            packaging/macos/scripts/codemagic-build.sh --skip-notarize
+          else
+            packaging/macos/scripts/codemagic-build.sh
+          fi
+    artifacts:
+      # Paths are relative to the clone directory.
+      # Source: https://docs.codemagic.io/yaml-basic-configuration/yaml-getting-started/
+      # Note: Codemagic lists .dmg among the types packed into a zip on the build page
+      # (separate items are apk, aab, ipa, app, pkg, zip, and a few others). Download the
+      # artifacts zip if the .dmg is not shown on its own.
+      - packaging/macos/build/dist/*.dmg
+      - packaging/macos/build/notary/*.json
+      - packaging/macos/build/requirements-macos.frozen.txt
+    # No publishing section on purpose: no GitHub release, no email, no Slack, no App Store.
+    #

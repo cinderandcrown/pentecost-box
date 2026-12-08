@@ -23,6 +23,7 @@ enum AppPaths {
     }
 
     static var serverLog: URL { logsDir.appendingPathComponent("server.log") }
+    static var firstRunLog: URL { logsDir.appendingPathComponent("first-run.log") }
 
     /// Remembers the child's process id so a crashed app cannot leave an orphan server holding the port.
     static var pidFile: URL { appSupport.appendingPathComponent("server.pid") }
