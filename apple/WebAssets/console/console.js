@@ -191,8 +191,19 @@
     const el = document.querySelector(`.lc[data-lang="${CSS.escape(lang)}"] .cap`); if (el) el.textContent = text;
   }
 
-  function addFeed(id, html, max = 80) {
-    const f = $(id); const d = document.createElement("div"); d.className = "item"; d.innerHTML = html;
+  function textNode(s) { return document.createTextNode(s == null ? "" : String(s)); }
+  function span(className, text) {
+    const s = document.createElement("span");
+    if (className) s.className = className;
+    if (text != null) s.textContent = String(text);
+    return s;
+  }
+  // Live lines from the WebSocket are inserted as text, never as HTML.
+  function addFeed(id, content, max = 80) {
+    const f = $(id); if (!f) return;
+    const d = document.createElement("div"); d.className = "item";
+    if (content instanceof Node) d.appendChild(content);
+    else d.textContent = content == null ? "" : String(content);
     f.appendChild(d); while (f.children.length > max) f.removeChild(f.firstChild); f.scrollTop = f.scrollHeight;
   }
 
@@ -209,14 +220,47 @@
       case "audio.level": setLevel(ev.db); break;
       case "caption": if (ev.text) setCaption(ev.lang, ev.text); break;
       case "pulpit.connect": case "pulpit.disconnect": case "pulpit.mute": case "session.state": refresh(); break;
-      case "sentence": addFeed("transcript", `${esc(ev.text)}${ev.conf < 0.5 ? ' <span class="warn">' + t("console.unsure") + '</span>' : ""}`); break;
+      case "sentence": {
+        const row = document.createElement("span");
+        row.appendChild(textNode(ev.text));
+        if (ev.conf < 0.5) row.appendChild(span("warn", " " + t("console.unsure")));
+        addFeed("transcript", row);
+        break;
+      }
       case "scripture.card": if (ev.label !== lastScripture) { lastScripture = ev.label;
-        addFeed("scripture-feed", `<b>${esc(ev.label)}</b> <span class="muted small">${ev.kind === "spoken" ? t("console.read_aloud") : ev.kind === "notes" ? t("console.from_your_notes") : ""}</span>`, 30); } break;
-      case "agent.action": addFeed("actions", `<span class="${ev.level === "error" ? "bad" : ev.level === "warn" ? "warn" : "muted"}">${esc(ev.agent)}</span> · ${esc(ev.what)} <span class="muted">— ${esc(ev.why)}</span>`); break;
+        const row = document.createElement("span");
+        const title = document.createElement("b"); title.textContent = ev.label || ""; row.appendChild(title);
+        const kind = ev.kind === "spoken" ? t("console.read_aloud") : ev.kind === "notes" ? t("console.from_your_notes") : "";
+        if (kind) { row.appendChild(textNode(" ")); row.appendChild(span("muted small", kind)); }
+        addFeed("scripture-feed", row, 30); } break;
+      case "agent.action": {
+        const row = document.createElement("span");
+        const levelClass = ev.level === "error" ? "bad" : ev.level === "warn" ? "warn" : "muted";
+        row.appendChild(span(levelClass, ev.agent));
+        row.appendChild(textNode(" · " + (ev.what || "") + " "));
+        row.appendChild(span("muted", "— " + (ev.why || "")));
+        addFeed("actions", row);
+        break;
+      }
       case "forge.tip": showTip(ev); break;
-      case "conversation.line": addFeed("w-lines", `<b>${ev.from.toUpperCase()}</b>: ${esc(ev.said)}<br><span class="muted">→ ${esc(ev.translation)}</span>`); break;
+      case "conversation.line": {
+        const row = document.createElement("span");
+        const who = document.createElement("b"); who.textContent = String(ev.from || "").toUpperCase(); row.appendChild(who);
+        row.appendChild(textNode(": " + (ev.said || "")));
+        row.appendChild(document.createElement("br"));
+        row.appendChild(span("muted", "→ " + (ev.translation || "")));
+        addFeed("w-lines", row);
+        break;
+      }
       case "pack.ready": forgeSay(`Your sermon summary is ready${ev.title ? ` ("${ev.title}")` : ""}. Find it under Past services.`); break;
-      case "error": addFeed("actions", `<span class="bad">${esc(ev.stage)}</span> · ${esc(ev.message)}`); if (ev.stage === "tts" || ev.stage === "mt" || ev.stage === "asr") forgeSay(PLAIN_ERR[ev.stage]); break;
+      case "error": {
+        const row = document.createElement("span");
+        row.appendChild(span("bad", ev.stage));
+        row.appendChild(textNode(" · " + (ev.message || "")));
+        addFeed("actions", row);
+        if (ev.stage === "tts" || ev.stage === "mt" || ev.stage === "asr") forgeSay(PLAIN_ERR[ev.stage]);
+        break;
+      }
     }
   }
 
@@ -358,8 +402,8 @@
   // ---------------------------------------------------------------- Forge
   function forgeMsg(cls, html) { const d = document.createElement("div"); d.className = "msg " + cls; d.innerHTML = html; $("forge-chat").appendChild(d); $("forge-chat").scrollTop = 1e9; return d; }
   function forgeSay(text) { forgeMsg("forge", esc(text)); }
-  function showTip(t) { const d = document.createElement("div"); d.className = "tip " + (t.level || "");
-    d.innerHTML = esc(t.text); (t.actions || []).forEach((a) => d.appendChild(actionButton(a)));
+  function showTip(tip) { const d = document.createElement("div"); d.className = "tip " + (tip.level === "error" || tip.level === "warn" ? tip.level : "");
+    d.textContent = tip.text || ""; (tip.actions || []).forEach((a) => d.appendChild(actionButton(a)));
     $("forge-tips").prepend(d); while ($("forge-tips").children.length > 6) $("forge-tips").lastChild.remove(); }
   function actionButton(a) { const b = document.createElement("button"); b.textContent = a.label || a.tool; b.className = "small";
     b.onclick = async () => { b.disabled = true; try { const r = await api("/api/forge/action", { method: "POST", body: { tool: a.tool, args: a.args || {} } });
