@@ -67,8 +67,19 @@ packaging/macos/build/
 *.img
 *.iso
 
+# Native Swift engine and app (rebuildable)
+apple/.build/
+apple/build/
+apple/**/*.xcodeproj/
+
 # Editors and OS
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Signing material is never committed (native Mac app)
+*.p8
+*.p12
+*.provisionprofile
+*.mobileprovision

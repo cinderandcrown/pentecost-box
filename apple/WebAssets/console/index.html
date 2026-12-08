@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c1220">
+<link rel="icon" href="/static/common/mark.svg" type="image/svg+xml">
+<meta name="robots" content="noindex">
+<title data-i18n="console.pentecost_box_control_screen">Pentecost Box · Control screen</title>
+<link rel="stylesheet" href="/static/common/base.css">
+<link rel="stylesheet" href="/static/console/console.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-flame" viewBox="0 0 64 64"><path fill="#e4572e" d="M32 4c6 10 20 18 20 36 0 12-9 20-20 20S12 52 12 40c0-9 5-15 10-21 1 7 4 11 8 12-2-9-1-18 2-27z"/><path fill="#f2b544" d="M32 27c5 7 10 11 10 19 0 6-4.5 10-10 10s-10-4-10-10c0-6 6-10 10-19z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M6 3h8l4 4v14H6zM14 3v4h4"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="18" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2" d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+</svg>
+<div id="gate" class="gate hidden">
+  <div class="gate-card">
+    <div class="brand gate-brand"><svg aria-hidden="true"><use href="#i-flame"/></svg><span class="wordmark"><span data-i18n="console.pentecost_box">Pentecost Box</span></span></div>
+    <div class="ui-lang-row gate-lang"><label for="gate-ui-lang" data-i18n="ui.language_label">Language of this screen</label><select id="gate-ui-lang" class="ui-lang" aria-label="Language of this screen" data-i18n-aria-label="ui.language_label"></select></div>
+    <p id="gate-step" class="stepno hidden"></p>
+    <h1 id="gate-title"><span data-i18n="console.welcome">Welcome</span></h1>
+    <p id="gate-msg" class="muted"><span data-i18n="console.type_your_pin_to_open">Type your PIN to open the control screen.</span></p>
+    <label class="sr" for="pin"><span data-i18n="console.pin">PIN</span></label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••••" class="pin-input">
+    <label class="sr" for="pin2"><span data-i18n="console.type_the_pin_again">Type the PIN again</span></label>
+    <input id="pin2" type="password" inputmode="numeric" autocomplete="new-password" class="pin-input hidden" placeholder="Type it again" data-i18n-placeholder="console.type_it_again">
+    <label class="check small"><input type="checkbox" id="pin-show"> <span data-i18n="console.show_pin">Show PIN</span></label>
+    <button id="gate-go" class="primary wide big"><span data-i18n="console.open">Open</span></button>
+    <p id="gate-err" class="bad small" role="alert"></p>
+    <p class="muted small gate-foot"><svg aria-hidden="true" class="ico"><use href="#i-lock"/></svg> <span data-i18n="console.your_pin_stays_on_this">Your PIN stays on this computer. It is never sent anywhere.</span></p>
+  </div>
+  <footer class="foot"><span data-i18n="console.pentecost_box_a_ministry_tool">Pentecost Box · a ministry tool · by Cinder and Crown LLC</span></footer>
+</div>
+
+<div id="shell" class="shell hidden">
+  <nav class="nav">
+    <div class="brand nav-brand"><svg aria-hidden="true"><use href="#i-flame"/></svg><span class="wordmark"><span data-i18n="console.pentecost_nbsp_box">Pentecost&nbsp;Box</span></span></div>
+    <button data-view="live" class="on"><span data-i18n="console.live">Live</span></button>
+    <button data-view="setup"><span data-i18n="console.get_ready">Get ready</span></button>
+    <button data-view="prepare"><span data-i18n="console.sermon_notes">Sermon notes</span></button>
+    <button data-view="languages"><span data-i18n="console.languages">Languages</span></button>
+    <button data-view="share"><span data-i18n="console.invite_listeners">Invite listeners</span></button>
+    <button data-view="sessions"><span data-i18n="console.past_services">Past services</span></button>
+    <details class="more"><summary><span data-i18n="console.more">More</span></summary>
+      <a class="navlink" href="/pulpit" target="_blank" rel="noopener"><span data-i18n="console.use_a_phone_as_the">Use a phone as the microphone ↗</span></a>
+      <a class="navlink" href="/setup" target="_blank" rel="noopener"><span data-i18n="console.phone_connection_help">Phone connection help ↗</span></a>
+      <button data-view="whisper"><span data-i18n="console.two_person_chat">Two-person chat</span></button>
+      <button data-view="library"><span data-i18n="console.theology_library">Theology library</span></button>
+      <button data-view="privacy"><span data-i18n="console.privacy_amp_safety">Privacy &amp; safety</span></button>
+      <button data-view="system"><span data-i18n="console.advanced">Advanced</span></button>
+    </details>
+    <div class="spacer"></div>
+    <label class="sr-only" for="nav-ui-lang" data-i18n="ui.language_label">Language of this screen</label><select id="nav-ui-lang" class="ui-lang small" aria-label="Language of this screen" data-i18n-aria-label="ui.language_label"></select>
+    <button id="logout" class="ghost small"><span data-i18n="console.lock_screen">Lock screen</span></button>
+  </nav>
+
+  <main class="main">
+    <!-- LIVE -->
+    <section id="v-live" class="view">
+      <div id="next" class="next card" role="status" aria-live="polite">
+        <div class="next-icon" aria-hidden="true"><svg><use href="#i-flame"/></svg></div>
+        <div class="next-body"><span class="next-label"><span data-i18n="console.next_step">Next step</span></span><b id="next-title"><span data-i18n="console.checking">Checking…</span></b><span id="next-text" class="muted"></span></div>
+        <button id="next-btn" class="primary big hidden"></button>
+      </div>
+      <div class="topline">
+        <span id="net-badge" class="pill net" title="Privacy mode" data-i18n-title="console.privacy_mode"><span class="dot"></span><span id="net-text"><span data-i18n="console.private_no_internet">Private: no internet</span></span></span>
+        <span id="total-badge" class="pill"><span class="dot"></span><span id="total-text"><span data-i18n="console.0_listening">0 listening</span></span></span>
+        <span id="https-badge" class="pill hidden"><span class="dot"></span><span id="https-text"></span></span>
+      </div>
+      <div class="hero card">
+        <div class="hero-state">
+          <div id="live-state" class="state"><span data-i18n="console.not_started">Not started</span></div>
+          <div class="muted" id="live-sub"><span data-i18n="console.when_the_service_begins_press">When the service begins, press the big Start button.</span></div>
+        </div>
+        <div class="hero-btns">
+          <button id="btn-start" class="primary huge"><span data-i18n="console.start">Start</span></button>
+          <button id="btn-stop" class="danger huge hidden"><span data-i18n="console.stop">Stop</span></button>
+        </div>
+        <fieldset class="src" id="src-pick">
+          <legend><span data-i18n="console.where_does_the_sound_come">Where does the sound come from?</span></legend>
+          <label class="src-opt"><input type="radio" name="src" value=""><span><svg aria-hidden="true"><use href="#i-file"/></svg><b><span data-i18n="console.my_saved_choice">My saved choice</span></b><small id="src-cfg"><span data-i18n="console.from_get_ready">from Get ready</span></small></span></label>
+          <label class="src-opt"><input type="radio" name="src" value="default"><span><svg aria-hidden="true"><use href="#i-mic"/></svg><b><span data-i18n="console.this_computer">This computer</span></b><small><span data-i18n="console.microphone_or_mixer">microphone or mixer</span></small></span></label>
+          <label class="src-opt"><input type="radio" name="src" value="pulpit"><span><svg aria-hidden="true"><use href="#i-phone"/></svg><b><span data-i18n="console.a_phone">A phone</span></b><small id="src-pulpit"><span data-i18n="console.not_connected">not connected</span></small></span></label>
+        </fieldset>
+        <div class="level">
+          <div class="level-top"><span class="small muted"><span data-i18n="console.sound_coming_in">Sound coming in</span></span><span id="level-db" class="small mono">—</span></div>
+          <div class="meter"><i id="meter-bar"></i></div>
+          <div class="small muted" id="src-now"></div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><span class="muted small"><span data-i18n="console.people_listening">People listening</span></span><b id="st-listeners">0</b></div>
+        <div class="stat"><span class="muted small"><span data-i18n="console.usual_wait_for_words">Usual wait for words</span></span><b id="st-p50">—</b></div>
+        <div class="stat"><span class="muted small"><span data-i18n="console.longest_waits">Longest waits</span></span><b id="st-p95">—</b></div>
+        <div class="stat"><span class="muted small"><span data-i18n="console.live_for">Live for</span></span><b id="st-uptime">—</b></div>
+      </div>
+      <div class="card"><h3><span data-i18n="console.is_everything_working">Is everything working?</span></h3><div id="health" class="health"></div></div>
+      <h3 class="sect"><span data-i18n="console.what_each_language_is_showing">What each language is showing</span></h3>
+      <div id="lang-cards" class="grid"></div>
+      <div class="two">
+        <div class="card"><h3><span data-i18n="console.what_the_speaker_said">What the speaker said</span></h3><div id="transcript" class="feed mono"></div></div>
+        <div class="card"><h3><span data-i18n="console.bible_verses_shown_to_listeners">Bible verses shown to listeners</span></h3><div id="scripture-feed" class="feed"></div>
+          <h3><span data-i18n="console.send_a_message_to_everyone">Send a message to everyone listening</span></h3>
+          <div class="row"><input id="notice-text" placeholder="For example: Communion follows. Please stay seated." data-i18n-placeholder="console.for_example_communion_follows_please"><button id="notice-send"><span data-i18n="console.send">Send</span></button></div>
+        </div>
+      </div>
+      <details class="card adv"><summary><span data-i18n="console.behind_the_scenes_advanced">Behind the scenes (advanced)</span></summary><div id="actions" class="feed small"></div></details>
+      <footer class="foot"><span data-i18n="console.pentecost_box_a_ministry_tool">Pentecost Box · a ministry tool · by Cinder and Crown LLC</span></footer>
+    </section>
+
+    <!-- SETUP -->
+    <section id="v-setup" class="view hidden">
+      <div class="card"><h2><span data-i18n="console.get_ready_for_the_service">Get ready for the service</span></h2>
+        <p class="muted"><span data-i18n="console.tick_everything_on_this_list">Tick everything on this list and you are ready. Each line turns green when it is done.</span></p>
+        <ol id="checklist" class="checklist"></ol>
+        <button id="wizard-open" class="primary big"><span data-i18n="console.walk_me_through_it_step">Walk me through it step by step</span></button>
+      </div>
+      <div class="card"><h3><span data-i18n="console.microphone">Microphone</span></h3>
+        <label for="audio-dev"><span data-i18n="console.which_microphone_or_sound_mixer">Which microphone or sound mixer should we listen to?</span></label>
+        <div class="row"><select id="audio-dev"></select><button id="audio-save"><span data-i18n="console.use_this_one">Use this one</span></button></div>
+        <div class="row"><button id="audio-test"><span data-i18n="console.test_the_microphone">Test the microphone</span></button><span id="audio-result" class="muted"></span></div>
+        <details class="small muted"><summary><span data-i18n="console.advanced_left_or_right_channel">Advanced: left or right channel</span></summary>
+          <label for="audio-ch"><span data-i18n="console.channel_1_mix_both_0">Channel (-1 = mix both, 0 = left only, 1 = right only)</span></label>
+          <input id="audio-ch" type="number" min="-1" value="-1" style="max-width:90px"></details>
+      </div>
+      <div class="card"><h3><span data-i18n="console.wi_fi_for_listeners">Wi-Fi for listeners</span></h3>
+        <p class="muted small"><span data-i18n="console.phones_join_this_wi_fi">Phones join this Wi-Fi first, then open the listening page. Use a separate Wi-Fi router for more than 8 phones.</span></p>
+        <div class="row"><input id="ssid" placeholder="Wi-Fi name" data-i18n-placeholder="console.wi_fi_name" aria-label="Wi-Fi name" data-i18n-aria-label="console.wi_fi_name"><input id="wifipass" placeholder="Wi-Fi password (8 or more characters)" data-i18n-placeholder="console.wi_fi_password_8_or" aria-label="Wi-Fi password" data-i18n-aria-label="console.wi_fi_password"><button id="wifi-save"><span data-i18n="console.save">Save</span></button></div>
+        <p class="muted small"><span data-i18n="console.the_qr_cards_update_by">The QR cards update by themselves.</span></p>
+      </div>
+      <details class="card adv"><summary><span data-i18n="console.about_this_computer_advanced">About this computer (advanced)</span></summary><div id="hw" class="muted"><span data-i18n="console.checking">Checking…</span></div></details>
+    </section>
+
+    <!-- PREPARE -->
+    <section id="v-prepare" class="view hidden">
+      <div class="card"><h2><span data-i18n="console.sermon_notes_optional">Sermon notes (optional)</span></h2>
+        <p class="muted"><span data-i18n="console.paste_your_outline_or_slide">Paste your outline or slide text. The box uses it to spell names correctly and to find the Bible verses you plan to read.</span></p>
+        <textarea id="notes" rows="10" placeholder="Romans 8:28-39&#10;Main points…" data-i18n-placeholder="console.romans_8_28_39_10"></textarea>
+        <div class="row"><button id="notes-save" class="primary"><span data-i18n="console.save_my_notes">Save my notes</span></button><span id="notes-result" class="muted"></span></div>
+      </div>
+      <div class="card"><h2><span data-i18n="console.special_words_and_names">Special words and names</span></h2><p class="muted small"><span data-i18n="console.teach_the_box_how_your">Teach the box how your church says certain words in each language, such as church names or songs.</span></p>
+        <div class="row"><select id="gl-lang"></select><button id="gl-load"><span data-i18n="console.open">Open</span></button></div>
+        <table class="tbl"><thead><tr><th><span data-i18n="console.english_word">English word</span></th><th><span data-i18n="console.use_this_in_the_other">Use this in the other language</span></th><th></th></tr></thead><tbody id="gl-rows"></tbody></table>
+        <div class="row"><button id="gl-add"><span data-i18n="console.add_a_word">Add a word</span></button><button id="gl-save" class="primary"><span data-i18n="console.save_these_words">Save these words</span></button></div>
+      </div>
+    </section>
+
+    <!-- LANGUAGES -->
+    <section id="v-languages" class="view hidden">
+      <div class="card"><h2><span data-i18n="console.preacher_s_language">Preacher's language</span></h2>
+        <p class="muted small"><span data-i18n="console.the_box_can_listen_to">The box can listen to a preacher in almost any language and translate for everyone. Leave this on Auto-detect. Pick a language only if the box keeps guessing wrong.</span></p>
+        <label for="src-lang" class="sr-only"><span data-i18n="console.preacher_s_language">Preacher's language</span></label><select id="src-lang" aria-label="Preacher's language" data-i18n-aria-label="console.preacher_s_language"></select>
+        <p class="muted small" id="src-now"></p></div>
+      <div class="card"><h2><span data-i18n="console.languages_for_your_listeners">Languages for your listeners</span></h2><p class="muted" id="lang-cap"></p><div id="lang-list" class="chips"></div></div>
+      <div class="card"><h3><span data-i18n="console.bibles_on_this_computer">Bibles on this computer</span></h3><div id="bible-list" class="small"></div></div>
+    </section>
+
+    <!-- SHARE -->
+    <section id="v-share" class="view hidden">
+      <div class="card print">
+        <h2 id="share-title"><span data-i18n="console.listen_in_your_language">Listen in your language</span></h2>
+        <p class="muted noprint"><span data-i18n="console.hold_up_a_phone_camera">Hold up a phone camera to each code, one after the other.</span></p>
+        <div class="qrs">
+          <figure><img id="qr-wifi" alt="Code to join the Wi-Fi" data-i18n-alt="console.code_to_join_the_wi"><figcaption><span data-i18n="console.1_join_the_wi_fi">1 · Join the Wi-Fi</span><br><b id="qr-ssid"></b></figcaption></figure>
+          <figure><img id="qr-listen" alt="Code to open the listening page" data-i18n-alt="console.code_to_open_the_listening"><figcaption><span data-i18n="console.2_open_the_listening_page">2 · Open the listening page</span><br><b id="qr-url"></b></figcaption></figure>
+        </div>
+        <p class="muted"><span data-i18n="console.no_app_and_no_internet">No app and no internet needed. Choose your language, then tap Listen.</span></p>
+        <div class="row noprint"><button onclick="window.print()"><span data-i18n="console.print_this_card">Print this card</span></button><a class="btn" href="/print/poster" target="_blank" rel="noopener"><span data-i18n="console.poster">Poster</span></a><a class="btn" href="/print/tent" target="_blank" rel="noopener"><span data-i18n="console.table_tent">Table tent</span></a><a class="btn" href="/print/quickstart" target="_blank" rel="noopener"><span data-i18n="console.quick_start_page">Quick Start page</span></a></div>
+      </div>
+    </section>
+
+    <!-- SESSIONS -->
+    <section id="v-sessions" class="view hidden">
+      <div class="card"><h2><span data-i18n="console.past_services">Past services</span></h2><p class="muted small"><span data-i18n="console.every_service_is_saved_here">Every service is saved here (unless you turned saving off in Privacy &amp; safety).</span></p><div id="sess-list"></div></div>
+      <div class="card hidden" id="sess-view"></div>
+    </section>
+
+    <!-- WHISPER -->
+    <section id="v-whisper" class="view hidden">
+      <div class="card"><h2><span data-i18n="console.two_person_chat">Two-person chat</span></h2>
+        <p class="muted"><span data-i18n="console.for_a_private_one_to">For a private one-to-one conversation: each person has a microphone and earbuds, and hears the other in their own language.</span></p>
+        <div class="two">
+          <div><h3><span data-i18n="console.person_a">Person A</span></h3><select id="wa-lang" aria-label="Person A language" data-i18n-aria-label="console.person_a_language"></select><select id="wa-in" aria-label="Person A microphone" data-i18n-aria-label="console.person_a_microphone"></select><select id="wa-out" aria-label="Person A earbuds" data-i18n-aria-label="console.person_a_earbuds"></select><input id="wa-ch" type="hidden" value="0"></div>
+          <div><h3><span data-i18n="console.person_b">Person B</span></h3><select id="wb-lang" aria-label="Person B language" data-i18n-aria-label="console.person_b_language"></select><select id="wb-in" aria-label="Person B microphone" data-i18n-aria-label="console.person_b_microphone"></select><select id="wb-out" aria-label="Person B earbuds" data-i18n-aria-label="console.person_b_earbuds"></select><input id="wb-ch" type="hidden" value="1"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="w-consent"> <span data-i18n="console.both_people_agree_to_be">Both people agree to be translated (nothing is saved unless you choose)</span></label>
+        <div class="row"><button id="w-start" class="primary"><span data-i18n="console.start_conversation">Start conversation</span></button><button id="w-stop" class="danger"><span data-i18n="console.stop">Stop</span></button></div>
+        <div id="w-lines" class="feed"></div>
+      </div>
+    </section>
+
+    <!-- LIBRARY -->
+    <section id="v-library" class="view hidden">
+      <div class="card"><h2><span data-i18n="console.theology_library">Theology library</span></h2>
+        <p class="muted"><span data-i18n="console.ask_a_question_and_see">Ask a question and see word-for-word quotes from the books on this computer, with the book named.</span></p>
+        <div class="row"><input id="lib-q" placeholder="What did Luther say about faith and works?" data-i18n-placeholder="console.what_did_luther_say_about"><button id="lib-ask" class="primary"><span data-i18n="console.ask">Ask</span></button></div>
+        <div id="lib-out"></div>
+      </div>
+    </section>
+
+    <!-- PRIVACY -->
+    <section id="v-privacy" class="view hidden">
+      <div class="card"><h2><span data-i18n="console.privacy_amp_safety">Privacy &amp; safety</span></h2>
+        <label class="check"><input type="checkbox" id="p-memory"> <span data-i18n="console.save_nothing_everything_is_forgotten">Save nothing: everything is forgotten when the computer is switched off</span></label>
+        <label class="check"><input type="checkbox" id="p-trace"> <span data-i18n="console.leave_no_trace_on_listeners">Leave no trace on listeners' phones</span></label>
+        <label><span data-i18n="console.erase_past_services_after">Erase past services after</span> <input id="p-days" type="number" min="0" style="max-width:90px"> <span data-i18n="console.days_0_keep_them">days (0 = keep them)</span></label>
+        <label><span data-i18n="console.how_the_pages_look">How the pages look</span> <select id="p-mode"><option value="church"><span data-i18n="console.church_shows_your_church_name">Church (shows your church name)</span></option><option value="field"><span data-i18n="console.discreet_plain_names_no_church">Discreet (plain names, no church branding)</span></option></select></label>
+        <label><span data-i18n="console.plain_wi_fi_name_for">Plain Wi-Fi name for discreet mode</span> <input id="p-ssid"></label>
+        <button id="p-save" class="primary"><span data-i18n="console.save_these_choices">Save these choices</span></button>
+      </div>
+      <div class="card" id="vm-card"><h3><span data-i18n="console.voice_match_title">Voice matching (optional)</span></h3>
+        <p class="muted"><span data-i18n="console.voice_match_lead">Make the translated English sound like the preacher. Upload 10 to 30 seconds of the preacher speaking clearly, with no music. Off unless you turn it on.</span></p>
+        <div class="row"><input type="file" id="vm-file" accept="audio/*,.wav,.m4a,.mp3,.ogg,.webm"><button id="vm-upload"><span data-i18n="console.voice_match_upload">Upload the clip</span></button></div>
+        <label class="check"><input type="checkbox" id="vm-consent"> <span data-i18n="console.voice_match_consent">The preacher knows about this and agreed to have their voice copied for the translation.</span></label>
+        <label class="check"><input type="checkbox" id="vm-on"> <span data-i18n="console.voice_match_enable">Use the preacher's voice for the English translation</span></label>
+        <div class="row"><button id="vm-delete" class="ghost"><span data-i18n="console.voice_match_delete">Delete the clip</span></button><span id="vm-status" class="muted small"></span></div>
+      </div>
+      <div class="card"><h3><span data-i18n="console.emergency_turn_off_wireless">Emergency: turn off wireless</span></h3><p class="muted"><span data-i18n="console.switches_off_wi_fi_and">Switches off Wi-Fi and Bluetooth right away. Phones will disconnect.</span></p><button id="radio-off" class="danger"><span data-i18n="console.turn_off_wi_fi_and">Turn off Wi-Fi and Bluetooth</span></button><span id="radio-res" class="small muted"></span></div>
+      <div class="card danger-zone"><h3><span data-i18n="console.emergency_erase">Emergency erase</span></h3>
+        <p><span data-i18n="console.makes_every_saved_service_unreadable">Makes every saved service unreadable at once, then deletes them with the logs and settings.</span></p>
+        <input id="w-pin" type="password" inputmode="numeric" placeholder="Type your PIN" data-i18n-placeholder="console.type_your_pin">
+        <input id="w-confirm" placeholder="Type WIPE" data-i18n-placeholder="console.type_wipe">
+        <label class="check"><input type="checkbox" id="w-full"> <span data-i18n="console.erase_everything_including_the_translation">Erase everything, including the translation programs and Bibles</span></label>
+        <button id="w-go" class="danger"><span data-i18n="console.erase_now">Erase now</span></button><pre id="w-res" class="small"></pre>
+        <p class="muted small"><span data-i18n="console.erasing_lowers_the_risk_but">Erasing lowers the risk but cannot promise anyone's safety.</span></p>
+      </div>
+    </section>
+
+    <!-- SYSTEM -->
+    <section id="v-system" class="view hidden">
+      <div class="card"><h2><span data-i18n="console.advanced">Advanced</span></h2><p class="muted small"><span data-i18n="console.for_the_person_who_looks">For the person who looks after the computer. You do not need this during a service.</span></p><div id="sys-links" class="health"></div></div>
+      <div class="card"><h3><span data-i18n="console.helpers_working_in_the_background">Helpers working in the background</span></h3><div id="agents" class="grid"></div></div>
+      <div class="card"><h3><span data-i18n="console.version">Version</span></h3><div id="ver" class="muted"></div></div>
+    </section>
+  </main>
+
+  <div id="wizard" class="wizard hidden" role="dialog" aria-modal="true" aria-labelledby="wz-title">
+    <div class="wz-card">
+      <div class="wz-top"><div class="brand"><svg aria-hidden="true"><use href="#i-flame"/></svg><span class="wordmark"><span data-i18n="console.pentecost_box">Pentecost Box</span></span></div>
+        <button id="wz-skip" class="ghost small"><span data-i18n="console.skip_for_now">Skip for now</span></button></div>
+      <div class="wz-dots" id="wz-dots" aria-hidden="true"></div>
+      <p class="stepno" id="wz-step"></p>
+      <h1 id="wz-title"></h1>
+      <p class="muted wz-lead" id="wz-lead"></p>
+      <div id="wz-body"></div>
+      <p id="wz-err" class="bad" role="alert"></p>
+      <div class="wz-nav"><button id="wz-back" class="ghost big"><span data-i18n="console.back">Back</span></button><button id="wz-next" class="primary big"><span data-i18n="console.next">Next</span></button></div>
+    </div>
+  </div>
+
+  <aside class="forge" id="forge">
+    <div class="forge-head"><svg class="flame" aria-hidden="true"><use href="#i-flame"/></svg><b><span data-i18n="console.help">Help</span></b><span class="muted small"><span data-i18n="console.ask_me_anything">ask me anything</span></span>
+      <button id="forge-toggle" class="ghost small">–</button></div>
+    <div id="forge-tips" class="tips"></div>
+    <div id="forge-chat" class="chat"></div>
+    <form id="forge-form" class="row"><input id="forge-q" placeholder="Type a question…" data-i18n-placeholder="console.type_a_question" autocomplete="off"><button class="primary"><span data-i18n="console.ask">Ask</span></button></form>
+    <div class="quick">
+      <button data-q="Nobody can hear anything"><span data-i18n="console.nobody_hears">Nobody hears?</span></button>
+      <button data-q="It is falling behind"><span data-i18n="console.too_slow">Too slow?</span></button>
+      <button data-q="How do people connect?"><span data-i18n="console.how_do_people_join">How do people join?</span></button>
+      <button data-q="What should I do next to get ready?"><span data-i18n="console.what_s_next">What's next?</span></button>
+    </div>
+  </aside>
+</div>
+<script src="/static/common/i18n.js"></script>
+<script src="/static/console/console.js"></script>
+</body>
+</html>

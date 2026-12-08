@@ -1,0 +1,14 @@
+{
+  "lang": "ar",
+  "status": "starter seed (Arabic Protestant usage, Van Dyck style), needs native-speaker review",
+  "terms": {
+    "Holy Spirit": ["الروح القدس"],
+    "grace": ["نعمة"],
+    "salvation": ["خلاص"],
+    "Gospel": ["الإنجيل", "إنجيل"],
+    "baptism": ["المعمودية", "معمودية"],
+    "resurrection": ["القيامة", "قيامة"],
+    "repentance": ["التوبة", "توبة"],
+    "covenant": ["العهد", "عهد"]
+  }
+}

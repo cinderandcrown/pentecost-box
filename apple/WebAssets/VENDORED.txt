@@ -1,0 +1,2 @@
+Vendored from origin/main pentecost_box/web at 5c82886a6ddfa6146b3ec36261753c7fc41d4c15
+Served as the listener page, operator console, pulpit page, and setup wizard.
