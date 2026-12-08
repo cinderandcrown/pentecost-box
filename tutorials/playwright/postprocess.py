@@ -117,27 +117,108 @@ def card_clip(png, out, seconds):
          f"fade=t=in:st=0:d=0.5,fade=t=out:st={seconds - 0.5}:d=0.5,format=yuv420p", *ENC, str(out)])
 
 
-def build(tid):
+VO = Path(__file__).resolve().parent / "assets" / "vo"
+NARRATION = json.loads((Path(__file__).resolve().parent / "narration.json").read_text())
+VO_IN, VO_OUT = 0.35, 0.55      # silence before and after each spoken line, in seconds
+
+
+def dur(path):
+    return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)]))
+
+
+def vo_clip(tid, key):
+    p = (VO / "_end" / "end.mp3") if key == "end" else (VO / tid / f"{key}.mp3")
+    return p if p.exists() else None
+
+
+def plan(meta, tid, lead=1.0):
+    """Split the recording at the step changes. When a spoken line is longer than its piece of the recording,
+    hold the last picture of that piece (a freeze) so the narration fits. Returns pieces with old and new times."""
+    steps = meta["steps"]; end = meta["duration"]
+    cuts = [0.0] + [max(s["t"] - lead, 0) for s in steps[1:]] + [end]
+    pieces, t = [], 0.0
+    for i, s in enumerate(steps):
+        a, b = cuts[i], max(cuts[i + 1], cuts[i] + 0.5)
+        clip = vo_clip(tid, s.get("shot") or "")
+        need = (VO_IN + dur(clip) + VO_OUT) if clip else 0
+        hold = max(0.0, need - (b - a))
+        pieces.append({"a": a, "b": b, "hold": round(hold, 2), "start": t, "clip": clip, "caption": s["caption"]})
+        t += (b - a) + hold
+    return pieces, t
+
+
+def make_ass_pieces(pieces, total, path):
+    lines = [
+        "[Script Info]", "ScriptType: v4.00+", "PlayResX: 1920", "PlayResY: 1080", "WrapStyle: 0", "",
+        "[V4+ Styles]",
+        "Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,"
+        "ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding",
+        "Style: Step,Inter,46,&H00FFFFFF,&H00FFFFFF,&HD8201810,&HD8201810,0,0,0,0,100,100,0,0,3,14,0,2,120,120,64,1",
+        "Style: Tag,Inter,24,&H00C9BFA8,&H00C9BFA8,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,2,40,40,16,1",
+        "", "[Events]", "Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text",
+    ]
+    for i, p in enumerate(pieces):
+        e = pieces[i + 1]["start"] if i + 1 < len(pieces) else total
+        lines.append(f"Dialogue: 0,{ts(p['start'])},{ts(e)},Step,,0,0,0,,{p['caption']}")
+    lines.append(f"Dialogue: 0,{ts(0)},{ts(total)},Tag,,0,0,0,,Demo recording \u00b7 practice sermon \u00b7 Pentecost Box")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def build(tid, voice=True):
     meta = json.loads((RAW / f"{tid}.json").read_text())
     work = OUT / "work" / tid
     shutil.rmtree(work, ignore_errors=True); work.mkdir(parents=True)
-    ass = work / "captions.ass"
-    make_ass(meta, ass)
-    main = work / "main.mp4"
+    voice = voice and (VO / tid).is_dir()
     h = int(meta.get("height", 1080))
-    vf = (f"fps=15,scale=1920:{h}:flags=lanczos,pad=1920:1080:0:0:color=0x0b1020,"
-          f"subtitles={ass.name}" + (f":fontsdir={FONTDIR}" if FONTDIR and Path(FONTDIR).is_dir() else ""))
-    r = subprocess.run([FFMPEG, "-y", "-i", meta["video"], "-vf", vf, *ENC, str(main)], cwd=str(work), capture_output=True, text=True)
+    fonts = (f":fontsdir={FONTDIR}" if FONTDIR and Path(FONTDIR).is_dir() else "")
+    ass = work / "captions.ass"
+    main = work / "main.mp4"
+    if voice:
+        pieces, main_len = plan(meta, tid)
+        make_ass_pieces(pieces, main_len, ass)
+        n = len(pieces)
+        g = [f"[0:v]fps=15,scale=1920:{h}:flags=lanczos,pad=1920:1080:0:0:color=0x0b1020,split={n}" + "".join(f"[s{i}]" for i in range(n))]
+        for i, p in enumerate(pieces):
+            hold = f",tpad=stop_mode=clone:stop_duration={p['hold']}" if p["hold"] > 0 else ""
+            g.append(f"[s{i}]trim=start={p['a']:.3f}:end={p['b']:.3f},setpts=PTS-STARTPTS{hold}[p{i}]")
+        g.append("".join(f"[p{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0,subtitles={ass.name}{fonts}[v]")
+        cmd = [FFMPEG, "-y", "-i", meta["video"], "-filter_complex", ";".join(g), "-map", "[v]", *ENC, str(main)]
+    else:
+        pieces, main_len = None, meta["duration"]
+        make_ass(meta, ass)
+        vf = f"fps=15,scale=1920:{h}:flags=lanczos,pad=1920:1080:0:0:color=0x0b1020,subtitles={ass.name}{fonts}"
+        cmd = [FFMPEG, "-y", "-i", meta["video"], "-vf", vf, *ENC, str(main)]
+    r = subprocess.run(cmd, cwd=str(work), capture_output=True, text=True)
     if r.returncode:
         raise RuntimeError(r.stderr[-1500:])
+    t_clip, e_clip = (vo_clip(tid, "title"), vo_clip(tid, "end")) if voice else (None, None)
+    t_len = max(4.0, (VO_IN + dur(t_clip) + 0.9) if t_clip else 0)
+    e_len = max(5.0, (VO_IN + dur(e_clip) + 1.2) if e_clip else 0)
     title = work / "title.mp4"; end = work / "end.mp4"
-    card_clip(CARDS / f"{tid}-title.png", title, 4)
-    card_clip(CARDS / "end.png", end, 5)
+    card_clip(CARDS / f"{tid}-title.png", title, round(t_len, 2))
+    card_clip(CARDS / "end.png", end, round(e_len, 2))
     lst = work / "list.txt"
     lst.write_text("".join(f"file '{x}'\n" for x in (title, main, end)))
     MEDIA.mkdir(parents=True, exist_ok=True)
     out = MEDIA / f"{tid}.mp4"
-    run([FFMPEG, "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", "-movflags", "+faststart", str(out)])
+    silent = work / "silent.mp4"
+    run([FFMPEG, "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", "-movflags", "+faststart",
+         str(silent if voice else out)])
+    if voice:
+        m_len = dur(main)    # real encoded length, so the voice stays in step with the picture
+        cues = [(t_clip, VO_IN)] + [(p["clip"], t_len + p["start"] + VO_IN) for p in pieces if p["clip"]]
+        cues.append((e_clip, t_len + m_len + VO_IN))
+        cues = [(c, at) for c, at in cues if c]
+        total = dur(silent)
+        ins, fg = [], []
+        for i, (c, at) in enumerate(cues):
+            ins += ["-i", str(c)]
+            ms = int(at * 1000)
+            fg.append(f"[{i + 1}:a]aresample=48000,aformat=channel_layouts=mono,adelay={ms}:all=1[a{i}]")
+        fg.append("".join(f"[a{i}]" for i in range(len(cues))) + f"amix=inputs={len(cues)}:normalize=0,"
+                  f"highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,apad,atrim=0:{total:.3f}[a]")
+        run([FFMPEG, "-y", "-i", str(silent), *ins, "-filter_complex", ";".join(fg), "-map", "0:v", "-map", "[a]",
+             "-c:v", "copy", "-c:a", "aac", "-b:a", "96k", "-ac", "1", "-movflags", "+faststart", str(out)])
     dst = IMG / tid
     shutil.rmtree(dst, ignore_errors=True); dst.mkdir(parents=True)
     from PIL import Image   # smaller files for the repo: 1280 px wide JPEG
@@ -151,7 +232,7 @@ def build(tid):
 def make_gif(tid="03-listener-phone", seconds=26, start=None):
     meta = json.loads((RAW / f"{tid}.json").read_text())
     src = MEDIA / f"{tid}.mp4"
-    start = 4.0 + (start if start is not None else 3.0)     # skip the 4 s title card
+    start = 4.0 + (start if start is not None else 3.0)     # skip the 4 s title card of the plain cut
     pal = OUT / "work" / "pal.png"
     flt = "fps=10,scale=960:-1:flags=lanczos"
     run([FFMPEG, "-y", "-ss", str(start), "-t", str(seconds), "-i", str(src), "-vf", flt + ",palettegen=max_colors=128", str(pal)])
@@ -162,14 +243,19 @@ def make_gif(tid="03-listener-phone", seconds=26, start=None):
 
 
 def main():
-    tids = [t for t in (sys.argv[1:] or list(TUTORIALS)) if (RAW / f"{t}.json").exists()]
+    args = sys.argv[1:]
+    gif = "--gif" in args          # the README GIF is silent and is rebuilt only when asked
+    novoice = "--no-voice" in args
+    args = [a for a in args if not a.startswith("--")]
+    tids = [t for t in (args or list(TUTORIALS)) if (RAW / f"{t}.json").exists()]
     render_cards(tids)
-    for tid in tids:
-        out = build(tid)
-        print(f"{tid}: {out.name} {out.stat().st_size / 1e6:.1f} MB", flush=True)
-    if "03-listener-phone" in tids:
+    if gif and "03-listener-phone" in tids:   # the GIF comes from the plain (no voice, not re-timed) cut
+        build("03-listener-phone", voice=False)
         g = make_gif()
         print(f"gif: {g.name} {g.stat().st_size / 1e6:.1f} MB")
+    for tid in tids:
+        out = build(tid, voice=not novoice)
+        print(f"{tid}: {out.name} {out.stat().st_size / 1e6:.1f} MB  {dur(out):.1f} s", flush=True)
 
 
 if __name__ == "__main__":

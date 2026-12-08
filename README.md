@@ -7,6 +7,8 @@
 <p align="center"><strong>Live sermon translation that works with no internet.</strong><br>
 The pastor speaks. Every phone in the room shows captions, exact Scripture and spoken audio in its own language.</p>
 
+<p align="center"><strong>New here? <a href="docs/START_HERE.md">Start here</a></strong>: what to buy, one command to install, and your first Sunday.</p>
+
 > **Mission.** This device is specifically to spread the Gospel of Jesus Christ to all the nations.
 >
 > *"Therefore go and make disciples of all nations, baptizing them in the name of the Father and of the Son and of the Holy Spirit, and teaching them to obey all that I have commanded you. And surely I am with you always, even to the end of the age."*
@@ -38,7 +40,7 @@ Three phones, three languages, one sermon: each person scans the QR code, picks 
 
 **This is a demo recording, not a live service.** The screens are the real Pentecost Box pages, driven by [Playwright](tutorials/playwright/README.md).
 The demo box has no models, so a stand-in replays words and translations that the real models (Whisper and TranslateGemma) produced in a recorded
-test run on an RTX 4080. The timing is not a measurement, and the videos have no sound.
+test run on an RTX 4080. The timing is not a measurement. The GIF is silent; the [tutorial videos](docs/tutorials/README.md) have a spoken guide.
 
 ## Tutorials for churches
 
@@ -132,6 +134,23 @@ hardware are not yet measured. Translation accuracy has not yet been reviewed by
 Details in [docs/HARDWARE.md](docs/HARDWARE.md). A full rig guide is being written.
 
 ## Quick start
+
+### One command (Windows, Mac, Linux)
+
+The easy install checks your hardware, downloads the right models (with checksums), and starts the box on port 8090.
+No administrator password. Guide for volunteers: [docs/START_HERE.md](docs/START_HERE.md). Details: [install/easy](install/easy/README.md).
+
+```powershell
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/cinderandcrown/pentecost-box/main/install/easy/install.ps1 | iex
+```
+
+```bash
+# Mac or Linux (Terminal)
+curl -fsSL https://raw.githubusercontent.com/cinderandcrown/pentecost-box/main/install/easy/install.sh | bash
+```
+
+Docker Compose on a Linux server: [install/docker](install/docker/README.md).
 
 ### Try it on any computer (about 2 minutes, no models, no GPU)
 

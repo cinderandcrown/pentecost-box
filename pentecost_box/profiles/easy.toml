@@ -1,0 +1,43 @@
+# EASY install (install/easy): any Windows, Mac or Linux computer, set up by one command.
+# Translation and the helper run in Ollama (127.0.0.1:11434). Speech recognition runs inside the box
+# (faster-whisper). Voices are Piper, a separate program. The installer writes site.toml in the data
+# folder with the models it chose for this computer's hardware; the values below are safe defaults.
+[box]
+rig = "easy"
+mode = "church"
+http_port = 8090
+source_language = "auto"
+
+[audio]
+vad = "silero"
+
+[asr]
+backend = "faster_whisper"
+model = "small"
+model_path = "{models}/whisper/faster-whisper-small"
+device = "cpu"
+compute_type = "int8"
+beam_size = 1
+
+[mt]
+backend = "ollama"
+url = "http://127.0.0.1:11434"
+model = "hf.co/mradermacher/translategemma-4b-it-GGUF:Q4_K_M"
+
+[tts]
+backend = "piper"
+
+[llm]
+backend = "ollama"
+url = "http://127.0.0.1:11434"
+model = "qwen3:1.7b"
+
+[languages]
+enabled = ["en", "es", "pt-BR", "fa", "ar"]
+max_live = 2
+
+[net]
+hotspot = "external"
+
+[servers]
+manage = false

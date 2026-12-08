@@ -7,7 +7,7 @@
 [Watch the video (MP4)](media/03-listener-phone.mp4)
 
 > **About this video.** The picture shows three phones side by side, each running the real listening page.
-> The phones listen to a practice sermon, and the words are from a recorded test run, replayed. The sounds in the demo are test tones, so the video has no sound. See [How these videos were made](README.md#how-these-videos-were-made).
+> The phones listen to a practice sermon, and the words are from a recorded test run, replayed. The translated voices in the demo are test tones, so you do not hear them; the voice you hear is a narrator explaining the steps. See [How these videos were made](README.md#how-these-videos-were-made).
 
 ## Steps
 

@@ -1,0 +1,80 @@
+{
+ "_about": "Voiceover script for the tutorial videos. One line per step, keyed by the step's screenshot name. 'title' plays over the title card, 'end' over the end card. Spoken by an ElevenLabs stock voice (see README.md).",
+ "end": "Pentecost Box is free and open source, from Cinder and Crown. Thank you for serving your church.",
+ "01-first-time-setup": {
+  "title": "Welcome. In this short video, we will set up Pentecost Box for the first time. This is a demo recording of the real screens, using a practice sermon.",
+  "01-welcome": "Start by opening the Pentecost Box control screen in your web browser.",
+  "02-screen-language": "First, pick the language for this screen. English is fine for most volunteers.",
+  "03-pin": "Next, choose a PIN with six or more digits, and type it twice. Write it down, and keep it somewhere safe.",
+  "04-guide-language": "Now the setup guide opens. Press Next to keep English for the screens.",
+  "05-church-name": "Type the name of your church. Your listeners will see it at the top of their page.",
+  "06-preacher-language": "Leave the preacher's language on Auto-detect. That works for most churches.",
+  "07-listener-languages": "Then tap each language your listeners need. Here, we pick Spanish, Portuguese, and Farsi.",
+  "08-microphone": "Choose where the sound comes from. That might be this computer, or a phone at the front.",
+  "09-practice-recording": "For this demo, we practice with a recording of a short sermon.",
+  "10-test-sound": "Press Test the sound. The box listens for a few seconds.",
+  "11-test-result": "The result is in plain words. Green means the sound is good.",
+  "12-qr-codes": "Here are two QR codes. The first one joins the Wi-Fi. The second one opens the listening page.",
+  "13-home-ready": "And you are done. The home screen always tells you the next step.",
+  "14-invite-listeners": "You can find the QR codes any time under Invite listeners, and print a card, a poster, or a table tent."
+ },
+ "02-sunday-service": {
+  "title": "Let's walk through a Sunday service, from start to finish. This is a demo recording, with a practice sermon in place of a live pastor.",
+  "01-pin": "Open the control screen and type your PIN.",
+  "02-live-screen": "This is the Live screen. The big Start button begins the service.",
+  "03-preacher-language": "Under Languages, the preacher's language stays on Auto-detect.",
+  "04-listener-languages": "Below it are the languages your listeners can choose.",
+  "05-before-start": "When the pastor begins, go back to Live, and press Start.",
+  "06-live-now": "The screen now says Live, and shows how many people are listening.",
+  "07-transcript": "Watch What the speaker said, to check that the box hears the pastor clearly.",
+  "08-language-cards": "Each card shows what one language group is reading.",
+  "09-health": "Green lights under Is everything working mean all is well.",
+  "10-mid-service-languages": "If something looks wrong mid-service, check the preacher's language here.",
+  "11-preacher-language": "Leave it on Auto-detect, unless the box keeps guessing wrong.",
+  "12-notice": "You can send a short message to everyone listening. They see it in their own language.",
+  "13-stop": "At the end of the service, press Stop, and confirm.",
+  "14-past-services": "The service is saved under Past services. That's it for Sunday."
+ },
+ "03-listener-phone": {
+  "title": "This one is for everyone in the seats. Here's how to listen on your phone. It's a demo recording, with three phones side by side.",
+  "01-scan-qr": "Scan the QR code on the card or poster, using your phone's camera.",
+  "02-pick-language": "The listening page opens. There's no app, and no account. Just tap your language.",
+  "03-three-languages": "Here, three people chose Spanish, Portuguese, and Farsi.",
+  "04-listen": "Tap Listen to hear the translation. The words show on screen, with or without sound.",
+  "05-captions": "As the pastor speaks, the words appear in each person's language.",
+  "06-farsi-rtl": "Farsi reads right to left, and the page turns around by itself.",
+  "07-text-size": "Use A plus and A minus to make the words bigger or smaller.",
+  "08-done": "That's all there is to it. Nothing is saved on your phone."
+ },
+ "04-bilingual-service": {
+  "title": "Some churches worship in more than one language. Here's a bilingual service in English and Spanish. This is a demo, with a practice recording.",
+  "01-console": "In this example, the preacher speaks both English and Spanish.",
+  "02-phones-picked": "English speakers pick English. Spanish speakers pick Español.",
+  "03-start": "Press Start, and leave the preacher's language on Auto-detect.",
+  "04-hearing-english": "The preacher begins in English, and the control screen says Hearing English. The Spanish phone shows a Spanish translation.",
+  "05-hearing-spanish": "Now the preacher switches to Spanish. The box notices, and says Hearing Spanish.",
+  "06-end": "Each phone keeps showing its own language. Nobody had to press anything."
+ },
+ "05-troubleshooting": {
+  "title": "Something not working? Don't worry. Here are the most common problems, and how to fix them. This is a demo recording.",
+  "01-no-audio": "Problem one. No sound on a phone. First, look at the Listen button.",
+  "02-listen-on": "Tap Listen. Sound only starts after a tap. Then turn up the phone's volume.",
+  "03-get-ready": "No captions at all? Open Get ready, and press Test the microphone.",
+  "04-mic-test-result": "The result tells you if the sound is good, quiet, or silent.",
+  "05-connected": "Problem two. A phone can't connect. Watch the status at the top of the phone.",
+  "06-disconnected": "Here it says it can't reach the box. Check that the phone is on the box's Wi-Fi.",
+  "07-reconnected": "When the Wi-Fi is back, the phone reconnects by itself.",
+  "08-wifi-tip": "A Wi-Fi tip. Phones may say no internet. That's normal. Choose stay connected.",
+  "09-latency": "Problem three. Slow captions. Usual wait for words shows how far behind the captions are.",
+  "10-latency-tip": "If it stays slow, use fewer languages at once, and close other programs."
+ },
+ "06-print-quick-start": {
+  "title": "Let's print the paper you'll need for Sunday: the Quick Start, a poster, and a table tent. This is a demo recording.",
+  "01-invite": "Open Invite listeners in the control screen.",
+  "02-print-buttons": "At the bottom are buttons for the card, the poster, the table tent, and the Quick Start page.",
+  "03-quickstart": "The Quick Start page has six simple steps for your Sunday volunteer. Keep it near the computer.",
+  "05-poster": "The poster goes on a wall or a door, so people can scan as they come in.",
+  "06-tent": "The table tent sits on seats or tables. Fold it, and stand it up.",
+  "07-print-button": "Press Print or save as PDF, to print it, or keep a PDF copy."
+ }
+}

@@ -1,0 +1,327 @@
+{
+ "02-sunday-service/title": {
+  "text": "Let's walk through a Sunday service, from start to finish. This is a demo recording, with a practice sermon in place of a live pastor.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "02-sunday-service/01-pin": {
+  "text": "Open the control screen and type your PIN.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "02-sunday-service/02-live-screen": {
+  "text": "This is the Live screen. The big Start button begins the service.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "02-sunday-service/03-preacher-language": {
+  "text": "Under Languages, the preacher's language stays on Auto-detect.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "02-sunday-service/04-listener-languages": {
+  "text": "Below it are the languages your listeners can choose.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "02-sunday-service/05-before-start": {
+  "text": "When the pastor begins, go back to Live, and press Start.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "02-sunday-service/06-live-now": {
+  "text": "The screen now says Live, and shows how many people are listening.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "02-sunday-service/07-transcript": {
+  "text": "Watch What the speaker said, to check that the box hears the pastor clearly.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "02-sunday-service/08-language-cards": {
+  "text": "Each card shows what one language group is reading.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "02-sunday-service/09-health": {
+  "text": "Green lights under Is everything working mean all is well.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "02-sunday-service/10-mid-service-languages": {
+  "text": "If something looks wrong mid-service, check the preacher's language here.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "02-sunday-service/11-preacher-language": {
+  "text": "Leave it on Auto-detect, unless the box keeps guessing wrong.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "02-sunday-service/12-notice": {
+  "text": "You can send a short message to everyone listening. They see it in their own language.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "02-sunday-service/13-stop": {
+  "text": "At the end of the service, press Stop, and confirm.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "02-sunday-service/14-past-services": {
+  "text": "The service is saved under Past services. That's it for Sunday.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "_end/end": {
+  "text": "Pentecost Box is free and open source, from Cinder and Crown. Thank you for serving your church.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "01-first-time-setup/title": {
+  "text": "Welcome. In this short video, we will set up Pentecost Box for the first time. This is a demo recording of the real screens, using a practice sermon.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "01-first-time-setup/01-welcome": {
+  "text": "Start by opening the Pentecost Box control screen in your web browser.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "01-first-time-setup/02-screen-language": {
+  "text": "First, pick the language for this screen. English is fine for most volunteers.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "01-first-time-setup/03-pin": {
+  "text": "Next, choose a PIN with six or more digits, and type it twice. Write it down, and keep it somewhere safe.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "01-first-time-setup/04-guide-language": {
+  "text": "Now the setup guide opens. Press Next to keep English for the screens.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "01-first-time-setup/05-church-name": {
+  "text": "Type the name of your church. Your listeners will see it at the top of their page.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "01-first-time-setup/06-preacher-language": {
+  "text": "Leave the preacher's language on Auto-detect. That works for most churches.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "01-first-time-setup/07-listener-languages": {
+  "text": "Then tap each language your listeners need. Here, we pick Spanish, Portuguese, and Farsi.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "01-first-time-setup/08-microphone": {
+  "text": "Choose where the sound comes from. That might be this computer, or a phone at the front.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "01-first-time-setup/09-practice-recording": {
+  "text": "For this demo, we practice with a recording of a short sermon.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "01-first-time-setup/10-test-sound": {
+  "text": "Press Test the sound. The box listens for a few seconds.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "01-first-time-setup/11-test-result": {
+  "text": "The result is in plain words. Green means the sound is good.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "01-first-time-setup/12-qr-codes": {
+  "text": "Here are two QR codes. The first one joins the Wi-Fi. The second one opens the listening page.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "01-first-time-setup/13-home-ready": {
+  "text": "And you are done. The home screen always tells you the next step.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "01-first-time-setup/14-invite-listeners": {
+  "text": "You can find the QR codes any time under Invite listeners, and print a card, a poster, or a table tent.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "03-listener-phone/title": {
+  "text": "This one is for everyone in the seats. Here's how to listen on your phone. It's a demo recording, with three phones side by side.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "03-listener-phone/01-scan-qr": {
+  "text": "Scan the QR code on the card or poster, using your phone's camera.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "03-listener-phone/02-pick-language": {
+  "text": "The listening page opens. There's no app, and no account. Just tap your language.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "03-listener-phone/03-three-languages": {
+  "text": "Here, three people chose Spanish, Portuguese, and Farsi.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "03-listener-phone/04-listen": {
+  "text": "Tap Listen to hear the translation. The words show on screen, with or without sound.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "03-listener-phone/05-captions": {
+  "text": "As the pastor speaks, the words appear in each person's language.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "03-listener-phone/06-farsi-rtl": {
+  "text": "Farsi reads right to left, and the page turns around by itself.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "03-listener-phone/07-text-size": {
+  "text": "Use A plus and A minus to make the words bigger or smaller.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "03-listener-phone/08-done": {
+  "text": "That's all there is to it. Nothing is saved on your phone.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "04-bilingual-service/title": {
+  "text": "Some churches worship in more than one language. Here's a bilingual service in English and Spanish. This is a demo, with a practice recording.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "04-bilingual-service/01-console": {
+  "text": "In this example, the preacher speaks both English and Spanish.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "04-bilingual-service/02-phones-picked": {
+  "text": "English speakers pick English. Spanish speakers pick Español.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "04-bilingual-service/03-start": {
+  "text": "Press Start, and leave the preacher's language on Auto-detect.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "04-bilingual-service/04-hearing-english": {
+  "text": "The preacher begins in English, and the control screen says Hearing English. The Spanish phone shows a Spanish translation.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "04-bilingual-service/05-hearing-spanish": {
+  "text": "Now the preacher switches to Spanish. The box notices, and says Hearing Spanish.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "04-bilingual-service/06-end": {
+  "text": "Each phone keeps showing its own language. Nobody had to press anything.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "05-troubleshooting/title": {
+  "text": "Something not working? Don't worry. Here are the most common problems, and how to fix them. This is a demo recording.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "05-troubleshooting/01-no-audio": {
+  "text": "Problem one. No sound on a phone. First, look at the Listen button.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "05-troubleshooting/02-listen-on": {
+  "text": "Tap Listen. Sound only starts after a tap. Then turn up the phone's volume.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "05-troubleshooting/03-get-ready": {
+  "text": "No captions at all? Open Get ready, and press Test the microphone.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "05-troubleshooting/04-mic-test-result": {
+  "text": "The result tells you if the sound is good, quiet, or silent.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "05-troubleshooting/05-connected": {
+  "text": "Problem two. A phone can't connect. Watch the status at the top of the phone.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "05-troubleshooting/06-disconnected": {
+  "text": "Here it says it can't reach the box. Check that the phone is on the box's Wi-Fi.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "05-troubleshooting/07-reconnected": {
+  "text": "When the Wi-Fi is back, the phone reconnects by itself.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "05-troubleshooting/08-wifi-tip": {
+  "text": "A Wi-Fi tip. Phones may say no internet. That's normal. Choose stay connected.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "05-troubleshooting/09-latency": {
+  "text": "Problem three. Slow captions. Usual wait for words shows how far behind the captions are.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "05-troubleshooting/10-latency-tip": {
+  "text": "If it stays slow, use fewer languages at once, and close other programs.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "06-print-quick-start/title": {
+  "text": "Let's print the paper you'll need for Sunday: the Quick Start, a poster, and a table tent. This is a demo recording.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "06-print-quick-start/01-invite": {
+  "text": "Open Invite listeners in the control screen.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "06-print-quick-start/02-print-buttons": {
+  "text": "At the bottom are buttons for the card, the poster, the table tent, and the Quick Start page.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "06-print-quick-start/03-quickstart": {
+  "text": "The Quick Start page has six simple steps for your Sunday volunteer. Keep it near the computer.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "06-print-quick-start/05-poster": {
+  "text": "The poster goes on a wall or a door, so people can scan as they come in.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "06-print-quick-start/06-tent": {
+  "text": "The table tent sits on seats or tables. Fold it, and stand it up.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ },
+ "06-print-quick-start/07-print-button": {
+  "text": "Press Print or save as PDF, to print it, or keep a PDF copy.",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "model": "eleven_multilingual_v2"
+ }
+}

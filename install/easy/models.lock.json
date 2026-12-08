@@ -1,0 +1,248 @@
+{
+ "_about": "Files the easy installer downloads, with SHA-256 checksums pinned on 2026-12-07 (Hugging Face LFS ids, or hashed here). The Ollama program (Linux, installed per user) is pinned too. Models pulled by Ollama are checked by Ollama itself (sha256 layer digests).",
+ "whisper": {
+  "large-v3-turbo": {
+   "license": "MIT",
+   "files": [
+    {
+     "url": "https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo/resolve/main/config.json",
+     "name": "config.json",
+     "sha256": "b0253ea6c0d3bea6b1e19e91a02acfd3b53f4467362efcb5a3e6b16c9b3a9b7e",
+     "size": 2263
+    },
+    {
+     "url": "https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo/resolve/main/model.bin",
+     "name": "model.bin",
+     "sha256": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da",
+     "size": 1617884929
+    },
+    {
+     "url": "https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo/resolve/main/preprocessor_config.json",
+     "name": "preprocessor_config.json",
+     "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711",
+     "size": 340
+    },
+    {
+     "url": "https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo/resolve/main/tokenizer.json",
+     "name": "tokenizer.json",
+     "sha256": "297b13372ac43916285644fb9687add3cc62ee2a1adb60da3dc25cc94c1871fd",
+     "size": 2710337
+    },
+    {
+     "url": "https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo/resolve/main/vocabulary.json",
+     "name": "vocabulary.json",
+     "sha256": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1",
+     "size": 1068114
+    }
+   ]
+  },
+  "small": {
+   "license": "MIT",
+   "files": [
+    {
+     "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/main/config.json",
+     "name": "config.json",
+     "sha256": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+     "size": 2370
+    },
+    {
+     "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/main/model.bin",
+     "name": "model.bin",
+     "sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+     "size": 483546902
+    },
+    {
+     "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/main/tokenizer.json",
+     "name": "tokenizer.json",
+     "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+     "size": 2203239
+    },
+    {
+     "url": "https://huggingface.co/Systran/faster-whisper-small/resolve/main/vocabulary.txt",
+     "name": "vocabulary.txt",
+     "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913",
+     "size": 459861
+    }
+   ]
+  },
+  "tiny": {
+   "license": "MIT",
+   "files": [
+    {
+     "url": "https://huggingface.co/Systran/faster-whisper-tiny/resolve/main/config.json",
+     "name": "config.json",
+     "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8",
+     "size": 2249
+    },
+    {
+     "url": "https://huggingface.co/Systran/faster-whisper-tiny/resolve/main/model.bin",
+     "name": "model.bin",
+     "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1",
+     "size": 75538270
+    },
+    {
+     "url": "https://huggingface.co/Systran/faster-whisper-tiny/resolve/main/tokenizer.json",
+     "name": "tokenizer.json",
+     "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+     "size": 2203239
+    },
+    {
+     "url": "https://huggingface.co/Systran/faster-whisper-tiny/resolve/main/vocabulary.txt",
+     "name": "vocabulary.txt",
+     "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913",
+     "size": 459861
+    }
+   ]
+  }
+ },
+ "voices": {
+  "es_MX-claude-high": {
+   "license": "voice dataset: Apache 2.0 (per MODEL_CARD)",
+   "files": [
+    {
+     "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_MX/claude/high/es_MX-claude-high.onnx",
+     "name": "es_MX-claude-high.onnx",
+     "sha256": "3ef40a71ea63852cd8ab7e6fa7d2ecdcfa67a0b47c9c48e3f10e02ee02083ea0",
+     "size": 63122309
+    },
+    {
+     "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_MX/claude/high/es_MX-claude-high.onnx.json",
+     "name": "es_MX-claude-high.onnx.json",
+     "sha256": "1afc81f703c0e4cb3b4d7c0dca096b8b54a98806807f0170cf5eb5557723c12d",
+     "size": 4963
+    }
+   ]
+  },
+  "pt_BR-faber-medium": {
+   "license": "voice dataset: CC0 (per MODEL_CARD)",
+   "files": [
+    {
+     "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx",
+     "name": "pt_BR-faber-medium.onnx",
+     "sha256": "75e913eb463db0b6ac7ddf68d3e4c9ac19ace36dc3b710a81039b448352b8ffc",
+     "size": 63221984
+    },
+    {
+     "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx.json",
+     "name": "pt_BR-faber-medium.onnx.json",
+     "sha256": "6b6801319e5a70aa4d75c63343515f55d1cd671ecd1ac511586bc16216812261",
+     "size": 6257
+    }
+   ]
+  },
+  "fr_FR-siwis-medium": {
+   "license": "voice dataset: CC-BY 4.0 (credit required, per MODEL_CARD)",
+   "files": [
+    {
+     "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx",
+     "name": "fr_FR-siwis-medium.onnx",
+     "sha256": "b1d946fd68d0347155fa59bce0a018924abbef3c1561181db45ca463d83963ef",
+     "size": 63221984
+    },
+    {
+     "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx.json",
+     "name": "fr_FR-siwis-medium.onnx.json",
+     "sha256": "3b3efdbcdcae930c40d8255527170ec5c87bf05e510b67f53d75fd028df40f43",
+     "size": 6369
+    }
+   ]
+  },
+  "fa_IR-amir-medium": {
+   "license": "voice dataset: CC0 (per MODEL_CARD)",
+   "files": [
+    {
+     "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fa/fa_IR/amir/medium/fa_IR-amir-medium.onnx",
+     "name": "fa_IR-amir-medium.onnx",
+     "sha256": "e8c2f4c8381bec787bec81cedf6d0b32ddeb5eaeb136cc1c554014614eefe443",
+     "size": 63221984
+    },
+    {
+     "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fa/fa_IR/amir/medium/fa_IR-amir-medium.onnx.json",
+     "name": "fa_IR-amir-medium.onnx.json",
+     "sha256": "fd8f253ea8b1233416d13fecc224ac72aede19e6eaf10a8ec9002dae46969130",
+     "size": 6067
+    }
+   ]
+  },
+  "vi_VN-vais1000-medium": {
+   "license": "voice dataset: CC-BY 4.0 (per MODEL_CARD)",
+   "files": [
+    {
+     "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx",
+     "name": "vi_VN-vais1000-medium.onnx",
+     "sha256": "0567643f67b8329a46b3f0b549befc58e1e7e21ef558677768068d23a41d8471",
+     "size": 63221984
+    },
+    {
+     "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx.json",
+     "name": "vi_VN-vais1000-medium.onnx.json",
+     "sha256": "19240ab1eb13e5eb9c7dd00f9d1de5db08ff88d591c5008cbd24f1a25f51e13a",
+     "size": 6197
+    }
+   ]
+  },
+  "es_ES-davefx-medium": {
+   "license": "voice dataset: CC0 (per MODEL_CARD)",
+   "files": [
+    {
+     "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx",
+     "name": "es_ES-davefx-medium.onnx",
+     "sha256": "d2c9224e122321aac3c33343957fff4d0f465226cb74c66b0f520ca3f8c0dd07",
+     "size": 63221984
+    },
+    {
+     "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx.json",
+     "name": "es_ES-davefx-medium.onnx.json",
+     "sha256": "7d82d069eccca0f87963bd23c33166fe1ef6d24a6b231543931bfe692397f256",
+     "size": 6175
+    }
+   ]
+  }
+ },
+ "piper": {
+  "linux-x86_64": {
+   "url": "https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_linux_x86_64.tar.gz",
+   "sha256": "a50cb45f355b7af1f6d758c1b360717877ba0a398cc8cbe6d2a7a3a26e225992",
+   "size": 26460462,
+   "license": "MIT (rhasspy/piper 2023.11.14-2)"
+  },
+  "linux-aarch64": {
+   "url": "https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_linux_aarch64.tar.gz",
+   "sha256": "fea0fd2d87c54dbc7078d0f878289f404bd4d6eea6e7444a77835d1537ab88eb",
+   "size": 26004717,
+   "license": "MIT (rhasspy/piper 2023.11.14-2)"
+  },
+  "macos-arm64": {
+   "url": "https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_macos_aarch64.tar.gz",
+   "sha256": "6b1eb03b3735946cb35216e063e7eebcc33a6bbf5dd96ec0217959bf1cdcb0cc",
+   "size": 19146957,
+   "license": "MIT (rhasspy/piper 2023.11.14-2)"
+  },
+  "macos-x86_64": {
+   "url": "https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_macos_x64.tar.gz",
+   "sha256": "ced85c0a3df13945b1e623b878a48fdc2854d5c485b4b67f62857cf551deaf8b",
+   "size": 19146927,
+   "license": "MIT (rhasspy/piper 2023.11.14-2)"
+  },
+  "windows-x86_64": {
+   "url": "https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_windows_amd64.zip",
+   "sha256": "f3c58906402b24f3a96d92145f58acba6d86c9b5db896d207f78dc80811efcea",
+   "size": 22477236,
+   "license": "MIT (rhasspy/piper 2023.11.14-2)"
+  }
+ },
+ "ollama": {
+  "version": "0.40.21",
+  "license": "MIT (ollama/ollama)",
+  "linux-x86_64": {
+   "url": "https://github.com/ollama/ollama/releases/download/v0.40.21/ollama-linux-amd64.tar.zst",
+   "sha256": "cd138f8e33433ad7d5c227859e7dc04f6333e69fb1ad1729da5d972602064d7b",
+   "size": 1678084821
+  },
+  "linux-aarch64": {
+   "url": "https://github.com/ollama/ollama/releases/download/v0.40.21/ollama-linux-arm64.tar.zst",
+   "sha256": "3c1ea88ea926ff2996ded5d2062a4fca3cccde198b2b3997603b10d121a8be67",
+   "size": 1736527046
+  }
+ }
+}

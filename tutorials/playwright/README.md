@@ -14,7 +14,25 @@ python -m playwright install ffmpeg                 # Playwright's own recorder 
 
 python tutorials/playwright/make_tutorials.py       # records all six tutorials, then builds MP4s + GIF
 python tutorials/playwright/make_tutorials.py 03-listener-phone      # or just one
+python tutorials/playwright/postprocess.py --no-voice                 # build without narration
+python tutorials/playwright/postprocess.py --gif                      # also rebuild the silent README GIF
 ```
+
+### Narration (voiceover)
+
+The spoken script is `narration.json`: one short line per step (keyed by the step's screenshot name), plus a line for
+each title card and the end card. `voiceover.py` turns it into speech with ElevenLabs and saves the clips in
+`assets/vo/` (committed, so rebuilding the videos needs no API key and spends nothing). It only makes clips that are
+missing or whose words changed:
+
+```bash
+ELEVENLABS_API_KEY=... python tutorials/playwright/voiceover.py
+```
+
+The voice is an ElevenLabs stock voice ("Bella", premade; not a clone of a real person), model `eleven_multilingual_v2`.
+`postprocess.py` places each line 0.35 s after its step begins. If a line is longer than its step, it holds the last
+picture of that step until the line ends (so the video gets a little longer), and it moves the captions to match.
+The mix is normalized to about -16 LUFS. Keep the narration honest: it describes the steps and never claims live timing.
 
 It takes a few minutes. It starts a throw-away box on `127.0.0.1` (a random free port), records, and stops it. Nothing is installed on your box and no data is kept.
 
@@ -29,7 +47,7 @@ It takes a few minutes. It starts a throw-away box on `127.0.0.1` (a random free
 ## What it makes
 
 - `docs/tutorials/media/01-...06-*.mp4`: title card, the recording with step captions burned in (white text, bottom of the picture), and an end card
-  that credits "Pentecost Box by Cinder and Crown LLC — cinderandcrown.si". 1920x1080, H.264, no sound.
+  that credits "Pentecost Box by Cinder and Crown LLC — cinderandcrown.si". 1920x1080, H.264, with a spoken narration track (AAC, loudness-normalized to about -16 LUFS).
 - `docs/tutorials/media/listener-flow.gif`: a short preview of the listener flow, used in the main README.
 - `docs/tutorials/img/<tutorial>/*.jpg`: one screenshot per step, used in the guides.
 
@@ -69,7 +87,8 @@ Please be honest about this when you share the videos.
 | `flows.py` | The six tutorials, step by step (edit captions and steps here) |
 | `common.py`, `stage.py`, `cursor.js` | Throw-away box, recorder, phone stage, on-screen pointer |
 | `server.py`, `replay.py` | The demo server and the stand-ins |
-| `postprocess.py` | ffmpeg: captions, title and end cards, MP4s, GIF |
+| `postprocess.py` | ffmpeg: captions, title and end cards, narration, MP4s, GIF |
+| `narration.json`, `voiceover.py`, `assets/vo/` | The voiceover script, the ElevenLabs step, and the clips |
 | `contact_sheet.py` | Makes one picture of a finished video, to check it by eye |
 
 ## Add or change a tutorial

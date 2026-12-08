@@ -1,0 +1,33 @@
+# Pentecost Box with Docker Compose (Linux). Works on any computer; for an NVIDIA card add compose.gpu.yaml:
+#   docker compose -f install/docker/compose.yaml up -d                                   # processor only
+#   docker compose -f install/docker/compose.yaml -f install/docker/compose.gpu.yaml up -d   # NVIDIA card
+# Control screen: http://<this computer>:8090/console   Phones: http://<this computer>:8090/
+# The first start downloads the models (several GB) into the "pbox" and "ollama" volumes.
+name: pentecost-box
+services:
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama
+    # no "ports:" on purpose: Ollama is reachable only by the box container, never from the network
+  box:
+    build:
+      context: ../..
+      dockerfile: install/docker/Dockerfile
+    restart: unless-stopped
+    depends_on: [ollama]
+    ports:
+      - "8090:8090"   # web page for the control screen and the phones
+      - "8443:8443"   # HTTPS, needed only to use a phone as the microphone (Pulpit)
+    environment:
+      PBOX_TIER: ${PBOX_TIER:-auto}          # or nvidia-16gb, nvidia-8gb, cpu ... (see install/easy/setup_box.py)
+      PBOX_SETUP_ARGS: ${PBOX_SETUP_ARGS:-}  # e.g. "--langs en,es --no-voices"
+    volumes:
+      - pbox:/data
+    # A USB microphone or sound card on the host: uncomment (Linux only)
+    # devices:
+    #   - /dev/snd:/dev/snd
+volumes:
+  ollama:
+  pbox:
