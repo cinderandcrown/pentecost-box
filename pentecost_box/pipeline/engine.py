@@ -233,8 +233,7 @@ class LiveEngine:
                 self.mt_gate.release()
         await one(self.mt)
         try:                                  # the speech server also loads its model on the first request
-            import numpy as np
-            await self.asr.transcribe(np.zeros(16000, np.float32), "en", partial=False)
+            await self.asr.warm_up()
         except Exception as exc:
             log.warning("speech warm-up failed (%s)", exc)
         if self.mt_fallback is not None and self.s.mt.preload_fallback:

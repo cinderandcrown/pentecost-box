@@ -237,3 +237,17 @@ def test_whisper_gets_its_own_codes_not_box_codes(tmp_path):
     e = LiveEngine(s, rt.bus, asr, rt.mt, None, rt.tts, None, "silence")
     run(feed(e, 1))
     assert asr.calls == ["pt"]                                     # 'pt-BR' would be rejected by Whisper
+
+
+def test_built_in_selftest_passes_with_auto_source_and_warm_up():
+    """Regression: the Start warm-up sent silence to the stand-in speech model, which handed out (and used up)
+    the first scripted line, so the saved session was one sentence short and `pbox selftest` failed."""
+    from pentecost_box.selftest import run as selftest_run
+    assert run(selftest_run(False))
+
+
+def test_mock_asr_warm_up_does_not_use_up_a_scripted_line():
+    asr = MockAsr(["First line.", "Second line."])
+    run(asr.warm_up())
+    r = run(asr.transcribe(np.ones(16000, np.float32), ""))
+    assert r.text == "First line." and asr.i == 1

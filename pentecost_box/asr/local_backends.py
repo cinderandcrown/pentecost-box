@@ -99,5 +99,8 @@ class MockAsr(AsrBackend):
         return AsrResult(text=line, lang=lang or spoken, confidence=heuristic_conf(line, dur) if line else 0.0,
                          seconds=self.delay)
 
+    async def warm_up(self) -> None:
+        return                                  # nothing to load, and a silent call would use up a scripted line
+
     async def health(self) -> bool:
         return self.healthy

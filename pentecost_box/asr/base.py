@@ -24,6 +24,11 @@ class AsrBackend:
                          partial: bool = False) -> AsrResult:
         raise NotImplementedError
 
+    async def warm_up(self) -> None:
+        """Load the speech model now (called once at Start), so the first phrase of the service is not slow.
+        The result is thrown away. Stand-ins that hand out scripted lines override this with a no-op."""
+        await self.transcribe(np.zeros(16000, np.float32), "en", partial=False)
+
     async def health(self) -> bool:
         return True
 
