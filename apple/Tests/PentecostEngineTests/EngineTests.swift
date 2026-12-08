@@ -320,6 +320,64 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(AssistantRequest.stripThink("Hello <think>secret</think> church"), "Hello  church")
     }
 
+    func testKokoroVoiceDoesNotKeepEspeak() throws {
+        XCTAssertFalse(KokoroVoice.runtime.gpl)
+        XCTAssertFalse(KokoroVoice.runtime.linkedIntoApp)
+        XCTAssertTrue(MacModelStack.linkedGPLRuntimes.isEmpty)
+        XCTAssertEqual(KokoroVoice.discardedArchiveEntries, ["espeak-ng-data"])
+        XCTAssertFalse(KokoroVoice.keptModelFiles.contains("espeak-ng-data"))
+        XCTAssertEqual(
+            KokoroVoice.sha256Hex(Data("abc".utf8)),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        )
+        let root = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("pbox-kokoro-\(UUID().uuidString)")
+        let extracted = root.appendingPathComponent("extracted")
+        try FileManager.default.createDirectory(at: extracted.appendingPathComponent("espeak-ng-data"), withIntermediateDirectories: true)
+        for name in KokoroVoice.keptModelFiles {
+            try Data("x".utf8).write(to: extracted.appendingPathComponent(name))
+        }
+        try Data("no".utf8).write(to: extracted.appendingPathComponent("espeak-ng-data/phontab"))
+        let kept = root.appendingPathComponent("kept")
+        try KokoroVoice.copyKeptFiles(from: extracted, to: kept)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: kept.appendingPathComponent("espeak-ng-data").path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: kept.appendingPathComponent("voices.bin").path))
+        let package = root.appendingPathComponent("package/pkg")
+        try FileManager.default.createDirectory(at: package.appendingPathComponent("bin"), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: package.appendingPathComponent("lib"), withIntermediateDirectories: true)
+        try Data("bin".utf8).write(to: package.appendingPathComponent("bin/sherpa-onnx-offline-tts"))
+        try Data("lib".utf8).write(to: package.appendingPathComponent("lib/libsherpa.so"))
+        let installed = root.appendingPathComponent("installed")
+        try KokoroVoice.installRuntime(from: root.appendingPathComponent("package"), to: installed)
+        XCTAssertTrue(FileManager.default.isExecutableFile(atPath: installed.appendingPathComponent("sherpa-onnx-offline-tts").path))
+        let command = try XCTUnwrap(KokoroVoice.command(
+            dataDirectory: root,
+            lexicon: root.appendingPathComponent("lex.txt"),
+            wav: root.appendingPathComponent("out.wav"),
+            text: "hola iglesia",
+            language: "es"
+        ))
+        let joined = command.arguments.joined(separator: " ")
+        XCTAssertFalse(joined.lowercased().contains("espeak"))
+        XCTAssertTrue(joined.contains("--sid=28"))
+        XCTAssertNil(KokoroVoice.command(dataDirectory: root, lexicon: root, wav: root, text: "x", language: "fa"))
+        XCTAssertEqual(KokoroG2P.phonemes(word: "hola", language: "es"), "ˈola")
+        XCTAssertEqual(KokoroG2P.phonemes(word: "cielo", language: "es"), "siˈelo")
+        XCTAssertEqual(KokoroG2P.phonemes(word: "cielo", language: "es-ES"), "θiˈelo")
+        XCTAssertEqual(KokoroG2P.phonemes(word: "iglesia", language: "es"), "iɡlesˈia")
+        XCTAssertEqual(KokoroG2P.phonemes(word: "amen", language: "en", english: ["amen": "əmˈɛn"]), "əmˈɛn")
+        XCTAssertFalse(KokoroG2P.phonemes(word: "god", language: "en").contains("g"))
+        XCTAssertTrue(KokoroG2P.phonemes(word: "god", language: "en").contains("ɡ"))
+        XCTAssertEqual(KokoroG2P.phonemes(word: "igreja", language: "pt-BR"), "iɡɾˈeʒa")
+        XCTAssertEqual(KokoroG2P.phonemes(word: "não", language: "pt-BR"), "nˈɐ̃w")
+        XCTAssertTrue(KokoroG2P.lexicon(text: "2 cielos", language: "es").contains("dos"))
+        let wav = AudioWAV.pcm16Mono(samples: [0, 0.5, -0.5], sampleRate: 24_000)
+        let decoded = try XCTUnwrap(AudioMath.pcm16(fromWAV: wav))
+        XCTAssertEqual(decoded.rate, 24_000)
+        XCTAssertEqual(decoded.samples.count, 3)
+        XCTAssertEqual(AudioMath.resampleLinear(decoded.samples, from: 24_000, to: 16_000).count, 2)
+        try FileManager.default.removeItem(at: root)
+    }
+
     func testFrameHeaderMatchesTheListenerPage() {
         let header = AudioMath.frameHeader(sequence: 1, rate: 16000, language: "pt-BR")
         XCTAssertEqual(header.count, 16)

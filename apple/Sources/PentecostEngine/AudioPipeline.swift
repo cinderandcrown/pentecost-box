@@ -25,6 +25,55 @@ public enum AudioMath {
         return out
     }
 
+    /// Linear resample. Kokoro speaks at 24 kHz. The listener page plays 16 kHz.
+    public static func resampleLinear(_ samples: [Float], from sourceRate: Int, to targetRate: Int) -> [Float] {
+        if samples.isEmpty || sourceRate <= 0 || targetRate <= 0 || sourceRate == targetRate { return samples }
+        let count = Int((Double(samples.count) * Double(targetRate) / Double(sourceRate)).rounded())
+        if count <= 0 { return [] }
+        var out: [Float] = []
+        out.reserveCapacity(count)
+        let last = samples.count - 1
+        for index in 0..<count {
+            let position = Double(index) * Double(sourceRate) / Double(targetRate)
+            let left = min(Int(position), last)
+            let right = min(left + 1, last)
+            let fraction = Float(position - Double(left))
+            out.append(samples[left] + (samples[right] - samples[left]) * fraction)
+        }
+        return out
+    }
+
+    /// Read a 16-bit PCM WAV. Returns an empty result when the file is not that shape.
+    public static func pcm16(fromWAV data: Data) -> (samples: [Float], rate: Int)? {
+        guard data.count >= 44, String(data: data.prefix(4), encoding: .ascii) == "RIFF" else { return nil }
+        var offset = 12
+        var rate = 0
+        var audio: Data?
+        while offset + 8 <= data.count {
+            let kind = String(data: data.subdata(in: offset..<(offset + 4)), encoding: .ascii) ?? ""
+            let size = Int(data.subdata(in: (offset + 4)..<(offset + 8)).withUnsafeBytes { $0.load(as: UInt32.self) }.littleEndian)
+            let start = offset + 8
+            let end = min(data.count, start + size)
+            if kind == "fmt ", end >= start + 16 {
+                let bytes = data.subdata(in: start..<end)
+                rate = Int(bytes.subdata(in: 4..<8).withUnsafeBytes { $0.load(as: UInt32.self) }.littleEndian)
+            } else if kind == "data" {
+                audio = data.subdata(in: start..<end)
+            }
+            offset = start + size + (size % 2)
+        }
+        guard rate > 0, let audio else { return nil }
+        var samples: [Float] = []
+        samples.reserveCapacity(audio.count / 2)
+        audio.withUnsafeBytes { raw in
+            let values = raw.bindMemory(to: Int16.self)
+            for value in values {
+                samples.append(Float(Int16(littleEndian: value)) / 32767)
+            }
+        }
+        return (samples, rate)
+    }
+
     /// 16-byte header the listener page expects: "PB", sequence, sample rate, language.
     public static func frameHeader(sequence: UInt32, rate: UInt16, language: String) -> Data {
         var data = Data("PB".utf8)

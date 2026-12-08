@@ -6,13 +6,14 @@ This was written on a Linux machine. `swift test` for the engine passed there. T
 
 Read [ARCHITECTURE.md](ARCHITECTURE.md) for the framework choices and [PARITY.md](PARITY.md) for what matches the Python server.
 
-## Decisions the owner must approve
+## Decisions
 
-1. **Gemma terms.** TranslateGemma 4B is downloaded on first run. Its license is the Gemma Terms of Use (`https://ai.google.dev/gemma/terms`), and the file in the catalog is a quantization by mradermacher. The catalog marks it `redistribute = terms`. Please accept those terms before a church uses it. The app does not copy the weights into git.
-2. **Piper stays out.** The Mac profile's default voice is captions, and that is still the default here. The Piper program and espeak-ng are GPL-3.0-or-later. They are not compiled or linked into this app. Voice files in the catalog have their own licenses (Apache 2.0, CC0, or CC-BY 4.0) but they are useless without that GPL engine. Say if you want a later build to call a `piper` program the church installs itself. That would still not link GPL code into the app.
-3. **Chatterbox cannot run natively.** The weights are a Python model (`ResembleAI/chatterbox`, MIT, about 6.5 GB, only on the high-end profile). No Metal or ONNX runner was found that loads those files. The closest option is captions, which is what the Mac profile already does. Apple's system voice is available only after someone turns the fallback on.
-4. **The PIN file is new.** `native-vault.json` does not open sessions sealed by the Python app.
-5. **Bundle id** `com.cinderandcrown.pentecostbox.native`. Change it in `apple/PentecostBoxNative/project.yml` and `apple/scripts/versions.env` if you want a different one. It is a placeholder, not registered here.
+1. **Gemma terms: accepted.** On Dec 7, 2026 the owner accepted the Gemma Terms of Use (`https://ai.google.dev/gemma/terms`) for TranslateGemma 4B. The first-run download says so and shows that link. The file in the catalog is a quantization by mradermacher (`redistribute = terms`). The weights are not in git.
+2. **Spoken voice is Kokoro, not Piper.** Kokoro-82M (Apache-2.0) is spoken by sherpa-onnx 2.0.3 (Apache-2.0). That release removed espeak-ng. The app does not link it. English uses Misaki's US gold word list (Apache-2.0). Spanish and Brazilian Portuguese use pronunciation rules in this repo, not espeak. The Kokoro download archive also contains an `espeak-ng-data` folder. The installer deletes it and never points the program at it.
+3. **Piper is not the default.** Piper and espeak-ng are GPL-3.0-or-later. Running an unmodified Piper program beside the app would be a separate download, not a link, and would still need a lawyer to call it "mere aggregation." Nothing else failed, so Piper is not the voice. An operator can still install Piper later. This build does not download it.
+4. **Chatterbox still has no native runner.** The weights are a Python model (`ResembleAI/chatterbox`, MIT, about 6.5 GB, high-end profile only). Apple's system voice stays off unless the fallback is turned on. Captions always play.
+5. **The PIN file is new.** `native-vault.json` does not open sessions sealed by the Python app.
+6. **Bundle id** `com.cinderandcrown.pentecostbox.native`. Change it in `apple/PentecostBoxNative/project.yml` and `apple/scripts/versions.env` if you want a different one. It is a placeholder, not registered here.
 
 ## Licenses
 
@@ -22,10 +23,13 @@ Models are not in the git repo. First run downloads them into `~/Library/Applica
 |---|---|---|
 | Whisper `ggml-large-v3-turbo-q5_0.bin` (574,041,195 bytes) | MIT (OpenAI Whisper weights) | No. Downloaded. |
 | whisper.cpp `whisper-server` tag v1.9.6 | MIT | No. The existing `fetch-runtimes.sh` builds it with Metal on the Mac. It is a separate program. |
-| TranslateGemma 4B Q4_K_M (2,489,909,760 bytes) | Gemma Terms of Use; quantized by mradermacher | No. Downloaded. Needs the owner's acceptance. |
+| TranslateGemma 4B Q4_K_M (2,489,909,760 bytes) | Gemma Terms of Use; quantized by mradermacher. Accepted by the owner on Dec 7, 2026. | No. Downloaded. The download screen links to https://ai.google.dev/gemma/terms. |
 | Qwen3 1.7B Q8_0 (1,834,426,016 bytes) | Apache 2.0 | No. Downloaded. Used for Forge and sermon packs when the file is present. |
 | llama.cpp `llama-server` release b13046 | MIT | No. Separate program. The download is checked against SHA-256 `ea79f109ac189c22f4da4fdc398875770480bdd53193074aa0b9a82fcf7db076`. |
-| Piper engine and espeak-ng | GPL-3.0-or-later | No. Not downloaded and not linked. |
+| Kokoro-82M archive (349,886,476 bytes, SHA-256 `60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4`) | Apache-2.0 weights. Kept files: `model.onnx` 325,560,556 bytes, `voices.bin` 28,200,960 bytes, `tokens.txt` 687 bytes. | No. Downloaded. The `espeak-ng-data` directory inside the archive is deleted. |
+| Misaki US gold word list (3,000,469 bytes, SHA-256 `dc414872a49a28ae6c141463d502fd945f3b2fde040484fdc47d00cc4612686f`) | Apache-2.0 | No. Downloaded. English pronunciations only. |
+| sherpa-onnx 2.0.3 macOS arm64 (21,914,267 bytes, SHA-256 `14afb4ed15dc4f376c69be5a795039824e47f5ffcfc2488556f796ecaf420d07`) | Apache-2.0. espeak-ng was removed in 2.0.0. | No. Separate program. Not linked. |
+| Piper engine and espeak-ng | GPL-3.0-or-later | No. Not downloaded and not linked. Not the voice. A side-by-side Piper program would need a lawyer before anyone calls it mere aggregation. |
 | Piper voice files (not downloaded) | Apache 2.0, CC0, or CC-BY 4.0, depending on the voice | No. |
 | Chatterbox multilingual | MIT weights, Python-only | No. Cannot be loaded from Swift. |
 | Apple Speech, Translation, and AVSpeech | Apple's frameworks | Only if the menu item "Apple speech fallback" is turned on. It is off by default. |
@@ -48,7 +52,7 @@ What the job runs: Xcode 26.6 on `mac_mini_m2`, XcodeGen, `xcodebuild` for arm64
 
 1. Open the image and drag **Pentecost Box** to Applications. The file on disk is `PentecostBoxNative.app` so it does not replace the Python `PentecostBox.app` if that one is also installed.
 2. Open it. Allow the microphone. The menu-bar flame should say Running.
-3. Choose **Download Models...** once, while the Mac is online. That fetches Whisper, TranslateGemma, and Qwen (about 4.6 GB) and then builds the Metal helper programs. Then you can turn Wi-Fi off for a service, apart from the church's own access point. Apple's speech and translation stay off unless you turn **Apple speech fallback** on.
+3. Choose **Download Models...** once, while the Mac is online. That fetches Whisper, TranslateGemma, and Qwen (about 4.6 GB), the Kokoro voice (about 358 MB more, of which the espeak-ng data is deleted), and the helper programs. The TranslateGemma step shows https://ai.google.dev/gemma/terms. Then you can turn Wi-Fi off for a service, apart from the church's own access point. Apple's speech and translation stay off unless you turn **Apple speech fallback** on. Phones still get captions for every language. English, Spanish, and Brazilian Portuguese also get a spoken voice.
 4. Open the console from the menu. Set an admin PIN. Leave **Preacher's language** on Auto-detect unless the guess is wrong. English and Brazilian Portuguese are already on, with the other languages.
 5. On a phone on the same Wi-Fi, open the address shown in the menu. You should get the listener page.
 

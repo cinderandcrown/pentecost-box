@@ -67,7 +67,7 @@ public final class BoxRuntime {
         engine.translator = FileGatedTranslator(inner: GemmaServerTranslator(), ready: {
             MacModelStack.installed(translationFile, dataDirectory: directory)
         })
-        engine.speaker = SilentSpeaker()
+        engine.speaker = KokoroSpeaker(dataDirectory: directory)
     }
 
     public func start() throws -> Int {
@@ -350,7 +350,7 @@ public final class BoxRuntime {
             "profile": settings.box.profile,
             "rig": settings.box.rig,
             "network_mode": settings.box.networkMode,
-            "stages": ["speech": speechReady, "translator": translatorReady, "voice": apple],
+            "stages": ["speech": speechReady, "translator": translatorReady, "voice": apple || KokoroVoice.ready(dataDirectory)],
             "engine_mode": settings.box.engine,
             "source": settings.audio.input,
             "configured_source": settings.audio.input,

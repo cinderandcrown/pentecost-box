@@ -76,6 +76,14 @@ public enum MacModelStack {
             note: "Metal llama-server from the pinned llama.cpp macOS arm64 release (b13046). Not linked into the app."
         ),
         Runtime(
+            id: "sherpa-onnx",
+            license: "Apache-2.0",
+            gpl: false,
+            linkedIntoApp: false,
+            loads: "Kokoro-82M ONNX, with a lexicon. espeak-ng is not included.",
+            note: "Version 2.0.3 macOS arm64 build, downloaded and started as its own program. Not linked into the app."
+        ),
+        Runtime(
             id: "piper",
             license: "GPL-3.0-or-later (engine and espeak-ng). Voice files have their own licenses.",
             gpl: true,
