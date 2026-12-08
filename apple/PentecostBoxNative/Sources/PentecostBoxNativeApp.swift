@@ -24,12 +24,13 @@ struct PentecostBoxNativeApp: App {
 
 struct NativeMenu: View {
     @ObservedObject var host: NativeHost
-    @ObservedObject private var models = AppleModelSetup.shared
+    @ObservedObject private var models = LocalModelDownload.shared
+    @ObservedObject private var appleModels = AppleModelSetup.shared
 
     var body: some View {
         Text("Pentecost Box: \(host.statusText)")
             .foregroundStyle(host.statusColor)
-        Text("Native engine · no Python")
+        Text(host.usesAppleFallback ? "Optional Apple speech and translation" : "Whisper and TranslateGemma on this Mac")
             .font(.caption)
             .foregroundStyle(.secondary)
 
@@ -60,10 +61,17 @@ struct NativeMenu: View {
         Divider()
 
         Text(models.statusText)
-        Button(models.needsSetup ? "Download Speech & Translation..." : "Check Speech & Translation...") {
+        Button(models.needsSetup ? "Download Models..." : "Check Models...") {
             models.start()
         }
         .disabled(models.isRunning)
+        Button(host.usesAppleFallback ? "Apple speech fallback: on" : "Apple speech fallback: off") {
+            host.setAppleFallback(!host.usesAppleFallback)
+        }
+        if host.usesAppleFallback {
+            Button("Download Apple Languages...") { appleModels.start() }
+                .disabled(appleModels.isRunning)
+        }
 
         Button("Show Logs") { reveal(AppPaths.logsDir) }
         Button("Open Data Folder") { reveal(AppPaths.appSupport) }
@@ -74,7 +82,7 @@ struct NativeMenu: View {
         Button("About Pentecost Box") {
             NSApplication.shared.orderFrontStandardAboutPanel(options: [
                 .applicationName: "Pentecost Box",
-                .credits: NSAttributedString(string: "Fire from Heaven.\nOffline live sermon translation.\nNative Apple engine."),
+                .credits: NSAttributedString(string: "Fire from Heaven.\nOffline live sermon translation.\nWhisper, TranslateGemma, and Qwen on this Mac."),
             ])
         }
         Button("Quit Pentecost Box") { NSApplication.shared.terminate(nil) }

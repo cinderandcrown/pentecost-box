@@ -28,7 +28,7 @@ final class AppleModelSetup: ObservableObject {
 
     var statusText: String {
         switch state {
-        case .idle: return "Speech and translation use Apple's on-device models"
+        case .idle: return "Optional fallback: Apple's on-device speech and translation"
         case .running: return "Checking Apple's speech models..."
         case .done: return "Speech models are ready on this Mac"
         case .failed(let why): return "Model setup: \(why)"

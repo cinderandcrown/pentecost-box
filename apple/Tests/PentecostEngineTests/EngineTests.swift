@@ -256,6 +256,70 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(QRCode.wifiPayload(ssid: "PentecostBox", password: "secret"), "WIFI:T:WPA;S:PentecostBox;P:secret;;")
     }
 
+    func testDefaultEngineIsTheLocalModels() {
+        XCTAssertEqual(BoxSettings().box.engine, "models")
+        XCTAssertTrue(MacModelStack.linkedGPLRuntimes.isEmpty)
+        XCTAssertEqual(MacModelStack.requiredModels.map(\.id), [
+            "whisper-large-v3-turbo-q5", "translategemma-4b-q4km", "qwen3-1.7b-q8",
+        ])
+        XCTAssertEqual(MacModelStack.requiredBytes, 574_041_195 + 2_489_909_760 + 1_834_426_016)
+        XCTAssertEqual(MacModelStack.llamaRuntimeSHA256.count, 64)
+        XCTAssertFalse(MacModelStack.runtimes.contains { $0.id == "piper" && $0.linkedIntoApp })
+    }
+
+    func testModelPathsStayInsideTheDataFolder() throws {
+        let root = URL(fileURLWithPath: "/tmp/pbox-models-test")
+        let whisper = try XCTUnwrap(MacModelStack.fileURL(dataDirectory: root, relativePath: MacModelStack.requiredModels[0].relativePath))
+        XCTAssertTrue(whisper.path.hasPrefix(root.path))
+        XCTAssertNil(MacModelStack.fileURL(dataDirectory: root, relativePath: "../outside.bin"))
+        XCTAssertEqual(MacModelStack.missingModels(dataDirectory: root).count, 3)
+    }
+
+    func testHelperProgramsListenOnLoopbackOnly() {
+        let launches = MacModelStack.launches(dataDirectory: URL(fileURLWithPath: "/tmp/pbox-data"))
+        XCTAssertEqual(launches.map(\.name), ["speech", "translator", "assistant"])
+        for launch in launches {
+            XCTAssertTrue(launch.arguments.contains("127.0.0.1"))
+            XCTAssertFalse(launch.arguments.contains("0.0.0.0"))
+            XCTAssertTrue(launch.healthURL.hasPrefix("http://127.0.0.1:"))
+        }
+        XCTAssertTrue(launches[0].arguments.contains("/tmp/pbox-data/models/whisper/ggml-large-v3-turbo-q5_0.bin"))
+        XCTAssertTrue(launches[1].arguments.contains("/tmp/pbox-data/models/mt/translategemma-4b-it.Q4_K_M.gguf"))
+    }
+
+    func testTranslateGemmaPromptMatchesTheServer() {
+        let prompt = TranslateGemmaPrompt.render(text: "Amen.", source: "en", target: "pt-BR")
+        XCTAssertTrue(prompt.hasPrefix("<start_of_turn>user\nYou are a professional English (en) to Portuguese (pt-BR) translator."))
+        XCTAssertTrue(prompt.contains("Produce only the Portuguese translation"))
+        XCTAssertTrue(prompt.hasSuffix("<end_of_turn>\n<start_of_turn>model\n"))
+        XCTAssertEqual(TranslateGemmaPrompt.clean("Graças \"<end_of_turn>"), "Graças")
+        let body = TranslateGemmaPrompt.completionBody(prompt: prompt, maxTokens: 32)
+        XCTAssertEqual(body["temperature"] as? Double, 0.0)
+        XCTAssertEqual(body["n_predict"] as? Int, 32)
+        XCTAssertEqual(body["cache_prompt"] as? Bool, true)
+    }
+
+    func testWhisperFieldsAndWavHeader() {
+        let fields = WhisperRequest.fields(language: "", prompt: "")
+        XCTAssertEqual(fields["language"], "auto")
+        XCTAssertEqual(fields["response_format"], "verbose_json")
+        XCTAssertEqual(fields["temperature"], "0.0")
+        let parsed = WhisperRequest.text(fromJSON: ["text": " Amen ", "language": "en"])
+        XCTAssertEqual(parsed.text, "Amen")
+        XCTAssertEqual(parsed.language, "en")
+        let wav = AudioWAV.pcm16Mono(samples: [0, 1, -1], sampleRate: 16_000)
+        XCTAssertEqual(wav.prefix(4), Data("RIFF".utf8))
+        XCTAssertEqual(wav.count, 44 + 6)
+    }
+
+    func testAssistantRequestTurnsOffQwenThinking() {
+        let body = AssistantRequest.body(question: "What is Acts 2?")
+        let messages = body["messages"] as? [[String: String]]
+        XCTAssertEqual(messages?.first?["content"], "Answer briefly for a church operator. /no_think")
+        XCTAssertEqual(AssistantRequest.path, "/v1/chat/completions")
+        XCTAssertEqual(AssistantRequest.stripThink("Hello <think>secret</think> church"), "Hello  church")
+    }
+
     func testFrameHeaderMatchesTheListenerPage() {
         let header = AudioMath.frameHeader(sequence: 1, rate: 16000, language: "pt-BR")
         XCTAssertEqual(header.count, 16)

@@ -47,11 +47,27 @@ public final class BoxRuntime {
         engine.onEvent = { [weak self] event in
             self?.forward(event)
         }
+        applyEngineBackends()
         try? FileManager.default.createDirectory(at: dataDirectory, withIntermediateDirectories: true)
         if settings.box.https {
             tls = TLSMaterial.ensure(directory: dataDirectory.appendingPathComponent("tls"),
                                      hostname: settings.box.hostname)
         }
+    }
+
+    /// The default engine talks to local Whisper and TranslateGemma. Apple backends are installed by the app only when the setting says so.
+    public func applyEngineBackends() {
+        if settings.box.engine == "apple" { return }
+        let directory = dataDirectory
+        let speechFile = MacModelStack.requiredModels[0]
+        let translationFile = MacModelStack.requiredModels[1]
+        engine.speech = FileGatedSpeech(inner: WhisperServerSpeech(), ready: {
+            MacModelStack.installed(speechFile, dataDirectory: directory)
+        })
+        engine.translator = FileGatedTranslator(inner: GemmaServerTranslator(), ready: {
+            MacModelStack.installed(translationFile, dataDirectory: directory)
+        })
+        engine.speaker = SilentSpeaker()
     }
 
     public func start() throws -> Int {
@@ -216,11 +232,7 @@ public final class BoxRuntime {
         case ("GET", "/api/forge/tips"):
             return .json(200, ["tips": [] as [Any], "setup": checklist(), "tools": [] as [Any]])
         case ("POST", "/api/forge/ask"):
-            let q = (jsonBody(request)["q"] as? String) ?? ""
-            return .json(200, [
-                "reply": "The native Mac app does not include the assistant model. Question noted: \(q.prefix(180))",
-                "actions": [] as [Any], "facts": [:] as [String: String], "sources": [] as [String], "used_model": false,
-            ])
+            return forgeAsk(request)
         case ("POST", "/api/forge/action"):
             return .error(404, "That helper action is not in the native engine.")
         case ("POST", "/api/library/ask"):
@@ -236,7 +248,7 @@ public final class BoxRuntime {
         case ("GET", "/api/voice-match"):
             return .json(200, ["enabled": false, "has_clip": false, "seconds": 0, "consent": false])
         case ("POST", "/api/voice-match"):
-            return .error(400, "Copying the preacher's voice is not part of the native Apple build.")
+            return .error(400, "Copying the preacher's voice is not in this build. Chatterbox has no native runner for its Python weights.")
         case ("POST", "/api/radio/off"):
             return .json(200, ["done": ["The native app does not turn off the Mac's radios."]])
         case ("POST", "/api/wipe"):
@@ -282,7 +294,7 @@ public final class BoxRuntime {
             return .json(200, ["deleted": true])
         }
         if request.method == "POST", path.contains("/pack") {
-            return .error(503, "The sermon pack could not be written (the native engine has no assistant model).")
+            return sermonPack(request)
         }
         return .error(404, "not found")
     }
@@ -328,15 +340,18 @@ public final class BoxRuntime {
             if slot.audio { row["audio", default: 0] += 1 }
             listenerCounts[slot.lang] = row
         }
-        let speechReady = true
-        let translatorReady = true
+        let apple = settings.box.engine == "apple"
+        let modelsReady = MacModelStack.missingModels(dataDirectory: dataDirectory).isEmpty
+        let speechReady = apple || modelsReady
+        let translatorReady = apple || modelsReady
         return [
             "box": settings.box.name,
             "wizard_done": settings.box.wizardDone,
             "profile": settings.box.profile,
             "rig": settings.box.rig,
             "network_mode": settings.box.networkMode,
-            "stages": ["speech": speechReady, "translator": translatorReady, "voice": true],
+            "stages": ["speech": speechReady, "translator": translatorReady, "voice": apple],
+            "engine_mode": settings.box.engine,
             "source": settings.audio.input,
             "configured_source": settings.audio.input,
             "preacher_language": ["mode": settings.box.sourceLanguage, "current": current],
@@ -348,7 +363,7 @@ public final class BoxRuntime {
             "engine": engine.stats(),
             "listeners": listenerCounts,
             "enabled": settings.languages.enabled,
-            "servers_ready": true,
+            "servers_ready": apple || modelsReady,
             "url": publicURL(),
             "memory_only": settings.privacy.memoryOnly,
             "locked": !pinIsSet,
@@ -377,7 +392,7 @@ public final class BoxRuntime {
         let allowed: [String: Set<String>] = [
             "audio": ["input", "channel", "gain_db", "vad"],
             "privacy": ["memory_only", "keep_days", "no_trace_listener", "record_audio", "neutral_ssid"],
-            "box": ["name", "wizard_done", "mode", "ui_language", "console_lan", "public_url", "source_language"],
+            "box": ["name", "wizard_done", "mode", "ui_language", "console_lan", "public_url", "source_language", "engine"],
             "net": ["ssid", "wifi_password"],
             "languages": ["bibles"],
         ]
@@ -409,6 +424,7 @@ public final class BoxRuntime {
             }
         }
         settings.apply(patch)
+        applyEngineBackends()
         try? settings.save(patch: patch, dataDirectory: dataDirectory)
         engine.enabled = settings.languages.enabled
         return .json(200, ["ok": true, "applied": patch, "note": "Audio changes apply at the next Start."])
@@ -458,6 +474,33 @@ public final class BoxRuntime {
             ])
         }
         return .json(200, ["ok": false, "error": "No microphone meter is connected."])
+    }
+
+    private func assistantIsOnDisk() -> Bool {
+        guard settings.box.engine != "apple" else { return false }
+        guard let model = MacModelStack.requiredModels.first(where: { $0.role == "assistant" }) else { return false }
+        return MacModelStack.installed(model, dataDirectory: dataDirectory)
+    }
+
+    private func forgeAsk(_ request: HTTPRequest) -> HTTPResult {
+        let q = (jsonBody(request)["q"] as? String) ?? ""
+        if assistantIsOnDisk(), let reply = AssistantClient.ask(q) {
+            return .json(200, [
+                "reply": reply,
+                "actions": [] as [Any], "facts": [:] as [String: String], "sources": [] as [String], "used_model": true,
+            ])
+        }
+        return .json(200, [
+            "reply": "The Qwen assistant file is not on this Mac yet. Download models from the menu. Question noted: \(q.prefix(180))",
+            "actions": [] as [Any], "facts": [:] as [String: String], "sources": [] as [String], "used_model": false,
+        ])
+    }
+
+    private func sermonPack(_ request: HTTPRequest) -> HTTPResult {
+        if assistantIsOnDisk(), let reply = AssistantClient.ask("Write a short sermon pack from the notes the operator saved.") {
+            return .json(200, ["ok": true, "pack": reply, "used_model": true])
+        }
+        return .error(503, "The sermon pack needs the Qwen model. Download models from the menu, then try again.")
     }
 
     private func sendNotice(_ request: HTTPRequest) -> HTTPResult {

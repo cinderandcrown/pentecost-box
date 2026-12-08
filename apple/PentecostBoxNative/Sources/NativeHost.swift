@@ -20,6 +20,7 @@ final class NativeHost: ObservableObject {
 
     private var runtime: BoxRuntime?
     private var capture: MicCapture?
+    private var helpers = ModelHelpers()
     let httpPort: Int = Int(ProcessInfo.processInfo.environment["PBOX_PORT"] ?? "") ?? 8080
 
     var statusText: String {
@@ -82,11 +83,16 @@ final class NativeHost: ObservableObject {
             try AppPaths.ensureDirectories()
             let runtime = BoxRuntime(dataDirectory: AppPaths.appSupport, webRoot: Self.webRoot())
             runtime.settings.box.httpPort = httpPort
-            runtime.speech = AppleSpeechRecognizer()
-            runtime.translator = AppleTranslator()
-            runtime.speaker = AppleSpeaker()
-            runtime.languageID = AppleLanguageID()
-            runtime.audioMeter = AppleAudioMeter()
+            if runtime.settings.box.engine == "apple" {
+                runtime.speech = AppleSpeechRecognizer()
+                runtime.translator = AppleTranslator()
+                runtime.speaker = AppleSpeaker()
+                runtime.languageID = AppleLanguageID()
+                runtime.audioMeter = AppleAudioMeter()
+            } else {
+                runtime.applyEngineBackends()
+                helpers.start(dataDirectory: AppPaths.appSupport)
+            }
             _ = try runtime.start()
             self.runtime = runtime
             let capture = MicCapture()
@@ -102,9 +108,21 @@ final class NativeHost: ObservableObject {
         }
     }
 
+    var usesAppleFallback: Bool {
+        (runtime?.settings.box.engine ?? BoxSettings.load(dataDirectory: AppPaths.appSupport).box.engine) == "apple"
+    }
+
+    func setAppleFallback(_ on: Bool) {
+        var settings = BoxSettings.load(dataDirectory: AppPaths.appSupport)
+        settings.box.engine = on ? "apple" : "models"
+        try? settings.save(patch: ["box": ["engine": settings.box.engine]], dataDirectory: AppPaths.appSupport)
+        if isRunning { restart() }
+    }
+
     func stop() {
         capture?.stop()
         capture = nil
+        helpers.stop()
         runtime?.stop()
         runtime = nil
         state = .stopped

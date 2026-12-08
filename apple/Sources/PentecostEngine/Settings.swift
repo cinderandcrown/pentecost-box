@@ -22,6 +22,8 @@ public struct BoxSettings: Codable {
         public var publicURL: String = ""
         public var networkMode: String = "field"
         public var wizardDone: Bool = false
+        /// "models" runs Whisper, TranslateGemma, and Qwen on this Mac. "apple" is the optional fallback.
+        public var engine: String = "models"
     }
 
     public struct Audio: Codable {
@@ -99,6 +101,7 @@ public struct BoxSettings: Codable {
             if let v = boxPatch["source_language"] as? String { box.sourceLanguage = v }
             if let v = boxPatch["wizard_done"] as? Bool { box.wizardDone = v }
             if let v = boxPatch["network_mode"] as? String { box.networkMode = v }
+            if let v = boxPatch["engine"] as? String, v == "models" || v == "apple" { box.engine = v }
         }
         if let audioPatch = patch["audio"] as? [String: Any] {
             if let v = audioPatch["input"] as? String { audio.input = v }

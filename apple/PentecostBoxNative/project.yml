@@ -39,6 +39,8 @@ targets:
       - path: ../WebAssets
         type: folder
         buildPhase: resources
+      - path: ../../packaging/macos/scripts/fetch-runtimes.sh
+        buildPhase: resources
     dependencies:
       - package: PentecostEngine
     settings:

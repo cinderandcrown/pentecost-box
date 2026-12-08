@@ -8,11 +8,29 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) for the framework choices and [PARITY.md
 
 ## Decisions the owner must approve
 
-1. **Apple on-device speech and translation, instead of Whisper and TranslateGemma.** No model weights are bundled. macOS downloads speech and translation languages the first time someone asks. Apple's Translation documentation says the text stays on device, and that Apple may record the app id and the language pair for metrics, not the sermon. Confirm that is acceptable for a church.
-2. **System voices (`AVSpeechSynthesizer`), not Piper and not Chatterbox.** Piper 1.3+ is GPL. Chatterbox is not in this app. Some languages will be captions only until macOS has a voice for them.
-3. **No assistant model** (the Python app's Qwen). Sermon packs and the Forge chat are stubs.
+1. **Gemma terms.** TranslateGemma 4B is downloaded on first run. Its license is the Gemma Terms of Use (`https://ai.google.dev/gemma/terms`), and the file in the catalog is a quantization by mradermacher. The catalog marks it `redistribute = terms`. Please accept those terms before a church uses it. The app does not copy the weights into git.
+2. **Piper stays out.** The Mac profile's default voice is captions, and that is still the default here. The Piper program and espeak-ng are GPL-3.0-or-later. They are not compiled or linked into this app. Voice files in the catalog have their own licenses (Apache 2.0, CC0, or CC-BY 4.0) but they are useless without that GPL engine. Say if you want a later build to call a `piper` program the church installs itself. That would still not link GPL code into the app.
+3. **Chatterbox cannot run natively.** The weights are a Python model (`ResembleAI/chatterbox`, MIT, about 6.5 GB, only on the high-end profile). No Metal or ONNX runner was found that loads those files. The closest option is captions, which is what the Mac profile already does. Apple's system voice is available only after someone turns the fallback on.
 4. **The PIN file is new.** `native-vault.json` does not open sessions sealed by the Python app.
 5. **Bundle id** `com.cinderandcrown.pentecostbox.native`. Change it in `apple/PentecostBoxNative/project.yml` and `apple/scripts/versions.env` if you want a different one. It is a placeholder, not registered here.
+
+## Licenses
+
+Models are not in the git repo. First run downloads them into `~/Library/Application Support/PentecostBox`, the same folder and the same URLs as the Python Mac profile.
+
+| Piece | License | In the app binary? |
+|---|---|---|
+| Whisper `ggml-large-v3-turbo-q5_0.bin` (574,041,195 bytes) | MIT (OpenAI Whisper weights) | No. Downloaded. |
+| whisper.cpp `whisper-server` tag v1.9.6 | MIT | No. The existing `fetch-runtimes.sh` builds it with Metal on the Mac. It is a separate program. |
+| TranslateGemma 4B Q4_K_M (2,489,909,760 bytes) | Gemma Terms of Use; quantized by mradermacher | No. Downloaded. Needs the owner's acceptance. |
+| Qwen3 1.7B Q8_0 (1,834,426,016 bytes) | Apache 2.0 | No. Downloaded. Used for Forge and sermon packs when the file is present. |
+| llama.cpp `llama-server` release b13046 | MIT | No. Separate program. The download is checked against SHA-256 `ea79f109ac189c22f4da4fdc398875770480bdd53193074aa0b9a82fcf7db076`. |
+| Piper engine and espeak-ng | GPL-3.0-or-later | No. Not downloaded and not linked. |
+| Piper voice files (not downloaded) | Apache 2.0, CC0, or CC-BY 4.0, depending on the voice | No. |
+| Chatterbox multilingual | MIT weights, Python-only | No. Cannot be loaded from Swift. |
+| Apple Speech, Translation, and AVSpeech | Apple's frameworks | Only if the menu item "Apple speech fallback" is turned on. It is off by default. |
+
+Nothing in this table that is GPL is linked into the app. `MacModelStack.linkedGPLRuntimes` is empty and a test checks that.
 
 ## First Codemagic build
 
@@ -30,11 +48,11 @@ What the job runs: Xcode 26.6 on `mac_mini_m2`, XcodeGen, `xcodebuild` for arm64
 
 1. Open the image and drag **Pentecost Box** to Applications. The file on disk is `PentecostBoxNative.app` so it does not replace the Python `PentecostBox.app` if that one is also installed.
 2. Open it. Allow the microphone. The menu-bar flame should say Running.
-3. Choose **Download Speech & Translation...** once, while the Mac is online. Approve the system prompts. Then you can turn Wi-Fi off for a service, apart from the church's own access point.
+3. Choose **Download Models...** once, while the Mac is online. That fetches Whisper, TranslateGemma, and Qwen (about 4.6 GB) and then builds the Metal helper programs. Then you can turn Wi-Fi off for a service, apart from the church's own access point. Apple's speech and translation stay off unless you turn **Apple speech fallback** on.
 4. Open the console from the menu. Set an admin PIN. Leave **Preacher's language** on Auto-detect unless the guess is wrong. English and Brazilian Portuguese are already on, with the other languages.
 5. On a phone on the same Wi-Fi, open the address shown in the menu. You should get the listener page.
 
-If Xcode reports a missing or renamed Speech or Translation symbol, the message will name the line in `AppleBackends.swift` or `AppleModelSetup.swift`. Those are the only files that call the macOS 26 APIs. The engine package underneath does not.
+If Xcode reports a missing or renamed Speech or Translation symbol, the message will name the line in `AppleBackends.swift` or `AppleModelSetup.swift`. Those files run only when the Apple fallback is on. The engine package underneath does not call them. The model download and the helper programs have also not been executed on a Mac yet.
 
 ## Layout
 
