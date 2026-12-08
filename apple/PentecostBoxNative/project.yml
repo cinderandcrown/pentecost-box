@@ -32,8 +32,14 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
     CODE_SIGN_STYLE: Manual
-    DEVELOPMENT_TEAM: ""
     ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+    # Signing inputs for the app target only. apple/scripts/archive-appstore.sh sets the PBOX_* values
+    # on the xcodebuild command line, so Swift package targets never get a team or profile.
+    # Default: ad-hoc ("Sign to Run Locally") with no team. Placeholder team id: YOUR_TEAM_ID.
+    PBOX_CODE_SIGN_IDENTITY: "-"
+    PBOX_TEAM_ID: ""
+    PBOX_PROFILE: ""
+    PBOX_OTHER_CODE_SIGN_FLAGS: ""
 targets:
   PentecostBoxNative:
     type: application
@@ -57,9 +63,6 @@ targets:
         buildPhase: resources
     dependencies:
       - package: PentecostEngine
-    configFiles:
-      Debug: Signing.xcconfig
-      Release: Signing.xcconfig
     postBuildScripts:
       - name: Embed helper programs
         script: '"${SRCROOT}/../scripts/embed-helpers.sh"'
@@ -72,6 +75,10 @@ targets:
         GENERATE_INFOPLIST_FILE: "NO"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_ENTITLEMENTS: PentecostBoxNative.entitlements
+        CODE_SIGN_IDENTITY: "$(PBOX_CODE_SIGN_IDENTITY)"
+        DEVELOPMENT_TEAM: "$(PBOX_TEAM_ID)"
+        PROVISIONING_PROFILE_SPECIFIER: "$(PBOX_PROFILE)"
+        OTHER_CODE_SIGN_FLAGS: "$(PBOX_OTHER_CODE_SIGN_FLAGS)"
         ENABLE_APP_SANDBOX: "YES"
         COMBINE_HIDPI_IMAGES: "YES"
         INSTALL_PATH: /Applications

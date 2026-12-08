@@ -34,30 +34,21 @@ require_cmd xcodegen xcodebuild ditto plutil
 PROJECT_DIR="$APPLE_DIR/PentecostBoxNative"
 ARCHIVE="$BUILD_DIR/$APP_NAME.xcarchive"
 EXPORT_DIR="$BUILD_DIR/export"
-SIGNING_XCCONFIG="$PROJECT_DIR/Signing.generated.xcconfig"
 BUILD_NUMBER="${BUILD_NUMBER:-1}"
 [[ "$BUILD_NUMBER" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]] || die "BUILD_NUMBER must be digits, like 12 or 1.0.12"
 
-cleanup() { rm -f "$SIGNING_XCCONFIG" "${EXPORT_OPTIONS:-}"; }
+cleanup() { rm -f "${EXPORT_OPTIONS:-}"; }
 trap cleanup EXIT
 
+# Signing inputs reach the app target only (see project.yml). Values are not printed.
+signing=()
 if [[ "$MODE" == "unsigned" ]]; then
-  cat > "$SIGNING_XCCONFIG" <<'EOF'
-CODE_SIGN_IDENTITY = -
-CODE_SIGN_STYLE = Manual
-DEVELOPMENT_TEAM =
-PROVISIONING_PROFILE_SPECIFIER =
-EOF
+  signing=(PBOX_CODE_SIGN_IDENTITY=- PBOX_TEAM_ID= PBOX_PROFILE=)
 else
   require_env APPLE_TEAM_ID MAS_PROFILE_NAME APP_CERT_SHA1 INSTALLER_CERT_SHA1
   [[ "$APPLE_TEAM_ID" != "YOUR_TEAM_ID" ]] || die "APPLE_TEAM_ID is still the placeholder"
-  {
-    echo "CODE_SIGN_IDENTITY = $APP_CERT_SHA1"
-    echo "CODE_SIGN_STYLE = Manual"
-    echo "DEVELOPMENT_TEAM = $APPLE_TEAM_ID"
-    echo "PROVISIONING_PROFILE_SPECIFIER = $MAS_PROFILE_NAME"
-    if [[ -n "${KEYCHAIN_PATH:-}" ]]; then echo "OTHER_CODE_SIGN_FLAGS = --keychain $KEYCHAIN_PATH"; fi
-  } > "$SIGNING_XCCONFIG"
+  signing=(PBOX_CODE_SIGN_IDENTITY="$APP_CERT_SHA1" PBOX_TEAM_ID="$APPLE_TEAM_ID" PBOX_PROFILE="$MAS_PROFILE_NAME")
+  if [[ -n "${KEYCHAIN_PATH:-}" ]]; then signing+=(PBOX_OTHER_CODE_SIGN_FLAGS="--keychain $KEYCHAIN_PATH"); fi
 fi
 
 log "Generating the Xcode project"
@@ -74,7 +65,8 @@ xcodebuild archive \
   -archivePath "$ARCHIVE" \
   -derivedDataPath "$BUILD_DIR/xcode-archive" \
   MARKETING_VERSION="$APP_VERSION" \
-  CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
+  CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+  "${signing[@]}"
 
 ARCHIVED_APP="$ARCHIVE/Products/Applications/$APP_NAME.app"
 [[ -d "$ARCHIVED_APP" ]] || die "archive finished but $ARCHIVED_APP is missing"

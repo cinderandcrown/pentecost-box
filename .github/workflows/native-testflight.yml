@@ -1,6 +1,8 @@
 # Native Swift Pentecost Box: Mac App Store build and TestFlight upload.
 # Starts only by hand (Actions tab, once this file is on the default branch) or by pushing a tag
-# named native-testflight-* (works from any branch). Pushing that tag needs Nicholas's yes.
+# (works from any branch; pushing a tag needs Nicholas's yes):
+#   native-appstore-*     archive, sign, and export the Mac App Store .pkg. No upload.
+#   native-testflight-*   the same, then upload to App Store Connect for TestFlight.
 # Every value comes from repository secrets. None exist yet; the first step stops with a clear
 # list of what is missing. Steps for creating them: apple/TESTFLIGHT_CHECKLIST.md.
 # Team id placeholder: YOUR_TEAM_ID. Nothing secret is printed or committed.
@@ -18,7 +20,7 @@ on:
         type: string
         default: ""
   push:
-    tags: ["native-testflight-*"]
+    tags: ["native-appstore-*", "native-testflight-*"]
 
 permissions:
   contents: read
@@ -33,7 +35,7 @@ jobs:
     timeout-minutes: 90
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-      UPLOAD: ${{ github.event_name == 'push' || inputs.upload == true }}
+      UPLOAD: ${{ (github.event_name == 'push' && startsWith(github.ref_name, 'native-testflight-')) || inputs.upload == true }}
       BUILD_NUMBER: ${{ inputs.build_number != '' && inputs.build_number || github.run_number }}
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       MAS_APP_CERT_P12: ${{ secrets.MAS_APP_CERT_P12 }}
