@@ -8,15 +8,23 @@
 # Windows Defender or SmartScreen, and it does not change the firewall. When Pentecost Box first starts, Windows
 # itself asks "Allow access?": tick Private networks only, so phones on the church Wi-Fi can reach it.
 # Safe to run again: it only does what is still missing.
-$ErrorActionPreference = "Stop"
+# Native programs (pip, python) print warnings on stderr; "Stop" would turn those into a failed install, so they are
+# checked by exit code instead. A progress bar makes Invoke-WebRequest many times slower in Windows PowerShell 5.
+$ErrorActionPreference = "Continue"
+$ProgressPreference = "SilentlyContinue"
+$PbArgs = $args
+$script:ExitCode = 0
 $PbHome  = if ($env:PBOX_HOME) { $env:PBOX_HOME } else { Join-Path $env:LOCALAPPDATA "PentecostBox" }
 $RepoZip = "https://codeload.github.com/cinderandcrown/pentecost-box/zip/refs/heads/main"
 function Say($t)  { Write-Host "`n==> $t" -ForegroundColor Yellow }
 function Ok($t)   { Write-Host "    ok $t" -ForegroundColor Green }
-function Write-Stop($t) { Write-Host "`nSTOPPED: $t" -ForegroundColor Red; exit 1 }
+# "exit" would close the volunteer's PowerShell window (and the message with it) when this is run as irm | iex,
+# so a stop is a throw that the wrapper at the bottom catches.
+function Write-Stop($t) { Write-Host "`nSTOPPED: $t" -ForegroundColor Red; $script:ExitCode = 1; throw "PBSTOP" }
 
+try { & {
 Say "Pentecost Box setup (folder: $PbHome)"
-New-Item -ItemType Directory -Force -Path $PbHome | Out-Null
+New-Item -ItemType Directory -Force -Path $PbHome -ErrorAction Stop | Out-Null
 
 # ---- 1. Python 3.10 or newer (the py launcher, or python on PATH)
 function Find-Python {
@@ -56,14 +64,14 @@ if ($PSScriptRoot -and (Test-Path (Join-Path $PSScriptRoot "setup_box.py")) -and
 } else {
   Say "Downloading Pentecost Box"
   $zip = Join-Path $PbHome "app.zip"; $tmp = Join-Path $PbHome "app.new"
-  Invoke-WebRequest -UseBasicParsing -Uri $RepoZip -OutFile $zip
-  if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
-  Expand-Archive -Path $zip -DestinationPath $tmp -Force
+  Invoke-WebRequest -UseBasicParsing -Uri $RepoZip -OutFile $zip -ErrorAction Stop
+  if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp -ErrorAction Stop }
+  Expand-Archive -Path $zip -DestinationPath $tmp -Force -ErrorAction Stop
   $inner = Get-ChildItem $tmp -Directory | Select-Object -First 1
   $Src = Join-Path $PbHome "app"
-  if (Test-Path $Src) { Remove-Item -Recurse -Force $Src }
-  Move-Item $inner.FullName $Src
-  Remove-Item -Recurse -Force $tmp, $zip
+  if (Test-Path $Src) { Remove-Item -Recurse -Force $Src -ErrorAction Stop }
+  Move-Item $inner.FullName $Src -ErrorAction Stop
+  Remove-Item -Recurse -Force $tmp, $zip -ErrorAction Stop
   Ok "program in $Src"
 }
 
@@ -77,10 +85,16 @@ if (-not (Test-Path $VPy)) {
 }
 Say "Installing Pentecost Box into it (a few minutes the first time)"
 & $VPy -m pip install -q --disable-pip-version-check --upgrade pip | Out-Null
+$env:PYTHONWARNINGS = "ignore"
 & $VPy -m pip install -q --disable-pip-version-check $Src
+$env:PYTHONWARNINGS = $null
 if ($LASTEXITCODE -ne 0) { Write-Stop "The Python packages did not install. Check the internet connection and run this again." }
 Ok "Pentecost Box installed"
 
 # ---- 4. hardware, models, Ollama, settings, shortcut, start (shared with Mac and Linux)
-& $VPy (Join-Path $Src "install\easy\setup_box.py") --home $PbHome @args
-exit $LASTEXITCODE
+& $VPy (Join-Path $Src "install\easy\setup_box.py") --home $PbHome @PbArgs
+$script:ExitCode = $LASTEXITCODE
+} } catch {
+  if ($_.Exception.Message -ne "PBSTOP") { Write-Host "`nSTOPPED: $($_.Exception.Message)" -ForegroundColor Red; $script:ExitCode = 1 }
+}
+if ($PSCommandPath) { exit $script:ExitCode }

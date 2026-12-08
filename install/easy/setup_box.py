@@ -70,7 +70,11 @@ def ask(question, args, default=True):
         return default
     if not sys.stdin or not sys.stdin.isatty():
         return default
-    a = input(f"    {question} [{'Y/n' if default else 'y/N'}] ").strip().lower()
+    try:
+        a = input(f"    {question} [{'Y/n' if default else 'y/N'}] ").strip().lower()
+    except EOFError:                       # no keyboard attached (a script, a remote session): use the default
+        print()
+        return default
     return default if not a else a.startswith("y")
 
 
@@ -163,6 +167,28 @@ def make_plan(args, tier):
     if tier == "test" and not args.no_voices:
         voices = voices[:1]
     return {"tier": tier, **t, "langs": langs, "voices": voices}
+
+
+def port_in_use(port):
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=1):
+            return True
+    except OSError:
+        return False
+
+
+def check_port(home, port):
+    """Pentecost Box from an earlier run of this installer may already be on the port (fine: it is reused).
+    Anything else on the port means the new box would never start, while the installer would still say it is ready."""
+    if not port_in_use(port):
+        return
+    try:
+        ours = json.loads((home / "install.json").read_text("utf-8")).get("port") == port
+    except Exception:
+        ours = False
+    if not ours:
+        stop(f"Port {port} is already in use by another program (maybe another Pentecost Box). "
+             f"Close it, or run the installer again with another port, for example:  --port {port + 1}")
 
 
 def show_plan(p, info, home, port):
@@ -445,14 +471,14 @@ def toml_str(s):
     return json.dumps(str(s))
 
 
-def write_settings(p, home, data, port, bind, wdir):
+def write_settings(p, home, data, port, bind, wdir, https=True):
     say("Writing the settings")
     data.mkdir(parents=True, exist_ok=True)
     site = data / "site.toml"
     lines = ["# Written by install/easy/setup_box.py. Run the installer again to rewrite it.",
              "# Your own choices from the control screen are kept separately (overrides.json).",
              "[box]", 'profile = "easy"', f"install_dir = {toml_str(home.as_posix())}", f"http_port = {port}",
-             f"host = {toml_str(bind)}", "", "[asr]",
+             f"host = {toml_str(bind)}"] + ([] if https else ["https = false"]) + ["", "[asr]",
              f"model = {toml_str(p['whisper'])}", f"model_path = {toml_str(wdir.as_posix())}",
              f"device = {toml_str(p['device'])}", f"compute_type = {toml_str(p['compute'])}", "", "[mt]"]
     if p["mt"]:
@@ -491,13 +517,33 @@ if (-not $up) {{
 }}
 Start-Process "{url}"
 """, "utf-8")
+        stop_ps = home / "Stop Pentecost Box.ps1"
+        stop_ps.write_text(f"""# Stops Pentecost Box on port {port} (made by the installer). Ollama and everything else keeps running.
+$conn = Get-NetTCPConnection -LocalPort {port} -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $conn) {{ Write-Host "Pentecost Box was not running."; exit 0 }}
+$proc = Get-CimInstance Win32_Process -Filter "ProcessId=$($conn.OwningProcess)"
+if ($proc.CommandLine -notmatch "pentecost_box") {{ Write-Host "Port {port} is used by another program, so nothing was stopped."; exit 1 }}
+Stop-Process -Id $conn.OwningProcess -Force
+Write-Host "Pentecost Box stopped."
+""", "utf-8")
         if not args.no_shortcut:
-            desktop = Path(os.environ.get("USERPROFILE", str(Path.home()))) / "Desktop"
-            ps = (f"$s=(New-Object -ComObject WScript.Shell).CreateShortcut('{desktop / 'Pentecost Box.lnk'}');"
-                  f"$s.TargetPath='powershell.exe';$s.Arguments='-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"{start}\"';"
-                  f"$s.WorkingDirectory='{home}';$s.Save()")
-            subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True)
-            ok("shortcut \"Pentecost Box\" on the desktop")
+            # the Desktop is often moved into OneDrive, so ask Windows where it is (it is not always C:\\Users\\<name>\\Desktop)
+            where = run_out(["powershell", "-NoProfile", "-Command", "[Environment]::GetFolderPath('Desktop')"])
+            desktop = Path(where) if where else Path(os.environ.get("USERPROFILE", str(Path.home()))) / "Desktop"
+            made = []
+            for name, script in (("Pentecost Box", start), ("Stop Pentecost Box", stop_ps)):
+                lnk = desktop / f"{name}.lnk"
+                ps = (f"$s=(New-Object -ComObject WScript.Shell).CreateShortcut('{str(lnk).replace(chr(39), chr(39) * 2)}');"
+                      f"$s.TargetPath='powershell.exe';$s.Arguments='-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"{script}\"';"
+                      f"$s.WorkingDirectory='{str(home).replace(chr(39), chr(39) * 2)}';$s.Save()")
+                subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True)
+                if lnk.exists():
+                    made.append(name)
+            if made:
+                ok(f"desktop shortcuts: {', '.join(made)} (in {desktop})")
+            else:
+                note(f"could not make a desktop shortcut in {desktop}. Open the {home} folder and use "
+                     f"'Start Pentecost Box.ps1' (right-click, Run with PowerShell) instead.")
         return start
     start = home / "start.sh"
     cuda_libs = ('for d in "$VENV"/lib/python3*/site-packages/nvidia/*/lib; do [ -d "$d" ] && LD="$d:$LD"; done\n'
@@ -598,6 +644,7 @@ def main(argv=None):
     ap.add_argument("--tier", choices=[t for t in TIERS if t != "test"], help="override the automatic choice")
     ap.add_argument("--whisper", choices=list(LOCK["whisper"]), help="override the speech model size")
     ap.add_argument("--no-voices", action="store_true", help="captions only, no Piper voices")
+    ap.add_argument("--no-https", action="store_true", help="do not open the second (HTTPS, port 8443) address that lets a phone be the pulpit microphone")
     ap.add_argument("--dry-run", action="store_true", help="check the computer and show the plan; change nothing")
     ap.add_argument("--test", action="store_true", help="small test install: tiny model, stand-in translator, no Ollama")
     ap.add_argument("--yes", "-y", action="store_true", help="do not ask; accept the defaults")
@@ -611,6 +658,7 @@ def main(argv=None):
     info, tier = check_computer(args, home)
     plan = make_plan(args, tier)
     show_plan(plan, info, home, args.port)
+    check_port(home, args.port)
     if args.dry_run:
         say("Dry run: nothing was changed.")
         return 0
@@ -621,7 +669,7 @@ def main(argv=None):
     wdir = download_models(plan, home)
     if plan["mt"]:
         ensure_ollama(plan, args, home)
-    write_settings(plan, home, data, args.port, args.bind, wdir)
+    write_settings(plan, home, data, args.port, args.bind, wdir, https=not args.no_https)
     if args.docker:      # the container's command starts the server next (see install/docker/compose.yaml)
         say("Set up. Starting Pentecost Box.")
         return 0

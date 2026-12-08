@@ -101,3 +101,40 @@ def test_compose_files_parse():
     d = yaml.safe_load((ROOT / "install" / "docker" / "compose.yaml").read_text())
     assert "8090:8090" in d["services"]["box"]["ports"]
     assert "ports" not in d["services"]["ollama"]           # Ollama is not published on the network
+
+
+def test_ask_without_a_keyboard_uses_the_default(monkeypatch):
+    class Tty:
+        def isatty(self): return True
+    monkeypatch.setattr(sb.sys, "stdin", Tty())
+    monkeypatch.setattr("builtins.input", lambda *_: (_ for _ in ()).throw(EOFError()))
+    assert sb.ask("Go ahead?", A(yes=False)) is True
+
+
+def test_busy_port_stops_unless_it_is_our_own_earlier_install(tmp_path, monkeypatch):
+    monkeypatch.setattr(sb, "port_in_use", lambda port: True)
+    with pytest.raises(SystemExit):
+        sb.check_port(tmp_path, 8090)                       # someone else is on the port
+    (tmp_path / "install.json").write_text(json.dumps({"port": 8090}))
+    sb.check_port(tmp_path, 8090)                           # our own earlier run: fine, it is reused
+    with pytest.raises(SystemExit):
+        sb.check_port(tmp_path, 8091)
+    monkeypatch.setattr(sb, "port_in_use", lambda port: False)
+    sb.check_port(tmp_path / "nothing", 8090)
+
+
+def test_no_https_option_is_written_and_loads(tmp_path):
+    plan = sb.make_plan(A(), "cpu")
+    wdir = tmp_path / "w"
+    sb.write_settings(plan, tmp_path, tmp_path / "data", 8090, "0.0.0.0", wdir, https=False)
+    assert load_settings(None, str(tmp_path / "data")).box.https is False
+    sb.write_settings(plan, tmp_path, tmp_path / "data", 8090, "0.0.0.0", wdir)
+    assert load_settings(None, str(tmp_path / "data")).box.https is True
+
+
+def test_windows_installer_does_not_exit_the_users_window_or_stop_on_pip_warnings():
+    text = (ROOT / "install" / "easy" / "install.ps1").read_text("utf-8")
+    assert '$ErrorActionPreference = "Continue"' in text and '$ProgressPreference = "SilentlyContinue"' in text
+    code = [l for l in text.splitlines() if not l.lstrip().startswith("#")]
+    exits = [l for l in code if "exit " in l]
+    assert len(exits) == 1 and "if ($PSCommandPath) { exit" in exits[0]            # only when run as a file, never via irm | iex

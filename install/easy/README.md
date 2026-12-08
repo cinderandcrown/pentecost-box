@@ -22,7 +22,7 @@ PentecostBox/
   ollama/      Linux only: Ollama for this user (pinned release, checked); Mac and Windows use the normal Ollama app
   data/        site.toml (written by the installer), your settings, PIN, saved services (encrypted)
   logs/        server.log
-  start.sh / stop.sh  or  "Start Pentecost Box.ps1"
+  start.sh / stop.sh  or  "Start Pentecost Box.ps1" / "Stop Pentecost Box.ps1" (Windows)
 ```
 
 Plus a desktop shortcut (Windows `.lnk`, Mac `.command`, Linux `.desktop` in the menu and on the desktop).
@@ -57,13 +57,14 @@ see [docs/NATURAL_VOICES.md](../../docs/NATURAL_VOICES.md).
 --whisper SIZE   large-v3-turbo | small | tiny
 --langs LIST     listener languages, default en,es,pt-BR,fa,ar
 --no-voices      captions only
+--no-https       do not open the second address (HTTPS, port 8443) that lets a phone be the pulpit microphone
 --port 8090      web port (phones open http://<address>:8090/)
 --bind 0.0.0.0   127.0.0.1 = only this computer can open it
 --no-start --no-browser --no-shortcut
 --test           small test install: Whisper tiny, stand-in translator, no Ollama (for checking the installer)
 ```
 
-Windows: `install.ps1 --dry-run`. Mac/Linux: `bash install/easy/install.sh --dry-run`.
+Windows: `install.ps1 --dry-run` (from the one-liner: `& ([scriptblock]::Create((irm <install.ps1 URL>))) --dry-run`). Mac/Linux: `bash install/easy/install.sh --dry-run`.
 
 ## Tested
 

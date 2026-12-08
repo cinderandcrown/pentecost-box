@@ -55,6 +55,11 @@ irm https://raw.githubusercontent.com/cinderandcrown/pentecost-box/main/install/
 curl -fsSL https://raw.githubusercontent.com/cinderandcrown/pentecost-box/main/install/easy/install.sh | bash
 ```
 
+No PowerShell? On the project page on GitHub press **Code, Download ZIP**, right-click the ZIP and choose
+**Extract All**, open the folder, then double-click **Install Pentecost Box (Windows).cmd** in the *install\easy* folder.
+If Windows says **"Windows protected your PC"**, press **More info, Run anyway**. The program is open source and you
+can read every line of it.
+
 Already downloaded the project? Run `install\easy\install.ps1` (Windows; or double-click
 `install\easy\Install Pentecost Box (Windows).cmd`) or `bash install/easy/install.sh` (Mac, Linux).
 
@@ -64,7 +69,7 @@ What it does, in plain words:
 2. Picks the right speech and translation models for it, and tells you before it starts.
 3. Downloads them (several GB) and checks every file, so a broken download is caught.
 4. Installs **Ollama**, the free program that runs the translator on your computer, if you do not have it.
-5. Puts a **Pentecost Box** shortcut on your desktop, starts it, and opens the control screen.
+5. Puts a **Pentecost Box** shortcut on your desktop (on Windows also a **Stop Pentecost Box** one), starts it, and opens the control screen.
 
 Questions you may see:
 
@@ -74,7 +79,9 @@ Questions you may see:
 - **"Install Ollama now?"** Press Enter for yes.
 
 You can run the same command again at any time. It only does what is missing. To see the plan without changing
-anything, add `--dry-run` (Mac/Linux: `bash install/easy/install.sh --dry-run`).
+anything, add `--dry-run` (Windows, from the downloaded folder: `install\easy\install.ps1 --dry-run`; Mac/Linux: `bash install/easy/install.sh --dry-run`).
+Windows, without downloading first: `& ([scriptblock]::Create((irm https://raw.githubusercontent.com/cinderandcrown/pentecost-box/main/install/easy/install.ps1))) --dry-run`.
+If something else already uses port 8090 (for example another Pentecost Box), the installer says so; add `--port 8091` to use another port.
 
 Prefer Docker on a Linux server? See [install/docker](../install/docker/README.md).
 
@@ -128,8 +135,10 @@ Watch it done: [Run a Sunday service](tutorials/02-sunday-service.md) and [Liste
 
 **Start fresh:** run the install command again. Your PIN, settings and saved services are kept.
 
+**Stop it completely:** on Windows double-click **Stop Pentecost Box** on the desktop. Closing the browser tab does not stop it.
+
 **Remove it:** delete the `PentecostBox` folder (Windows: `%LOCALAPPDATA%\PentecostBox`; Mac/Linux: `~/PentecostBox`)
-and the desktop shortcut. Ollama is removed like any other program (Linux: it lives inside the same folder).
+and the desktop shortcuts. Ollama is removed like any other program (Linux: it lives inside the same folder).
 
 ---
 
