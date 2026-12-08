@@ -77,3 +77,10 @@ apple/**/*.xcodeproj/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Signing material is never committed (native Mac app)
+apple/PentecostBoxNative/Signing.generated.xcconfig
+*.p8
+*.p12
+*.provisionprofile
+*.mobileprovision

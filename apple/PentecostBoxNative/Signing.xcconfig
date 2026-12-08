@@ -1,0 +1,4 @@
+// Signing for the app target only. Swift package targets never see these settings.
+// apple/scripts/archive-appstore.sh writes Signing.generated.xcconfig next to this file for each build.
+// That file is git-ignored. Never commit a real team id; the placeholder is YOUR_TEAM_ID.
+#include? "Signing.generated.xcconfig"

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	  Template. apple/scripts/archive-appstore.sh copies it to a temp file and fills in
+	  YOUR_TEAM_ID, YOUR_PROFILE_NAME, YOUR_APP_CERT_SHA1, YOUR_INSTALLER_CERT_SHA1 and EXPORT_DESTINATION
+	  from the build environment. The filled copy is never committed.
+	-->
+	<key>method</key>
+	<string>app-store-connect</string>
+	<key>destination</key>
+	<string>EXPORT_DESTINATION</string>
+	<key>teamID</key>
+	<string>YOUR_TEAM_ID</string>
+	<key>signingStyle</key>
+	<string>manual</string>
+	<key>signingCertificate</key>
+	<string>YOUR_APP_CERT_SHA1</string>
+	<key>installerSigningCertificate</key>
+	<string>YOUR_INSTALLER_CERT_SHA1</string>
+	<key>provisioningProfiles</key>
+	<dict>
+		<key>com.cinderandcrown.pentecostbox.native</key>
+		<string>YOUR_PROFILE_NAME</string>
+	</dict>
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
+	<key>uploadSymbols</key>
+	<true/>
+</dict>
+</plist>

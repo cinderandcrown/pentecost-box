@@ -65,7 +65,7 @@ public enum MacModelStack {
             gpl: false,
             linkedIntoApp: false,
             loads: "ggml-large-v3-turbo-q5_0.bin",
-            note: "Metal whisper-server, the same program the Python Mac profile starts. Built from tag v1.9.6. Not linked into the app."
+            note: "Metal whisper-server built from tag v1.9.6 as a static program and shipped inside the app in Contents/Helpers. A separate program. Not linked into the app."
         ),
         Runtime(
             id: "llama.cpp",
@@ -73,7 +73,7 @@ public enum MacModelStack {
             gpl: false,
             linkedIntoApp: false,
             loads: "translategemma-4b-it.Q4_K_M.gguf and Qwen3-1.7B-Q8_0.gguf",
-            note: "Metal llama-server from the pinned llama.cpp macOS arm64 release (b13046). Not linked into the app."
+            note: "Metal llama-server from the pinned llama.cpp macOS arm64 release (b13046), shipped inside the app in Contents/Helpers. A separate program. Not linked into the app."
         ),
         Runtime(
             id: "sherpa-onnx",
@@ -81,7 +81,7 @@ public enum MacModelStack {
             gpl: false,
             linkedIntoApp: false,
             loads: "Kokoro-82M ONNX, with a lexicon. espeak-ng is not included.",
-            note: "Version 2.0.3 macOS arm64 build, downloaded and started as its own program. Not linked into the app."
+            note: "Version 2.0.3 macOS arm64 build, shipped inside the app in Contents/Helpers and started as its own program. Not linked into the app."
         ),
         Runtime(
             id: "piper",
@@ -136,30 +136,59 @@ public enum MacModelStack {
         public var healthURL: String
     }
 
-    /// Command lines for the helper programs. They listen on 127.0.0.1 only.
+    /// The original three-model stack, as a selection.
+    public static let classicSelection = ModelSelection(
+        speech: "whisper-large-v3-turbo-q5", translation: "translategemma-4b-q4km", assistant: "qwen3-1.7b-q8", voice: "kokoro-82m")
+
+    /// Command lines for the helper programs with the original stack. They listen on 127.0.0.1 only.
     public static func launches(dataDirectory: URL) -> [Launch] {
-        let bin = dataDirectory.appendingPathComponent("bin").path
-        let models = dataDirectory.appendingPathComponent("models").path
-        return [
-            Launch(
+        launches(dataDirectory: dataDirectory, selection: classicSelection)
+    }
+
+    /// Command lines for the models picked in the app. Apple and Off stages start nothing.
+    public static func launches(dataDirectory: URL, selection: ModelSelection) -> [Launch] {
+        let whisper = HelperPrograms.url("whisper-server", dataDirectory: dataDirectory).path
+        let llama = HelperPrograms.url("llama-server", dataDirectory: dataDirectory).path
+        func modelPath(_ stage: ModelStage, _ runner: ModelRunner) -> String? {
+            guard let option = selection.option(for: stage), option.runner == runner, let file = option.files.first else { return nil }
+            return fileURL(dataDirectory: dataDirectory, relativePath: file.relativePath)?.path
+        }
+        var out: [Launch] = []
+        if let model = modelPath(.speech, .whisperServer) {
+            out.append(Launch(
                 name: "speech",
-                executable: bin + "/whisper-server",
-                arguments: ["-m", models + "/whisper/ggml-large-v3-turbo-q5_0.bin", "--host", "127.0.0.1", "--port", "\(whisperPort)", "-t", "4"],
+                executable: whisper,
+                arguments: ["-m", model, "--host", "127.0.0.1", "--port", "\(whisperPort)", "-t", "4"],
                 healthURL: "http://127.0.0.1:\(whisperPort)/"
-            ),
-            Launch(
+            ))
+        }
+        if let model = modelPath(.translation, .llamaServer) {
+            out.append(Launch(
                 name: "translator",
-                executable: bin + "/llama-server",
-                arguments: ["-m", models + "/mt/translategemma-4b-it.Q4_K_M.gguf", "--host", "127.0.0.1", "--port", "\(translatorPort)", "-ngl", "99", "-c", "4096", "-np", "2"],
+                executable: llama,
+                arguments: ["-m", model, "--host", "127.0.0.1", "--port", "\(translatorPort)", "-ngl", "99", "-c", "4096", "-np", "2"],
                 healthURL: "http://127.0.0.1:\(translatorPort)/health"
-            ),
-            Launch(
+            ))
+        }
+        if let model = modelPath(.assistant, .llamaServer) {
+            out.append(Launch(
                 name: "assistant",
-                executable: bin + "/llama-server",
-                arguments: ["-m", models + "/llm/Qwen3-1.7B-Q8_0.gguf", "--host", "127.0.0.1", "--port", "\(assistantPort)", "-ngl", "99", "-c", "4096", "-np", "1"],
+                executable: llama,
+                arguments: ["-m", model, "--host", "127.0.0.1", "--port", "\(assistantPort)", "-ngl", "99", "-c", "4096", "-np", "1"],
                 healthURL: "http://127.0.0.1:\(assistantPort)/health"
-            ),
-        ]
+            ))
+        }
+        return out
+    }
+
+    /// Which model file a launch needs, so the app can skip a launch whose file is not downloaded.
+    public static func option(forLaunch name: String, selection: ModelSelection) -> ModelOption? {
+        switch name {
+        case "speech": return selection.option(for: .speech)
+        case "translator": return selection.option(for: .translation)
+        case "assistant": return selection.option(for: .assistant)
+        default: return nil
+        }
     }
 }
 

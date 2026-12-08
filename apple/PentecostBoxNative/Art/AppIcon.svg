@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2e2e2e"/><stop offset="1" stop-color="#1a1a1a"/>
+    </linearGradient>
+    <linearGradient id="outer" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#e68a33"/><stop offset="0.6" stop-color="#f29a2e"/><stop offset="1" stop-color="#f7b82d"/>
+    </linearGradient>
+    <linearGradient id="mid" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#f7b82d"/><stop offset="1" stop-color="#ffd76a"/>
+    </linearGradient>
+    <linearGradient id="core" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#fffbd6"/><stop offset="1" stop-color="#ffe9a0"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <path fill="url(#outer)" d="M512 196 C 548 286, 640 352, 682 448 C 724 544, 712 660, 652 732 C 614 778, 564 806, 512 808 C 452 806, 398 776, 362 726 C 312 656, 310 566, 344 490 C 366 442, 398 408, 414 356 C 440 400, 452 432, 456 470 C 486 400, 508 300, 512 196 Z"/>
+  <path fill="url(#mid)" d="M520 360 C 552 440, 622 500, 630 590 C 638 670, 598 744, 512 768 C 440 760, 396 704, 394 640 C 392 584, 420 548, 444 512 C 456 546, 466 566, 478 580 C 494 520, 512 440, 520 360 Z"/>
+  <path fill="url(#core)" d="M514 540 C 540 590, 576 630, 574 682 C 572 728, 546 756, 512 760 C 478 756, 452 730, 452 690 C 452 652, 480 618, 496 590 C 504 610, 508 624, 510 636 C 514 604, 514 574, 514 540 Z"/>
+</svg>

@@ -3,7 +3,7 @@ import Foundation
 /// Spoken voice for the native Mac app.
 ///
 /// Kokoro-82M (Apache-2.0 weights) runs in sherpa-onnx 2.0.3, which removed espeak-ng.
-/// The helper program is downloaded. It is not linked into this app.
+/// The helper program ships inside the app as a separate program. It is not linked into this app.
 /// English pronunciations come from Misaki's US gold list (Apache-2.0).
 /// Spanish and Brazilian Portuguese are rules written here. They do not call espeak.
 public enum KokoroVoice {
@@ -90,10 +90,22 @@ public enum KokoroVoice {
         dataDirectory.appendingPathComponent("bin/sherpa", isDirectory: true)
     }
 
+    /// The bundled program, or bin/sherpa in the data folder when no bundle is set.
+    public static func executable(_ dataDirectory: URL) -> URL {
+        HelperPrograms.url("sherpa-onnx-offline-tts", dataDirectory: dataDirectory)
+    }
+
+    /// Model files and program are both present.
     public static func ready(_ dataDirectory: URL) -> Bool {
+        guard FileManager.default.isExecutableFile(atPath: executable(dataDirectory).path) else { return false }
+        return modelReady(dataDirectory)
+    }
+
+    /// The downloaded voice files are all present with the expected sizes, and espeak-ng data is not.
+    public static func modelReady(_ dataDirectory: URL) -> Bool {
         let model = modelDirectory(dataDirectory)
-        let bin = binaryDirectory(dataDirectory).appendingPathComponent("sherpa-onnx-offline-tts")
-        guard FileManager.default.isExecutableFile(atPath: bin.path) else { return false }
+        let lexicon = dataDirectory.appendingPathComponent(englishLexicon.relativePath)
+        if ModelStore.fileSize(lexicon) != englishLexicon.bytes { return false }
         for (name, bytes) in keptModelBytes {
             let url = model.appendingPathComponent(name)
             let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? -1
@@ -129,8 +141,11 @@ public enum KokoroVoice {
     public static func command(dataDirectory: URL, lexicon: URL, wav: URL, text: String, language: String) -> Command? {
         guard let speaker = speakers[language] else { return nil }
         let root = modelDirectory(dataDirectory)
-        let binDir = binaryDirectory(dataDirectory)
-        let executable = binDir.appendingPathComponent("sherpa-onnx-offline-tts").path
+        let program = executable(dataDirectory)
+        let binDir = program.deletingLastPathComponent()
+        let libraries = HelperPrograms.directory != nil
+            ? binDir.deletingLastPathComponent().appendingPathComponent("Frameworks")
+            : binDir.appendingPathComponent("lib")
         let arguments = [
             "--kokoro-model=\(root.appendingPathComponent("model.onnx").path)",
             "--kokoro-voices=\(root.appendingPathComponent("voices.bin").path)",
@@ -141,7 +156,7 @@ public enum KokoroVoice {
             "--output-filename=\(wav.path)",
             text,
         ]
-        return Command(executable: executable, arguments: arguments, libraryDirectory: binDir.appendingPathComponent("lib").path)
+        return Command(executable: program.path, arguments: arguments, libraryDirectory: libraries.path)
     }
 
     /// Place the sherpa-onnx program and its libraries under bin/sherpa. Does not copy espeak data.

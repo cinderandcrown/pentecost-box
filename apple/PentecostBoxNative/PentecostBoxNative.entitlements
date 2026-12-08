@@ -3,12 +3,21 @@
 <plist version="1.0">
 <dict>
 	<!--
-	  The native app opens the microphone itself. There is no bundled Python
-	  and no second process that needs its own entitlements.
-	  Hardened runtime is turned on at signing time.
-	  No App Sandbox: the app listens on the church Wi-Fi and reads
-	  ~/Library/Application Support/PentecostBox.
+	  Used for both the Mac App Store / TestFlight build and the Developer ID disk image.
+	  App Sandbox: models, settings, and logs live in the app's container
+	  (~/Library/Containers/com.cinderandcrown.pentecostbox.native/Data/Library/...).
+	  network.server: phones on the church Wi-Fi open the listener page served by this app.
+	  network.client: model downloads, and the app talking to its helper programs on 127.0.0.1.
+	  device.audio-input: the sermon microphone.
+	  Helper programs are signed separately with Helpers.entitlements and inherit this sandbox.
+	  No JIT, no unsigned memory, no library-validation exception, no user-selected files.
 	-->
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<key>com.apple.security.network.server</key>
+	<true/>
+	<key>com.apple.security.network.client</key>
+	<true/>
 	<key>com.apple.security.device.audio-input</key>
 	<true/>
 </dict>

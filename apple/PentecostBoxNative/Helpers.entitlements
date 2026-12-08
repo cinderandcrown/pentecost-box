@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	  For the helper programs in Contents/Helpers (whisper-server, llama-server, sherpa-onnx-offline-tts).
+	  They are started by the app and inherit its sandbox: network server/client on 127.0.0.1,
+	  and read/write access to the app's own container where models are stored.
+	  App Store rules allow only these two keys together.
+	-->
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<key>com.apple.security.inherit</key>
+	<true/>
+</dict>
+</plist>

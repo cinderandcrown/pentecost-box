@@ -16,8 +16,6 @@
 	<string>Pentecost Box</string>
 	<key>CFBundleIconName</key>
 	<string>AppIcon</string>
-	<key>CFBundleIconFile</key>
-	<string>AppIcon</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -34,6 +32,8 @@
 	</array>
 	<key>LSUIElement</key>
 	<true/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright 2026 Cinder and Crown LLC. Licensed under the Apache License 2.0.</string>
 	<key>NSMicrophoneUsageDescription</key>

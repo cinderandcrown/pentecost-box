@@ -19,18 +19,25 @@ struct PentecostBoxNativeApp: App {
                 .accessibilityLabel("Pentecost Box, \(host.statusText)")
         }
         .menuBarExtraStyle(.menu)
+
+        Window("Pentecost Box Models", id: "models") {
+            ModelsView()
+        }
+        .windowResizability(.contentMinSize)
+        .defaultSize(width: 720, height: 720)
     }
 }
 
 struct NativeMenu: View {
     @ObservedObject var host: NativeHost
-    @ObservedObject private var models = LocalModelDownload.shared
+    @ObservedObject private var models = ModelManager.shared
     @ObservedObject private var appleModels = AppleModelSetup.shared
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         Text("Pentecost Box: \(host.statusText)")
             .foregroundStyle(host.statusColor)
-        Text(host.usesAppleFallback ? "Optional Apple speech and translation" : "Whisper and TranslateGemma on this Mac")
+        Text(modelLine)
             .font(.caption)
             .foregroundStyle(.secondary)
 
@@ -60,15 +67,12 @@ struct NativeMenu: View {
 
         Divider()
 
-        Text(models.statusText)
-        Button(models.needsSetup ? "Download Models..." : "Check Models...") {
-            models.start()
+        Text(models.menuSummary)
+        Button("Choose Models...") {
+            openWindow(id: "models")
+            NSApplication.shared.activate()
         }
-        .disabled(models.isRunning)
-        Button(host.usesAppleFallback ? "Apple speech fallback: on" : "Apple speech fallback: off") {
-            host.setAppleFallback(!host.usesAppleFallback)
-        }
-        if host.usesAppleFallback {
+        if host.usesAppleModels {
             Button("Download Apple Languages...") { appleModels.start() }
                 .disabled(appleModels.isRunning)
         }
@@ -82,11 +86,17 @@ struct NativeMenu: View {
         Button("About Pentecost Box") {
             NSApplication.shared.orderFrontStandardAboutPanel(options: [
                 .applicationName: "Pentecost Box",
-                .credits: NSAttributedString(string: "Fire from Heaven.\nOffline live sermon translation.\nWhisper, TranslateGemma, and Qwen on this Mac."),
+                .credits: NSAttributedString(string: "Fire from Heaven.\nOffline live sermon translation.\nModels run on this Mac.\nCinder and Crown LLC. Apache License 2.0."),
             ])
         }
         Button("Quit Pentecost Box") { NSApplication.shared.terminate(nil) }
             .keyboardShortcut("q")
+    }
+
+    private var modelLine: String {
+        let pick = models.selection
+        let names = [ModelStage.speech, .translation].compactMap { pick.option(for: $0)?.name }
+        return names.joined(separator: " + ")
     }
 
     private func reveal(_ url: URL) {

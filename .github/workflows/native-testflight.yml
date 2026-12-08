@@ -1,0 +1,85 @@
+# Native Swift Pentecost Box: Mac App Store build and TestFlight upload.
+# Starts only by hand (Actions tab, once this file is on the default branch) or by pushing a tag
+# named native-testflight-* (works from any branch). Pushing that tag needs Nicholas's yes.
+# Every value comes from repository secrets. None exist yet; the first step stops with a clear
+# list of what is missing. Steps for creating them: apple/TESTFLIGHT_CHECKLIST.md.
+# Team id placeholder: YOUR_TEAM_ID. Nothing secret is printed or committed.
+name: Native Mac app to TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Upload to App Store Connect (TestFlight). Off = build and export the .pkg only."
+        type: boolean
+        default: false
+      build_number:
+        description: "Build number (blank = this workflow's run number)"
+        type: string
+        default: ""
+  push:
+    tags: ["native-testflight-*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-testflight
+  cancel-in-progress: false
+
+jobs:
+  testflight:
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      UPLOAD: ${{ github.event_name == 'push' || inputs.upload == true }}
+      BUILD_NUMBER: ${{ inputs.build_number != '' && inputs.build_number || github.run_number }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      MAS_APP_CERT_P12: ${{ secrets.MAS_APP_CERT_P12 }}
+      MAS_APP_CERT_PASSWORD: ${{ secrets.MAS_APP_CERT_PASSWORD }}
+      MAS_INSTALLER_CERT_P12: ${{ secrets.MAS_INSTALLER_CERT_P12 }}
+      MAS_INSTALLER_CERT_PASSWORD: ${{ secrets.MAS_INSTALLER_CERT_PASSWORD }}
+      MAS_PROVISIONING_PROFILE: ${{ secrets.MAS_PROVISIONING_PROFILE }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Check that every secret exists (names only, values never printed)
+        run: |
+          if [ "$UPLOAD" = "true" ]; then apple/scripts/testflight-preflight.sh --upload; else apple/scripts/testflight-preflight.sh; fi
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Restore helper programs
+        id: helpers-cache
+        uses: actions/cache@v4
+        with:
+          path: apple/build/helpers
+          key: native-helpers-${{ runner.os }}-xcode26.6-${{ hashFiles('apple/scripts/versions.env', 'apple/scripts/build-helpers.sh') }}
+
+      - name: Build helper programs
+        if: steps.helpers-cache.outputs.cache-hit != 'true'
+        run: apple/scripts/build-helpers.sh
+
+      - name: Archive, sign for the Mac App Store, export the .pkg (and upload)
+        env:
+          PBOX_REQUIRE_HELPERS: "1"
+        run: |
+          if [ "$UPLOAD" = "true" ]; then apple/scripts/testflight-ci.sh --upload; else apple/scripts/testflight-ci.sh; fi
+
+      - name: Keep the exported package
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PentecostBoxNative-appstore-${{ env.BUILD_NUMBER }}
+          path: apple/build/export/*.pkg
+          retention-days: 14
+          if-no-files-found: error

@@ -13,6 +13,12 @@ public final class BoxRuntime {
     public var settings: BoxSettings
     public let engine: LiveEngine
     public var audioMeter: AudioMetering?
+    /// The model picked for each stage. Saved in models.json.
+    public private(set) var modelSelection: ModelSelection
+    public var memoryBytes: UInt64 = ProcessInfo.processInfo.physicalMemory
+    /// The Mac app installs Apple speech, translation, and voice here when they are picked.
+    /// It runs at the end of every applyEngineBackends().
+    public var platformBackends: ((BoxRuntime) -> Void)?
     public var audioDevices: () -> [[String: Any]] = {
         [["index": 0, "name": "Default input", "inputs": 1, "outputs": 0, "hdmi": false]]
     }
@@ -38,6 +44,9 @@ public final class BoxRuntime {
         self.webRoot = webRoot
         self.builtinGlossary = BuiltinGlossary.directory()
         self.settings = BoxSettings.load(dataDirectory: dataDirectory)
+        self.modelSelection = ModelSelection.load(dataDirectory: dataDirectory,
+                                                  memoryBytes: ProcessInfo.processInfo.physicalMemory,
+                                                  legacyEngine: settings.box.engine)
         self.engine = LiveEngine(mode: settings.box.sourceLanguage, enabled: settings.languages.enabled)
         self.server = HTTPServer()
         self.server.runtime = self
@@ -55,19 +64,49 @@ public final class BoxRuntime {
         }
     }
 
-    /// The default engine talks to local Whisper and TranslateGemma. Apple backends are installed by the app only when the setting says so.
+    /// Connects each stage to the model picked for it. Whisper and llama.cpp stages talk to the bundled
+    /// helper programs. Apple stages are installed by the app through platformBackends.
     public func applyEngineBackends() {
-        if settings.box.engine == "apple" { return }
         let directory = dataDirectory
-        let speechFile = MacModelStack.requiredModels[0]
-        let translationFile = MacModelStack.requiredModels[1]
-        engine.speech = FileGatedSpeech(inner: WhisperServerSpeech(), ready: {
-            MacModelStack.installed(speechFile, dataDirectory: directory)
-        })
-        engine.translator = FileGatedTranslator(inner: GemmaServerTranslator(), ready: {
-            MacModelStack.installed(translationFile, dataDirectory: directory)
-        })
-        engine.speaker = KokoroSpeaker(dataDirectory: directory)
+        if let speech = modelSelection.option(for: .speech), speech.runner == .whisperServer {
+            engine.speech = FileGatedSpeech(inner: WhisperServerSpeech(), ready: {
+                ModelStore.status(speech, dataDirectory: directory) == .installed
+            })
+        }
+        if let translation = modelSelection.option(for: .translation), translation.runner == .llamaServer {
+            engine.translator = FileGatedTranslator(inner: GemmaServerTranslator(), ready: {
+                ModelStore.status(translation, dataDirectory: directory) == .installed
+            })
+        }
+        switch modelSelection.option(for: .voice)?.runner {
+        case .kokoro?: engine.speaker = KokoroSpeaker(dataDirectory: directory)
+        case .off?: engine.speaker = SilentSpeaker()
+        default: break
+        }
+        platformBackends?(self)
+    }
+
+    /// Picks a model for one stage, saves models.json, and reconnects the stages.
+    /// The app restarts the helper programs afterwards.
+    @discardableResult
+    public func selectModel(_ id: String, for stage: ModelStage) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard let option = ModelCatalog.option(id), option.stage == stage else { return false }
+        modelSelection.set(id, for: stage)
+        try? modelSelection.save(dataDirectory: dataDirectory)
+        applyEngineBackends()
+        return true
+    }
+
+    public func modelsReport() -> [String: Any] {
+        ModelStore.report(dataDirectory: dataDirectory, selection: modelSelection, memoryBytes: memoryBytes)
+    }
+
+    private func stageReady(_ stage: ModelStage) -> Bool {
+        guard let option = modelSelection.option(for: stage) else { return false }
+        if option.runner == .kokoro { return KokoroVoice.ready(dataDirectory) }
+        return ModelStore.isReady(option, dataDirectory: dataDirectory)
     }
 
     public func start() throws -> Int {
@@ -198,6 +237,8 @@ public final class BoxRuntime {
             var result = HTTPResult.json(200, ["ok": true])
             result.headers["Set-Cookie"] = "pbox=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0"
             return result
+        case ("GET", "/api/models"):
+            return .json(200, modelsReport())
         case ("GET", "/api/status"):
             return .json(200, statusBody())
         case ("GET", "/api/languages"):
@@ -340,17 +381,16 @@ public final class BoxRuntime {
             if slot.audio { row["audio", default: 0] += 1 }
             listenerCounts[slot.lang] = row
         }
-        let apple = settings.box.engine == "apple"
-        let modelsReady = MacModelStack.missingModels(dataDirectory: dataDirectory).isEmpty
-        let speechReady = apple || modelsReady
-        let translatorReady = apple || modelsReady
+        let speechReady = stageReady(.speech)
+        let translatorReady = stageReady(.translation)
         return [
             "box": settings.box.name,
             "wizard_done": settings.box.wizardDone,
             "profile": settings.box.profile,
             "rig": settings.box.rig,
             "network_mode": settings.box.networkMode,
-            "stages": ["speech": speechReady, "translator": translatorReady, "voice": apple || KokoroVoice.ready(dataDirectory)],
+            "stages": ["speech": speechReady, "translator": translatorReady, "voice": stageReady(.voice), "assistant": stageReady(.assistant)],
+            "models": modelSelection.dictionary,
             "engine_mode": settings.box.engine,
             "source": settings.audio.input,
             "configured_source": settings.audio.input,
@@ -363,7 +403,7 @@ public final class BoxRuntime {
             "engine": engine.stats(),
             "listeners": listenerCounts,
             "enabled": settings.languages.enabled,
-            "servers_ready": apple || modelsReady,
+            "servers_ready": speechReady && translatorReady,
             "url": publicURL(),
             "memory_only": settings.privacy.memoryOnly,
             "locked": !pinIsSet,
@@ -424,6 +464,17 @@ public final class BoxRuntime {
             }
         }
         settings.apply(patch)
+        if let boxPatch = patch["box"] as? [String: Any], let mode = boxPatch["engine"] as? String {
+            let recommended = ModelCatalog.recommended(memoryBytes: memoryBytes)
+            if mode == "apple" {
+                modelSelection.useApple()
+            } else if mode == "models" {
+                modelSelection.speech = recommended.speech
+                modelSelection.translation = recommended.translation
+                modelSelection.voice = recommended.voice
+            }
+            try? modelSelection.save(dataDirectory: dataDirectory)
+        }
         applyEngineBackends()
         try? settings.save(patch: patch, dataDirectory: dataDirectory)
         engine.enabled = settings.languages.enabled
@@ -477,9 +528,8 @@ public final class BoxRuntime {
     }
 
     private func assistantIsOnDisk() -> Bool {
-        guard settings.box.engine != "apple" else { return false }
-        guard let model = MacModelStack.requiredModels.first(where: { $0.role == "assistant" }) else { return false }
-        return MacModelStack.installed(model, dataDirectory: dataDirectory)
+        guard let model = modelSelection.option(for: .assistant), model.runner == .llamaServer else { return false }
+        return ModelStore.status(model, dataDirectory: dataDirectory) == .installed
     }
 
     private func forgeAsk(_ request: HTTPRequest) -> HTTPResult {
@@ -523,7 +573,7 @@ public final class BoxRuntime {
     private func checklist() -> [[String: Any]] {
         let steps: [(String, String, Bool)] = [
             ("pin", "Set your admin PIN", pinIsSet),
-            ("models", "Speech and translation ready on this Mac", true),
+            ("models", "Speech and translation ready on this Mac", stageReady(.speech) && stageReady(.translation)),
             ("audio", "Choose the audio input and check the level", audioChecked),
             ("langs", "Pick listener languages", !settings.languages.enabled.isEmpty),
             ("bibles", "Bibles installed for Scripture cards", false),

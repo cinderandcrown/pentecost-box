@@ -1,6 +1,10 @@
-# Native Swift Pentecost Box (apple/): compile-only check on a GitHub macOS runner.
-# No signing, no notarizing, no secrets, no publishing, no release.
-# Enabled Dec 7, 2026 with Nicholas's yes, to learn whether the native app compiles.
+# Native Swift Pentecost Box (apple/): checks on a GitHub macOS runner.
+# No Apple account, no secrets, no publishing, no release, no upload.
+#   compile   Release build of the menu-bar app (unsigned) and the engine tests
+#   archive   helper programs + "xcodebuild archive" (ad-hoc signed, sandbox on), bundle checks,
+#             the in-sandbox self-test, and the TestFlight preflight failing cleanly without secrets.
+#             The zipped app is kept as an artifact for the Mac mini test (apple/MAC_MINI_TEST.md).
+# Enabled Dec 7, 2026 with Nicholas's yes; archive job added Dec 8, 2026.
 name: Native macOS compile check
 
 on:
@@ -9,9 +13,9 @@ on:
     branches: [swift-native]
     paths:
       - "apple/**"
-      - "packaging/macos/PentecostBox/**"
-      - "packaging/macos/scripts/fetch-runtimes.sh"
+      - "packaging/macos/PentecostBox/Sources/**"
       - ".github/workflows/native-macos-compile.yml"
+      - ".github/workflows/native-testflight.yml"
 
 permissions:
   contents: read
@@ -20,12 +24,13 @@ concurrency:
   group: native-macos-compile-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+
 jobs:
   compile:
     runs-on: macos-26
     timeout-minutes: 45
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -42,3 +47,57 @@ jobs:
       - name: Engine tests
         working-directory: apple
         run: swift test
+
+  archive:
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Restore helper programs
+        id: helpers-cache
+        uses: actions/cache@v4
+        with:
+          path: apple/build/helpers
+          key: native-helpers-${{ runner.os }}-xcode26.6-${{ hashFiles('apple/scripts/versions.env', 'apple/scripts/build-helpers.sh') }}
+
+      - name: Build helper programs (whisper-server, llama-server, sherpa-onnx)
+        if: steps.helpers-cache.outputs.cache-hit != 'true'
+        run: apple/scripts/build-helpers.sh
+
+      - name: Archive (ad-hoc signed, sandboxed) and check the bundle
+        env:
+          PBOX_REQUIRE_HELPERS: "1"
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: apple/scripts/archive-appstore.sh unsigned
+
+      - name: Self-test inside the App Sandbox (server bind, model folder, helper programs)
+        run: |
+          APP="apple/build/PentecostBoxNative.xcarchive/Products/Applications/PentecostBoxNative.app"
+          PBOX_SELF_TEST=1 PBOX_SELF_TEST_HELPERS=1 PBOX_SELF_TEST_EXPECT_SANDBOX=1 \
+            perl -e 'alarm shift; exec @ARGV' 180 "$APP/Contents/MacOS/PentecostBoxNative"
+
+      - name: TestFlight preflight fails cleanly when secrets are missing
+        run: |
+          set +e
+          apple/scripts/testflight-preflight.sh --upload > preflight.log 2>&1
+          code=$?
+          set -e
+          cat preflight.log
+          if [ "$code" -ne 3 ] || ! grep -q "Missing secrets: APPLE_TEAM_ID" preflight.log; then
+            echo "Expected the preflight to stop with exit 3 and name the missing secrets (got $code)."
+            exit 1
+          fi
+          echo "Preflight stopped cleanly, as expected without secrets."
+
+      - name: Keep the app for the Mac mini test
+        uses: actions/upload-artifact@v4
+        with:
+          name: PentecostBoxNative-unsigned-${{ github.run_number }}
+          path: apple/build/export/PentecostBoxNative-unsigned.zip
+          retention-days: 60
+          if-no-files-found: error

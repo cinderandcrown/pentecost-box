@@ -12,6 +12,9 @@ case "${1:-}" in
   *) die "usage: build-all.sh [--skip-notarize]" ;;
 esac
 
+if [[ ! -d "$BUILD_DIR/helpers/Helpers" ]]; then
+  "$SCRIPTS_DIR/build-helpers.sh"
+fi
 "$SCRIPTS_DIR/build-swift.sh"
 "$SCRIPTS_DIR/assemble-app.sh"
 "$SCRIPTS_DIR/sign-app.sh"
