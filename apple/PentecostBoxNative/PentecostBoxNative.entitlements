@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	  The native app opens the microphone itself. There is no bundled Python
+	  and no second process that needs its own entitlements.
+	  Hardened runtime is turned on at signing time.
+	  No App Sandbox: the app listens on the church Wi-Fi and reads
+	  ~/Library/Application Support/PentecostBox.
+	-->
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
+</dict>
+</plist>

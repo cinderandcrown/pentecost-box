@@ -1,0 +1,55 @@
+/* Pentecost Box design system. Served by the box; no CDN, no web fonts from the internet.
+   Fonts: Inter and Source Serif 4 (SIL Open Font License 1.1), subset to Latin and Vietnamese.
+   Other scripts (Arabic, Persian, Chinese) use the phone's own fonts. */
+@font-face{font-family:"PB Sans";src:url("/static/common/fonts/Inter-var.woff2") format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"PB Serif";src:url("/static/common/fonts/SourceSerif4-var.woff2") format("woff2");font-weight:400 700;font-display:swap}
+:root{
+  --bg:#0c1220;--bg2:#0f1626;--panel:#141c2e;--panel2:#1b2539;--line:#2a3650;
+  --text:#f5efe4;--muted:#aab3c5;--gold:#f2b544;--gold-ink:#1a1206;--ember:#e4572e;--ember-soft:#ff8a66;
+  --danger:#b8361f;--good:#5fd39a;--warn:#f2b544;--bad:#ff8a66;--accent:var(--gold);
+  --radius:16px;--radius-sm:10px;--tap:48px;
+  --sans:"PB Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Arabic","Noto Sans SC",sans-serif;
+  --serif:"PB Serif",Georgia,"Noto Serif","Times New Roman",serif;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+[data-theme="light"]{--bg:#fbf7ef;--bg2:#f3ede2;--panel:#ffffff;--panel2:#f3ede2;--line:#e0d6c6;--text:#1b1d24;--muted:#5b6170;
+  --gold:#8a5a00;--gold-ink:#ffffff;--ember:#9a3412;--ember-soft:#9a3412;--good:#1f7a4d;--bad:#9a3412;--warn:#8a5a00;color-scheme:light}
+[data-theme="contrast"]{--bg:#000;--bg2:#000;--panel:#000;--panel2:#111;--line:#fff;--text:#fff;--muted:#e6e6e6;
+  --gold:#ffd34d;--gold-ink:#000;--ember:#ffd34d;--ember-soft:#ffd34d;--good:#7dffb5;--bad:#ffb3a1}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.5;-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;letter-spacing:-.01em}
+a{color:var(--gold)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:var(--tap);min-width:var(--tap);padding:.6em 1.1em;border-radius:var(--radius-sm);border:1px solid var(--line);
+  background:var(--panel2);cursor:pointer;font-weight:600;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:hover{border-color:var(--muted)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+button.danger{background:var(--danger);color:#fff;border-color:var(--danger)}
+button.ghost{background:transparent}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+input,select,textarea{min-height:var(--tap);background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:.55em .8em;width:100%}
+.muted{color:var(--muted)}.small{font-size:.86em}.hidden{display:none!important}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.brand{display:flex;align-items:center;gap:.55em;font-weight:800;letter-spacing:.01em}
+.brand svg{width:1.6em;height:1.6em;flex:none}
+.wordmark{font-family:var(--serif);font-weight:700;letter-spacing:.02em}
+/* plain geometric ornament: a thin rule with a small diamond (no rays, no stars) */
+.rule{display:flex;align-items:center;gap:10px;color:var(--gold);margin:14px 0}
+.rule::before,.rule::after{content:"";flex:1;height:1px;background:currentColor;opacity:.45}
+.rule i{width:7px;height:7px;transform:rotate(45deg);border:1.5px solid currentColor;display:block}
+.pill{display:inline-flex;align-items:center;gap:.45em;padding:.25em .75em;border-radius:99px;background:var(--panel2);
+  border:1px solid var(--line);font-size:.82rem;font-weight:700;white-space:nowrap}
+.pill .dot{width:.6em;height:.6em;border-radius:50%;background:var(--muted)}
+.pill.good .dot{background:var(--good)}.pill.warn .dot{background:var(--warn)}.pill.bad .dot{background:var(--bad)}
+.pill.live .dot{background:var(--ember);box-shadow:0 0 0 0 rgba(228,87,46,.6);animation:beat 1.6s infinite}
+@keyframes beat{0%{box-shadow:0 0 0 0 rgba(228,87,46,.55)}70%{box-shadow:0 0 0 .6em rgba(228,87,46,0)}100%{box-shadow:0 0 0 0 rgba(228,87,46,0)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.meter{height:12px;background:var(--bg2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.meter>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--good),var(--gold) 75%,var(--ember));transition:width .12s}
+.foot{font-size:.78rem;color:var(--muted);text-align:center;padding:18px 12px calc(18px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

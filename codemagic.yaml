@@ -91,4 +91,58 @@ workflows:
       - packaging/macos/build/notary/*.json
       - packaging/macos/build/requirements-macos.frozen.txt
     # No publishing section on purpose: no GitHub release, no email, no Slack, no App Store.
-    #
+
+  macos-native-notarized-dmg:
+    name: Pentecost Box native macOS (signed, notarized .dmg)
+    # The free personal plan only offers mac_mini_m2 as a build machine.
+    # That is the builder, not a limit on which Mac can run the app.
+    # The binary is generic arm64 for macOS 26 and later, including an M6 Mac mini.
+    # Do not set an upper macOS version.
+    # Source: https://docs.codemagic.io/yaml-basic-configuration/yaml-getting-started/
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    inputs:
+      skip_notarize:
+        description: "Sign and build the .dmg but do not send it to Apple (uses fewer minutes; for a first test)"
+        type: boolean
+        default: false
+    environment:
+      groups:
+        - pentecost_signing
+      xcode: "26.6"
+    scripts:
+      - name: Check that the signing variables exist (names only, values never printed)
+        script: |
+          set -euo pipefail
+          missing=0
+          for name in DEVELOPER_ID_P12 DEVELOPER_ID_P12_PASSWORD APPLE_TEAM_ID; do
+            if [ -z "${!name:-}" ]; then
+              echo "ERROR: environment variable $name is not set (add it to the pentecost_signing group)" >&2
+              missing=1
+            fi
+          done
+          if [ "${{ inputs.skip_notarize }}" != "true" ]; then
+            for name in ASC_KEY_P8 ASC_KEY_ID ASC_ISSUER_ID; do
+              if [ -z "${!name:-}" ]; then
+                echo "ERROR: environment variable $name is not set (add it to the pentecost_signing group)" >&2
+                missing=1
+              fi
+            done
+          fi
+          exit "$missing"
+      - name: Show Xcode version
+        script: xcodebuild -version
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Build, sign, notarize, staple the native app
+        script: |
+          set -euo pipefail
+          if [ "${{ inputs.skip_notarize }}" = "true" ]; then
+            apple/scripts/codemagic-build.sh --skip-notarize
+          else
+            apple/scripts/codemagic-build.sh
+          fi
+    artifacts:
+      - apple/build/dist/*.dmg
+      - apple/build/notary/*.json
+    # No publishing section: no GitHub release, no email, no Slack, no App Store.

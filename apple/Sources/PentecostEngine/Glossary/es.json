@@ -1,0 +1,139 @@
+{
+  "lang": "es",
+  "status": "starter seed, needs native-speaker review before a church relies on it",
+  "terms": {
+    "Holy Spirit": [
+      "Espíritu Santo"
+    ],
+    "grace": [
+      "gracia"
+    ],
+    "justification": [
+      "justificación"
+    ],
+    "sanctification": [
+      "santificación"
+    ],
+    "atonement": [
+      "expiación"
+    ],
+    "covenant": [
+      "pacto"
+    ],
+    "repentance": [
+      "arrepentimiento"
+    ],
+    "salvation": [
+      "salvación"
+    ],
+    "Gospel": [
+      "Evangelio"
+    ],
+    "Lord's Supper": [
+      "Santa Cena",
+      "Cena del Señor"
+    ],
+    "baptism": [
+      "bautismo"
+    ],
+    "resurrection": [
+      "resurrección"
+    ],
+    "Scripture": [
+      "Escritura",
+      "Escrituras"
+    ],
+    "his one and only Son": [
+      "su Hijo unigénito"
+    ],
+    "Son of God": [
+      "Hijo de Dios"
+    ],
+    "Son of Man": [
+      "Hijo del Hombre"
+    ],
+    "Jesus Christ": [
+      "Jesucristo"
+    ]
+  },
+  "style": "Use the formal plural throughout when addressing the congregation: ustedes with matching verb forms (están, tienen, confíen, les, los; never tú, vos, vosotros, or singular usted). When speaking to God in prayer, use singular formal usted. Capitalize Dios, Señor, Padre, Hijo and Espíritu Santo when they name God, and capitalize Él (and Su) when the pronoun refers to God or Jesus. In prayer write Ayúdenos (one n), and use amor for God's love, never cariño.",
+  "rules": [
+    {
+      "when": "\\b(gave|gives|give|sent|sends|send|offered|sacrificed)\\s+(his|His)\\s+(one and only\\s+|only\\s+)?Son\\b",
+      "forbid": "\\bla\\s+(entrego|dio|envio|mando|ofrecio|sacrifico|entrega|da|envia|manda)\\b",
+      "note": "The Son is Jesus, the Son of God: write \"su Hijo\" and use masculine pronouns (lo, le, él), never la or ella."
+    },
+    {
+      "when": "\\bSon\\b.*\\b(God|Jesus|Christ|Father)\\b|\\b(God|Jesus|Christ|Father)\\b.*\\bSon\\b",
+      "forbid": "\\bhija\\b",
+      "note": "The Son of God is male: write Hijo, never hija."
+    },
+    {
+      "when": "\\b(you|your|yours|yourself)\\b",
+      "forbid": "\\b(tu|tus|ti|te|contigo|eres|tienes|puedes|sabes|quieres|necesitas|hayas|sepas|estes|vengas|haces|crees|piensas)\\b",
+      "note": "Address the listener formally with usted/ustedes; replace every tú form (tu, te, tienes, puedes...) with usted forms (su, se, tiene, puede...)."
+    },
+    {
+      "when": "\\b(his|the|only|one and only)\\s+Son\\b|\\bSon of (God|Man)\\b|\\bGod'?s Son\\b",
+      "forbid_case": "\\bhijo\\b",
+      "replace": [
+        "\\bhijo\\b",
+        "Hijo"
+      ],
+      "note": "Capitalize Hijo when it names the Son of God (su Hijo, not su hijo)."
+    },
+    {
+      "when": "\\b(the Father|our Father|Heavenly Father|Almighty Father|^Father[.!?,;:]?\\s*$|Father,)",
+      "forbid_case": "(?<![A-Za-zÁÉÍÓÚáéíóú])padre\\b",
+      "replace": [
+        "(?<![A-Za-zÁÉÍÓÚáéíóú])padre\\b",
+        "Padre"
+      ],
+      "note": "Capitalize Padre when it names or addresses God the Father."
+    },
+    {
+      "when": "\\b(God|Jesus|Christ|Lord|the Father|the Son)\\b.*\\b(he|him|He|Him)\\b|\\b(He|Him)\\b|\\bin him\\b|\\bbelieves in him\\b",
+      "forbid_case": "\\bél\\b",
+      "replace": [
+        "\\bél\\b",
+        "Él"
+      ],
+      "note": "Capitalize Él when the pronoun refers to God or Jesus."
+    },
+    {
+      "when": "\\b(you|your|yours|yourself)\\b",
+      "unless": "\\b(heavenly father|almighty father|our father|^father[.!?,;:]?\\s*$|father,|o lord|we pray|help us\\b|in jesus['’]?s? name|thank you (lord|for)|trust you)\\b",
+      "forbid": "\\busted\\b",
+      "note": "Address the congregation as ustedes (plural formal) with matching verbs (están, tienen, confíen, les, los); do not use singular usted."
+    },
+    {
+      "when": "\\b(you|your|yours)\\b",
+      "unless": "\\b(heavenly father|almighty father|our father|^father[.!?,;:]?\\s*$|father,|o lord|we pray|help us\\b|in jesus['’]?s? name|thank you (lord|for)|trust you)\\b",
+      "forbid": "\\b(confie|observe|recuerde|dirijase|acompaneme|permitame)\\b",
+      "note": "Use the plural formal imperative for the congregation (confíen, observen, recuerden), not the singular (confíe, observe)."
+    },
+    {
+      "when": ".",
+      "forbid_case": "\\busted\\b.*\\bustedes\\b|\\bustedes\\b.*\\busted\\b",
+      "note": "Do not mix singular usted and plural ustedes in the same sentence; address the congregation as ustedes throughout."
+    },
+    {
+      "when": ".",
+      "forbid": "\\bayudennos\\b",
+      "replace": [
+        "(?i)\\bay[uú]dennos\\b",
+        "Ayúdenos"
+      ],
+      "note": "The prayer form is Ayúdenos (one n), the formal usted/nosotros imperative of ayudar, never Ayúdennos."
+    },
+    {
+      "when": "\\b(love of God|God'?s love|your love|the love of God)\\b",
+      "forbid": "\\bcarino\\b",
+      "replace": [
+        "(?i)\\bcariño\\b",
+        "amor"
+      ],
+      "note": "When speaking of God's love, write amor, not cariño."
+    }
+  ]
+}

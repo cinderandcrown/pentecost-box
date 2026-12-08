@@ -67,6 +67,11 @@ packaging/macos/build/
 *.img
 *.iso
 
+# Native Swift engine and app (rebuildable)
+apple/.build/
+apple/build/
+apple/**/*.xcodeproj/
+
 # Editors and OS
 .vscode/
 .idea/
