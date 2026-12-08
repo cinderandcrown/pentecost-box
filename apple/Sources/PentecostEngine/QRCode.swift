@@ -41,7 +41,7 @@ public enum QRCode {
         let bytes = Array(text.utf8)
         let version = chooseVersion(bytes.count)
         let spec = specs[version - 1]
-        var data = encode(bytes, version: version, dataCodewords: spec.data)
+        let data = encode(bytes, version: version, dataCodewords: spec.data)
         let blocks = spec.blocks
         let dataPer = spec.data / blocks
         let eccPer = spec.ecc
@@ -304,7 +304,7 @@ public enum QRCode {
 
     /// 15 format bits, error correction level M, mask 0...7. Bit 14 is the highest.
     private static func formatBits(mask: Int) -> Int {
-        var data = mask // EC level M is 00, so the 5-bit value is the mask.
+        let data = mask // EC level M is 00, so the 5-bit value is the mask.
         var rem = data << 10
         let gen = 0b10100110111
         for i in stride(from: 14, through: 10, by: -1) {

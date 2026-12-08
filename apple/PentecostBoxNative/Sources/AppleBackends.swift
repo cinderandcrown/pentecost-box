@@ -53,9 +53,31 @@ final class AppleSpeechRecognizer: SpeechRecognizing {
                     if let base = src.baseAddress { channel.update(from: base, count: samples.count) }
                 }
             }
-            let converter = AnalyzerInputConverter(analyzerFormat: format)
-            let inputs = try converter.convert(buffer, at: nil)
-            for input in inputs { continuation.yield(input) }
+            // AnalyzerInputConverter is a macOS 27 type. On macOS 26 the buffer has to be
+            // converted with AVAudioConverter and wrapped in AnalyzerInput.
+            guard let audioConverter = AVAudioConverter(from: audioFormat, to: format) else {
+                return Recognition(text: "", language: "", confidence: 0)
+            }
+            let ratio = format.sampleRate / audioFormat.sampleRate
+            let outCapacity = AVAudioFrameCount((Double(buffer.frameLength) * ratio).rounded(.up)) + 1
+            guard let converted = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: max(outCapacity, 1)) else {
+                return Recognition(text: "", language: "", confidence: 0)
+            }
+            var didProvide = false
+            var convertError: NSError?
+            let status = audioConverter.convert(to: converted, error: &convertError) { _, outStatus in
+                if didProvide {
+                    outStatus.pointee = .noDataNow
+                    return nil
+                }
+                didProvide = true
+                outStatus.pointee = .haveData
+                return buffer
+            }
+            if status == .error || convertError != nil {
+                return Recognition(text: "", language: "", confidence: 0)
+            }
+            continuation.yield(AnalyzerInput(buffer: converted))
             continuation.finish()
             var text = ""
             let reader = Task {
@@ -163,8 +185,9 @@ final class AppleLanguageID: LanguageIdentifying {
         case .telugu: return "te"
         case .burmese: return "my"
         case .khmer: return "km"
-        case .swahili: return "sw"
-        default: return language.rawValue.split(separator: "-").first.map(String.init) ?? ""
+        default:
+            // Swahili and any newer language come through the identifier, not a named case.
+            return language.rawValue.split(separator: "-").first.map(String.init) ?? ""
         }
     }
 }

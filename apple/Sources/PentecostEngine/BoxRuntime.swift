@@ -171,7 +171,7 @@ public final class BoxRuntime {
                 return
             }
         }
-        var headers = [
+        let headers = [
             "Upgrade": "websocket",
             "Connection": "Upgrade",
             "Sec-WebSocket-Accept": accept,
