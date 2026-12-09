@@ -93,6 +93,19 @@ def test_one_long_clear_phrase_switches_at_once_and_a_manual_lock_never_changes(
     assert not m.decide("en", "Hello everyone this is a long English sentence here", 6.0, 0.9).switched and m.current == "fa"
 
 
+def test_strong_s_threshold_is_honored():
+    """switch_strong_s / SourceTracker.strong_s must gate one-shot switches (not a hardcoded 2.5 s)."""
+    text = "Today we open the Word of God together with joy"   # >= 8 words and >= 24 non-space chars
+    short = SourceTracker("auto", confirm=3, strong_s=4.0)
+    short.current = "es"
+    d = short.decide("en", text, 3.0, 0.9)
+    assert d.retry and not d.switched and short.current == "es"
+    long = SourceTracker("auto", confirm=3, strong_s=4.0)
+    long.current = "es"
+    d = long.decide("en", text, 4.0, 0.9)
+    assert d.switched and d.previous == "es" and long.current == "en"
+
+
 # ---------------------------------------------------------------- end to end through the engine
 def test_spanish_preacher_goes_to_english_and_brazilian_portuguese(tmp_path):
     script = [("Buenos días, iglesia. Hoy abrimos la Palabra.", "es"), ("Dios no se ha olvidado de ustedes.", "es")]
