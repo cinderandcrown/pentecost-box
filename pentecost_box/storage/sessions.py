@@ -43,7 +43,7 @@ class SessionStore:
         p = self.dir / f"{sid}.json"
         if p.exists():
             return json.loads(p.read_text("utf-8"))
-        raise KeyError(sid)
+        raise KeyError(f"unknown session: {sid}")
 
     def list(self) -> List[dict]:
         out = []
