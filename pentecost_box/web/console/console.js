@@ -287,7 +287,12 @@
     const bust = "?t=" + Date.now();
     $("qr-wifi").src = "/api/qr/wifi.svg" + bust; $("qr-listen").src = "/api/qr/listen.svg" + bust;
     try { const info = await (await fetch("/api/public/info")).json(); $("share-title").textContent = info.name; } catch (e) {}
-    if (status) $("qr-url").textContent = status.url;
+    try { status = await api("/api/status"); } catch (e) {}   // fresh Wi-Fi name right after it is saved
+    if (status) {
+      $("qr-url").textContent = status.url;
+      // the Wi-Fi name under the join QR (was never filled in: #qr-ssid stayed blank)
+      if ($("qr-ssid")) $("qr-ssid").textContent = status.wifi_ssid || "";
+    }
   }
 
   // ---------------------------------------------------------------- sessions
@@ -591,7 +596,7 @@
   function wzStepShare() {
     const bust = "?t=" + Date.now();
     $("wz-body").innerHTML = `<div class="qrs wz-qrs">
-        <figure><img src="/api/qr/wifi.svg${bust}" alt="${t("console.code_to_join_the_wi")}"><figcaption>${t("console.1_join_the_wi_fi")}</figcaption></figure>
+        <figure><img src="/api/qr/wifi.svg${bust}" alt="${t("console.code_to_join_the_wi")}"><figcaption>${t("console.1_join_the_wi_fi")}<br><b>${esc((status && status.wifi_ssid) || "")}</b></figcaption></figure>
         <figure><img src="/api/qr/listen.svg${bust}" alt="${t("console.code_to_open_the_listening")}"><figcaption>${t("console.2_open_the_listening_page")}<br><b>${esc((status && status.url) || "")}</b></figcaption></figure></div>
       <details class="small"><summary>${t("console.wz_wifi_optional")}</summary>
         <div class="row"><input id="wz-ssid" placeholder="${t("console.wi_fi_name")}" aria-label="${t("console.wi_fi_name")}"><input id="wz-wpass" placeholder="${t("console.password_8_or_more_characters")}" aria-label="${t("console.wi_fi_password")}"></div></details>

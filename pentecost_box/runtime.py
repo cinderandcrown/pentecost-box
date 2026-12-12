@@ -256,4 +256,6 @@ class Runtime:
                 "conversation": bool(self.conversation and self.conversation.running),
                 "engine": st, "listeners": self.hub.counts(), "enabled": self.s.languages.enabled,
                 "servers_ready": self.supervisor.ready, "url": self.public_url(),
+                # the Wi-Fi name the join QR encodes (same rule as /api/qr/wifi.svg)
+                "wifi_ssid": self.s.privacy.neutral_ssid if self.s.box.mode == "field" else self.s.net.ssid,
                 "memory_only": self.s.privacy.memory_only, "locked": not self.vault.unlocked}
